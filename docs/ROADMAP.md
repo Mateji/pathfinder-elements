@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 25.11.2026 · **Status:** M1 und M2 abgeschlossen, M3 bis zur Teilnehmerkennzeichnung umgesetzt. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 26.11.2026 · **Status:** M1 und M2 abgeschlossen, M3 bis einschließlich Schritt 3 umgesetzt. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -63,7 +63,7 @@
 
 - [x] Encounter aus PCs/Monstern zusammenstellen; Mengenfunktion Default 1.
 - [x] Stabile einzelne Teilnehmerinstanzen mit Farbkennzeichnung und festen Nummern. [D-031](DECISIONS.md#d-031--nummern-und-farben-für-encounter-teilnehmer--25112026--f)
-- [ ] Bibliotheksreferenzen, Override-Konfliktregel, Kopieren und Wiederverwenden. Die restriktiven Fremdschlüssel nach D-028 sind umgesetzt. Für die Override-Konfliktregel gilt OQ-01. [Offene Fragen](OPEN_QUESTIONS.md)
+- [x] Bibliotheksreferenzen, feldbezogene Konfliktregel für lokale Max-TP nach D-032 und Kopieren vorbereiteter Encounters.
 - [ ] Start-HP je Teilnehmer mit Max-HP als Default; Starten und erneut vorbereiten.
 
 **Abnahme:** 3 PCs + 4 Goblins + 1 Ork; alle Goblins einzeln identifizierbar; Änderung einer Vorlage aktualisiert den vorbereiteten Encounter kontrolliert.
@@ -71,6 +71,8 @@
 **Zusammenstellung, geprüft am 25.11.2026.** Der Chrome-Test über HTTPS legte einen Encounter mit drei PCs, vier Goblins und einem Ork an. Er prüfte die Standardmenge 1, den Sprachwechsel bei offener Eingabe, das Umbenennen, Wiederöffnen und einzelne Entfernen bei 320, 768 und 1280 px. Die PostgreSQL-Tests prüften acht verschiedene Teilnehmer-IDs, aktuelle Bibliothekswerte, Archivierung und Löschsperre über die realen Fremdschlüssel. Sie prüften außerdem Besitzerisolation, CSRF und konkurrierende Änderungen. 13 Frontend-Tests, Angular-Produktionsbuild, 15 Backend-Tests im Standardlauf, 15 Tests im Compose-Lauf und die Caddy-Validierung waren erfolgreich. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
 **Teilnehmerkennzeichnung, geprüft am 25.11.2026.** Chrome zeigte acht verschiedene Standardfarben und die Nummern 1 bis 8. Eine frei gewählte Farbe blieb nach dem Wiederöffnen gespeichert. Beim Entfernen eines Goblins blieben IDs, Nummern und Farben der übrigen Figuren erhalten. Teilnehmer 9 erhielt wieder die erste Farbe. Der Farbeditor war bei 320, 768 und 1280 px auf Deutsch und Englisch bedienbar. PostgreSQL prüfte das Upgrade leerer und befüllter Encounters, die Validierung der Farbe, Besitzerisolation, CSRF und Versionskonflikte. 13 Frontend-Tests, Angular-Produktionsbuild, 15 Backend-Tests im Standardlauf und 15 Tests im Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
+
+**Wiederverwendung und Max-TP, geprüft am 26.11.2026.** Die PostgreSQL-Tests prüften unabhängige Kopien, neue Teilnehmer-IDs, Besitzerprüfung, veraltete Quellversionen und D-032 für PCs und Monster. Der HTTPS-Browsertest prüfte lokale Max-TP, Kopieren und Zurücksetzen auf den Vorlagenwert sowie die Darstellung in DE/EN bei 320, 768 und 1280 px. Angular-Produktionsbuild, 13 Frontend-Tests, 15 Backend-Tests im Standardlauf und 16 Tests im Compose-Lauf waren erfolgreich. Persistenz- und Restore-Test bestanden.
 
 ## M4 — Kampfablauf und zuverlässige Wiederaufnahme
 

@@ -6,14 +6,14 @@ Der Initiative-Tracker und die Bibliothek liegen als Angular-21-Anwendung unter 
 
 Für einen Rechnerwechsel oder einen neuen Codex-Chat steht die Übergabe mit aktuellem M3-Stand, Startprompt und Hinweisen zur Übernahme lokaler Daten bereit. [Mit Codex weiterarbeiten](docs/CODEX_START_PROMPT.md)
 
-## Frontend lokal starten
+## Tracker-Demo lokal starten
 
 Im Repository-Root beginnen und den Entwicklungsserver starten:
 
 ```sh
 cd frontend
 npm ci
-npm start
+npm run start:tracker
 ```
 
 Der Initiative Tracker ist unter `http://localhost:4200/` erreichbar. Der Produktionsbuild läuft aus `frontend/` mit `npm run build -- --configuration production`.
@@ -48,9 +48,11 @@ npm ci
 npm run start:library
 ```
 
-Öffne [https://localhost:4200/library](https://localhost:4200/library) und melde dich mit dem administrativ angelegten Konto an. Wenn du ein lokal vertrauenswürdiges Zertifikat für `localhost` hast, übergib es mit `npm run start:library -- --ssl-cert /pfad/zertifikat.pem --ssl-key /pfad/schluessel.pem`. Im Menü erreichst du auch den Tracker. Der normale Start mit `npm start` eignet sich für die Tracker-Demo. Wenn der Demo-Server schon auf Port 4200 läuft, kannst du die Bibliothek mit `npm run start:library -- --port 4201` starten und Port 4201 im Browser öffnen.
+Liegt dein lokal vertrauenswürdiges Zertifikat unter `~/.config/pathfinder-elements/tls/localhost.pem` und der Schlüssel daneben unter `localhost-key.pem`, verwende im letzten Schritt `npm start`. Für andere Zertifikatspfade verwende `npm run start:library -- --ssl-cert /pfad/zertifikat.pem --ssl-key /pfad/schluessel.pem`.
 
-Unter **Encounters** kannst du mit derselben Anmeldung PCs und Monster aus der Bibliothek zu einem vorbereiteten Encounter hinzufügen. Für ein vorhandenes Compose-Projekt baut `docker compose up --build -d api` die API neu. Beim Start ergänzt die Migration die Encounter-Tabellen im vorhandenen Datenbank-Volume. [Encounter-Vorbereitung öffnen](https://localhost:4200/encounters)
+Öffne [https://localhost:4200/library](https://localhost:4200/library) und melde dich mit dem administrativ angelegten Konto an. Im Menü erreichst du auch den Tracker. Wenn Port 4200 belegt ist, startet `npm start -- --port 4201` den Server mit deinem lokalen Zertifikat auf Port 4201.
+
+Unter **Encounters** kannst du mit derselben Anmeldung PCs und Monster aus der Bibliothek zu einem vorbereiteten Encounter hinzufügen. Unter „Encounter kopieren“ erstellst du eine eigenständige Vorbereitung. „Max-TP ändern“ passt den Wert für einen Teilnehmer an. Für ein vorhandenes Compose-Projekt baut `docker compose up --build -d api` die API neu. Beim Start ergänzt die Migration die Encounter-Tabellen im vorhandenen Datenbank-Volume. [Encounter-Vorbereitung öffnen](https://localhost:4200/encounters)
 
 In der Bibliothek kannst du PC- und Monstervorlagen anlegen, bearbeiten, archivieren, wiederherstellen, löschen und aus einer JSON-Datei importieren. Die Angriffssequenzen gehören zum Monsterformular. [JSON-Beispiel](backend/README.md#versionierter-json-import)
 

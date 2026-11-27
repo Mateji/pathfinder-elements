@@ -23,6 +23,8 @@ internal static class EncounterEndpoints
         encounters.MapGet("", ListAsync);
         encounters.MapGet("/{id:guid}", GetAsync).WithName(DetailRoute);
         encounters.MapPost("", CreateAsync);
+        encounters.MapPost("/{id:guid}/copies", CopyAsync);
+        encounters.MapPut("/{id:guid}/participants/{participantId:guid}/max-hit-points", ChangeMaxHitPointsAsync);
         encounters.MapPut("/{id:guid}", RenameAsync);
         encounters.MapPost("/{id:guid}/participants", AddParticipantsAsync);
         encounters.MapPut("/{id:guid}/participants/{participantId:guid}/color", ChangeParticipantColorAsync);
@@ -65,6 +67,40 @@ internal static class EncounterEndpoints
         return Results.CreatedAtRoute(DetailRoute, new { id = encounter.Id }, representation);
     }
 
+    private static async Task<IResult> CopyAsync(Guid id, NameRequest request, HttpContext context, PathfinderDbContext database)
+    {
+        if (ValidateName(request) is { } error)
+        {
+            return error;
+        }
+
+        var cancellationToken = context.RequestAborted;
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        // Keep the roster stable while copying its references and its numbering sequence.
+        var locked = await database.Database.SqlQuery<Guid>($"""
+            SELECT id FROM prepared_encounters WHERE id = {id} AND owner_user_id = {OwnerId(context)} FOR SHARE
+            """).ToListAsync(cancellationToken);
+        if (locked.Count == 0)
+        {
+            return Results.NotFound();
+        }
+
+        var (source, _, conflict) = await FindForChangeAsync(id, context, database);
+        if (source is null)
+        {
+            return conflict!;
+        }
+
+        await database.Entry(source).Collection(encounter => encounter.Participants).LoadAsync(cancellationToken);
+        var copy = source.Copy(request.Name!);
+        database.PreparedEncounters.Add(copy);
+        await database.SaveChangesAsync(cancellationToken);
+        var representation = (await ReadAsync(copy.Id, context, database))!;
+        await transaction.CommitAsync(cancellationToken);
+        context.Response.Headers.ETag = EntityTag(representation);
+        return Results.CreatedAtRoute(DetailRoute, new { id = copy.Id }, representation);
+    }
+
     private static async Task<IResult> RenameAsync(Guid id, NameRequest request, HttpContext context,
         PathfinderDbContext database)
     {
@@ -73,7 +109,7 @@ internal static class EncounterEndpoints
             return nameError;
         }
 
-        var (encounter, error) = await FindForChangeAsync(id, context, database);
+        var (encounter, _, error) = await FindForChangeAsync(id, context, database);
         if (encounter is null)
         {
             return error!;
@@ -111,7 +147,7 @@ internal static class EncounterEndpoints
             return Results.ValidationProblem(errors);
         }
 
-        var (encounter, error) = await FindForChangeAsync(id, context, database);
+        var (encounter, _, error) = await FindForChangeAsync(id, context, database);
         if (encounter is null)
         {
             return error!;
@@ -148,6 +184,18 @@ internal static class EncounterEndpoints
         return await GetAsync(id, context, database);
     }
 
+    private static Task<IResult> ChangeMaxHitPointsAsync(Guid id, Guid participantId, MaxHitPointsRequest request,
+        HttpContext context, PathfinderDbContext database)
+    {
+        if (request.Value is <= 0)
+        {
+            return Task.FromResult<IResult>(Results.ValidationProblem(new Dictionary<string, string[]> { ["value"] = ["mustBePositive"] }));
+        }
+
+        return ChangeParticipantAsync(id, participantId, context, database,
+            (participant, saved) => participant.SetMaxHitPoints(request.Value, saved.TemplateMaxHitPointsRevision));
+    }
+
     private static Task<IResult> ChangeParticipantColorAsync(Guid id, Guid participantId, ParticipantColorRequest request,
         HttpContext context, PathfinderDbContext database)
     {
@@ -157,19 +205,19 @@ internal static class EncounterEndpoints
             return Task.FromResult<IResult>(Results.ValidationProblem(new Dictionary<string, string[]> { ["color"] = ["invalidColor"] }));
         }
 
-        return ChangeParticipantAsync(id, participantId, context, database, participant => participant.ChangeColor(color));
+        return ChangeParticipantAsync(id, participantId, context, database, (participant, _) => participant.ChangeColor(color));
     }
 
     private static Task<IResult> RemoveParticipantAsync(Guid id, Guid participantId, HttpContext context,
         PathfinderDbContext database)
     {
-        return ChangeParticipantAsync(id, participantId, context, database, participant => database.EncounterParticipants.Remove(participant));
+        return ChangeParticipantAsync(id, participantId, context, database, (participant, _) => database.EncounterParticipants.Remove(participant));
     }
 
     private static async Task<IResult> ChangeParticipantAsync(Guid id, Guid participantId, HttpContext context,
-        PathfinderDbContext database, Action<EncounterParticipant> change)
+        PathfinderDbContext database, Action<EncounterParticipant, ParticipantResponse> change)
     {
-        var (encounter, error) = await FindForChangeAsync(id, context, database);
+        var (encounter, saved, error) = await FindForChangeAsync(id, context, database);
         if (encounter is null)
         {
             return error!;
@@ -182,7 +230,7 @@ internal static class EncounterEndpoints
             return Results.NotFound();
         }
 
-        change(participant);
+        change(participant, saved!.Participants.Single(entry => entry.Id == participantId));
         encounter.MarkChanged();
         if (!await SaveAsync(database, context.RequestAborted))
         {
@@ -215,32 +263,35 @@ internal static class EncounterEndpoints
                     (entry.CharacterTemplateId ?? entry.MonsterTemplateId)!.Value,
                     entry.CharacterTemplateId != null ? entry.CharacterTemplate!.Name : entry.MonsterTemplate!.Name,
                     entry.CharacterTemplateId != null ? entry.CharacterTemplate!.Statistics.MaxHitPoints : entry.MonsterTemplate!.Statistics.MaxHitPoints,
-                    entry.CharacterTemplateId != null ? entry.CharacterTemplate!.IsArchived : entry.MonsterTemplate!.IsArchived
+                    entry.CharacterTemplateId != null ? entry.CharacterTemplate!.IsArchived : entry.MonsterTemplate!.IsArchived,
+                    entry.LocalMaxHitPointsRevision == (entry.CharacterTemplateId != null ? entry.CharacterTemplate!.MaxHitPointsRevision : entry.MonsterTemplate!.MaxHitPointsRevision)
+                        ? entry.LocalMaxHitPoints : null,
+                    entry.CharacterTemplateId != null ? entry.CharacterTemplate!.MaxHitPointsRevision : entry.MonsterTemplate!.MaxHitPointsRevision
                 )).ToArray()))
             .SingleOrDefaultAsync(context.RequestAborted);
     }
 
-    private static async Task<(PreparedEncounter? Encounter, IResult? Error)> FindForChangeAsync(
+    private static async Task<(PreparedEncounter? Encounter, EncounterResponse? Saved, IResult? Error)> FindForChangeAsync(
         Guid id, HttpContext context, PathfinderDbContext database)
     {
         var representation = await ReadAsync(id, context, database);
         if (representation is null)
         {
-            return (null, Results.NotFound());
+            return (null, null, Results.NotFound());
         }
 
         if (!context.Request.Headers.TryGetValue(HeaderNames.IfMatch, out var ifMatch))
         {
-            return (null, Results.StatusCode(StatusCodes.Status428PreconditionRequired));
+            return (null, null, Results.StatusCode(StatusCodes.Status428PreconditionRequired));
         }
         if (ifMatch.Count != 1 || !string.Equals(ifMatch[0]?.Trim(), EntityTag(representation), StringComparison.Ordinal))
         {
-            return (null, VersionConflict());
+            return (null, null, VersionConflict());
         }
 
         var encounter = await OwnedEncounters(context, database).SingleOrDefaultAsync(
             encounter => encounter.Id == id && encounter.Version == representation.Version, context.RequestAborted);
-        return encounter is null ? (null, VersionConflict()) : (encounter, null);
+        return encounter is null ? (null, null, VersionConflict()) : (encounter, representation, null);
     }
 
     private static async Task<bool> SaveAsync(PathfinderDbContext database, CancellationToken cancellationToken)
@@ -275,6 +326,9 @@ internal static class EncounterEndpoints
     }
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    internal sealed record MaxHitPointsRequest([property: JsonRequired] int? Value);
+
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     internal sealed record NameRequest(string? Name);
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -287,6 +341,9 @@ internal static class EncounterEndpoints
     internal sealed record EncounterResponse(Guid Id, string Name, [property: JsonIgnore] Guid Version,
         ParticipantResponse[] Participants);
 
-    internal sealed record ParticipantResponse(Guid Id, int Number, string Color, string Kind, Guid TemplateId, string Name, int MaxHitPoints,
-        bool IsArchived);
+    internal sealed record ParticipantResponse(Guid Id, int Number, string Color, string Kind, Guid TemplateId, string Name, int TemplateMaxHitPoints,
+        bool IsArchived, int? LocalMaxHitPoints, [property: JsonIgnore] Guid TemplateMaxHitPointsRevision)
+    {
+        public int MaxHitPoints => LocalMaxHitPoints ?? TemplateMaxHitPoints;
+    }
 }

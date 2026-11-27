@@ -172,6 +172,10 @@ button.encounter-row[aria-pressed='true'] {
     cursor: pointer;
 }
 
+.hp-editor {
+    grid-column: 1 / -1;
+}
+
 .participant-meta {
     display: flex;
     flex-wrap: wrap;

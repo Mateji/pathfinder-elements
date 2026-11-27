@@ -65,6 +65,10 @@ Jeder Teilnehmer erhält beim Hinzufügen eine fortlaufende Nummer je Encounter.
 
 Die Standardfarben folgen einer kräftigen Palette in fester Reihenfolge. Nach dem achten Eintrag wiederholt sich die Palette. Der GM kann jede Farbe einzeln frei ändern. Das gibt sofort sichtbare Kennzeichen und erlaubt die Zuordnung zu vorhandenen Markern am Tisch. [Farben und HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
+### D-032 · Vorrang geänderter Vorlagenfelder · 26.11.2026 · F
+
+Ändert der GM ein Feld einer PC- oder Monstervorlage, gilt dessen neuer Wert in allen vorbereiteten Encountern mit dieser Vorlage. Das gilt auch bei einer früheren lokalen Änderung desselben Feldes. Die Bibliothek bleibt damit die zentrale Stelle für Korrekturen. Eigene Teilnehmermerkmale wie Nummer und Farbe gehören zum Encounter. Laufende und abgeschlossene Kämpfe behalten ihren Snapshot.
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.

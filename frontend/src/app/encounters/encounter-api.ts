@@ -18,6 +18,8 @@ export interface EncounterParticipant {
     templateId: string;
     name: string;
     maxHitPoints: number;
+    templateMaxHitPoints: number;
+    localMaxHitPoints: number | null;
     isArchived: boolean;
 }
 
@@ -62,6 +64,14 @@ export class EncounterApi {
 
     create(name: string): Observable<VersionedEncounter> {
         return this.write('POST', encountersPath, { name });
+    }
+
+    copy(saved: VersionedEncounter, name: string): Observable<VersionedEncounter> {
+        return this.write('POST', `${this.encounterPath(saved.encounter.id)}/copies`, { name }, saved.etag);
+    }
+
+    setMaxHitPoints(saved: VersionedEncounter, participantId: string, value: number | null): Observable<VersionedEncounter> {
+        return this.write('PUT', `${this.participantPath(saved, participantId)}/max-hit-points`, { value }, saved.etag);
     }
 
     rename(saved: VersionedEncounter, name: string): Observable<VersionedEncounter> {

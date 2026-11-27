@@ -35,6 +35,8 @@ internal static class EncounterMapping
         participants.Property(participant => participant.EncounterId).HasColumnName("encounter_id");
         participants.Property(participant => participant.Number).HasColumnName("number");
         participants.Property(participant => participant.Color).HasColumnName("color").HasMaxLength(7);
+        participants.Property(entry => entry.LocalMaxHitPoints).HasColumnName("local_max_hit_points");
+        participants.Property(entry => entry.LocalMaxHitPointsRevision).HasColumnName("local_max_hit_points_revision");
         participants.HasIndex(participant => new { participant.EncounterId, participant.Number }).IsUnique();
         participants.Property(participant => participant.CharacterTemplateId).HasColumnName("character_template_id");
         participants.Property(participant => participant.MonsterTemplateId).HasColumnName("monster_template_id");

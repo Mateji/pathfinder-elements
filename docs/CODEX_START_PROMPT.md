@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 25.11.2026.** M1 und M2 sind abgeschlossen. M3 ist bis einschließlich Teilnehmerkennzeichnung umgesetzt. Der zugehörige Code liegt auf `main` ab Commit `ebef34c`. Die [Roadmap](ROADMAP.md#m3--encounter-vorbereitung) enthält den jeweils aktuellen Stand und die Abnahmekriterien.
+**Stand 26.11.2026.** M1 und M2 sind abgeschlossen. M3 umfasst das Kopieren vorbereiteter Encounters und lokale Max-TP nach D-032. Die [Roadmap](ROADMAP.md#m3--encounter-vorbereitung) enthält den jeweils aktuellen Stand und die Abnahmekriterien.
 
 ## Repository übernehmen
 
@@ -21,12 +21,8 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-Beginne mit dem nächsten offenen M3-Punkt zu Bibliotheksreferenzen, lokalen
-Overrides sowie dem Kopieren und Wiederverwenden vorbereiteter Encounters. Prüfe zuerst
-die bereits implementierten restriktiven Fremdschlüssel und den bestehenden API- und
-UI-Code. Formuliere einen kleinen Umsetzungsschritt. Kläre OQ-01 mit mir, bevor
-du eine Konfliktregel für lokale Feld-Overrides umsetzt. Setze freigegebene Teile
-um, führe die relevanten Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
+Plane M3-Schritt 4 für individuelle Start-HP und den Kampfstart als Snapshot.
+Kläre betroffene offene Fragen, insbesondere OQ-11, vor der Umsetzung. Arbeite auf Deutsch.
 ```
 
 ## Umgesetzter Stand
@@ -37,6 +33,8 @@ um, führe die relevanten Tests aus und aktualisiere die Roadmap. Arbeite auf De
 | M2 · Bibliothek | Unter `/library` verwaltet ein angemeldeter GM PC- und Monstervorlagen samt Kampfwerten und geordneten Monsterangriffen. Unterstützt werden Bearbeiten, Archivieren, Wiederherstellen, Löschen und atomarer JSON-Import der Version 1. Besitzerprüfung und Versionsprüfung greifen serverseitig. |
 | M3 · Zusammenstellung | Unter `/encounters` lassen sich Vorbereitungen anlegen, umbenennen und wieder öffnen. PCs werden einzeln hinzugefügt, Monster standardmäßig mit Menge 1. Jede Figur hat eine eigene Teilnehmer-ID und lässt sich einzeln entfernen. Namen, Maximal-TP und Archivstatus werden beim Lesen aus der Vorlage übernommen. |
 | M3 · Kennzeichnung | Teilnehmer erhalten feste Nummern je Encounter und eine kräftige Standardfarbe. Die Palette wiederholt sich nach acht Einträgen. Jede Farbe lässt sich einzeln ändern und speichern. Entfernen hinterlässt eine Nummernlücke. Die Migration `AddEncounterParticipantMarkers` vergibt Nummern und Farben auch für Bestandsdaten. |
+
+Eine benannte Kopie erhält eigene Teilnehmer-IDs und behält Kennzeichnung und Vorlagenbezüge. Lokale Max-TP gelten bis zur nächsten Änderung der Vorlagen-Max-TP.
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -50,7 +48,7 @@ Die Code-Commits für die bisherigen M3-Schritte sind `e69a72e` für die Zusamme
 
 ## Nächste Arbeit
 
-Der dritte M3-Punkt umfasst Kopieren, Wiederverwenden und die Konfliktregel für lokale Overrides bei späteren Bibliotheksänderungen. Für die Konfliktregel ist **OQ-01** offen. Prüfe die bestehenden Fremdschlüssel als Ausgangspunkt und schneide die Arbeit in kleine Schritte. Start-HP, Kampfstart und erneutes Vorbereiten folgen in M3-Schritt 4. OQ-11 betrifft dabei Kampfende, Abbruch und Neustart. Der Tracker unter `/` dient derzeit als Demo. [Anforderungen](REQUIREMENTS.md#fr-02-encounter-vorbereitung-und-wiederverwendung) · [Roadmap](ROADMAP.md#m3--encounter-vorbereitung) · [Offene Fragen](OPEN_QUESTIONS.md)
+Start-HP, Kampfstart und erneutes Vorbereiten folgen in M3-Schritt 4. OQ-11 betrifft dabei Kampfende, Abbruch und Neustart. Der Tracker unter `/` dient derzeit als Demo. [Anforderungen](REQUIREMENTS.md#fr-02-encounter-vorbereitung-und-wiederverwendung) · [Roadmap](ROADMAP.md#m3--encounter-vorbereitung) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
@@ -70,7 +68,7 @@ Verwende für den wiederhergestellten Stack denselben Projektnamen bei den nachf
 
 ## Verifikation
 
-Beim letzten M3-Schritt liefen der Angular-Produktionsbuild, 13 Frontend-Tests, 15 Backend-Tests im Standardlauf und 15 Tests im isolierten Compose-Lauf erfolgreich. Der Browser-Test über HTTPS prüfte drei PCs, vier Goblins und einen Ork, Farbänderung und Wiederöffnen, stabile Nummern nach dem Entfernen sowie Deutsch und Englisch bei 320, 768 und 1280 px.
+Am 26.11.2026 liefen der Angular-Produktionsbuild, 13 Frontend-Tests, 15 Backend-Tests im Standardlauf und 16 Tests im isolierten Compose-Lauf erfolgreich. Die HTTPS-Browserprüfung umfasste Max-TP, Kopieren, Rücksetzen sowie DE/EN bei 320, 768 und 1280 px.
 
 | Prüfung | Befehl |
 | --- | --- |

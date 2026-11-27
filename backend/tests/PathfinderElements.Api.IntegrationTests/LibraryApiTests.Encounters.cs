@@ -21,6 +21,8 @@ public sealed partial class LibraryApiTests
             (HttpMethod.Get, EncountersPath, null),
             (HttpMethod.Get, detail, null),
             (HttpMethod.Post, EncountersPath, new { name = "Private" }),
+            (HttpMethod.Post, $"{detail}/copies", new { name = "Copy" }),
+            (HttpMethod.Put, $"{detail}/participants/{Guid.NewGuid()}/max-hit-points", new { value = 8 }),
             (HttpMethod.Put, detail, new { name = "Private" }),
             (HttpMethod.Post, $"{detail}/participants", new { kind = "monsters", templateId = Guid.NewGuid() }),
             (HttpMethod.Put, $"{detail}/participants/{Guid.NewGuid()}/color", new { color = "#0057D9" }),
@@ -193,6 +195,69 @@ public sealed partial class LibraryApiTests
         var colorPath = $"{participants}/{saved.Detail.Participants[0].Id}/color";
         using var foreignColor = await SendAsync(otherClient, HttpMethod.Put, colorPath, new { color = "#202020" }, otherCsrf, saved.Tag);
         Assert.Equal(HttpStatusCode.NotFound, foreignColor.StatusCode);
+    }
+
+    [PostgreSqlFact]
+    public async Task CopiesKeepIndependentParticipantsAndLaterTemplateFieldEditsWin()
+    {
+        await using var factory = new LibraryApiFactory();
+        var (owner, otherOwner) = await SeedUsersAsync(factory);
+        using var client = CreateClient(factory);
+        using var otherClient = CreateClient(factory);
+        var csrf = await SignInAsync(client, owner.UserName!);
+        var otherCsrf = await SignInAsync(otherClient, otherOwner.UserName!);
+        foreach (var kind in new[] { "characters", "monsters" })
+        {
+            var (path, source) = await CreateEncounterAsync(client, "Original", csrf);
+            var (templatePath, template, templateTag) = await CreateTemplateAsync(client, $"/api/{kind}", "Test", csrf);
+            source = await AddAsync(client, path, new { kind, templateId = template.Id }, source.Tag, csrf);
+            var entry = Assert.Single(source.Detail.Participants);
+            var hpPath = $"{path}/participants/{entry.Id}/max-hit-points";
+            using var foreign = await SendAsync(otherClient, HttpMethod.Put, hpPath, new { value = 8 }, otherCsrf, source.Tag);
+            Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+            using var invalid = await SendAsync(client, HttpMethod.Put, hpPath, new { value = 0 }, csrf, source.Tag);
+            Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+            using var local = await SendAsync(client, HttpMethod.Put, hpPath, new { value = 8 }, csrf, source.Tag);
+            source = await ReadEncounterAsync(local);
+            Assert.Equal(8, source.Detail.Participants.Single().MaxHitPoints);
+
+            using var rename = await SendAsync(client, HttpMethod.Put, templatePath, new { name = "Renamed", Statistics }, csrf, templateTag);
+            rename.EnsureSuccessStatusCode();
+            using var stale = await SendAsync(client, HttpMethod.Post, $"{path}/copies", new { name = "Copy" }, csrf, source.Tag);
+            Assert.Equal(HttpStatusCode.PreconditionFailed, stale.StatusCode);
+            using var refreshed = await client.GetAsync(path);
+            source = await ReadEncounterAsync(refreshed);
+            using var foreignCopy = await SendAsync(otherClient, HttpMethod.Post, $"{path}/copies", new { name = "Copy" }, otherCsrf, source.Tag);
+            Assert.Equal(HttpStatusCode.NotFound, foreignCopy.StatusCode);
+            using var copied = await SendAsync(client, HttpMethod.Post, $"{path}/copies", new { name = "Copy" }, csrf, source.Tag);
+            Assert.Equal(HttpStatusCode.Created, copied.StatusCode);
+            var copy = await ReadEncounterAsync(copied);
+            var copyPath = $"{EncountersPath}/{copy.Detail.Id}";
+            Assert.NotEqual(source.Detail.Id, copy.Detail.Id);
+            var copiedEntry = Assert.Single(copy.Detail.Participants);
+            Assert.NotEqual(entry.Id, copiedEntry.Id);
+            Assert.Equal(source.Detail.Participants.Single() with { Id = copiedEntry.Id }, copiedEntry);
+            Assert.Equal(8, copiedEntry.MaxHitPoints);
+            using var reset = await SendAsync(client, HttpMethod.Put, $"{copyPath}/participants/{copiedEntry.Id}/max-hit-points",
+                new { value = (int?)null }, csrf, copy.Tag);
+            Assert.Equal(Statistics.MaxHitPoints, (await ReadEncounterAsync(reset)).Detail.Participants.Single().MaxHitPoints);
+
+            using var original = await client.GetAsync(path);
+            Assert.Equal(8, (await ReadEncounterAsync(original)).Detail.Participants.Single().MaxHitPoints);
+            var statistics = new CombatStatistics(12, -1, 17, 9, 18, 4, -2, 0);
+            using var changed = await SendAsync(client, HttpMethod.Put, templatePath, new { name = "Renamed", statistics }, csrf, GetTag(rename));
+            changed.EnsureSuccessStatusCode();
+            foreach (var encounterPath in new[] { path, copyPath })
+            {
+                using var reopened = await client.GetAsync(encounterPath);
+                Assert.Equal(12, (await ReadEncounterAsync(reopened)).Detail.Participants.Single().MaxHitPoints);
+            }
+
+            using var reverted = await SendAsync(client, HttpMethod.Put, templatePath, new { name = "Renamed", Statistics }, csrf, GetTag(changed));
+            reverted.EnsureSuccessStatusCode();
+            using var final = await client.GetAsync(path);
+            Assert.Equal(Statistics.MaxHitPoints, (await ReadEncounterAsync(final)).Detail.Participants.Single().MaxHitPoints);
+        }
     }
 
     private static async Task<(string Path, VersionedPreparedEncounter Saved)> CreateEncounterAsync(

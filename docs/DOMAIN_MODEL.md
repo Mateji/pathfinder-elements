@@ -25,7 +25,7 @@
 - **Bibliotheksvorlage:** kanonische kampfrelevante Daten. Anpassungen sind in noch nicht gestarteten Encountern sichtbar.
 - **EncounterEntry:** referenziert Bibliotheksvorlage über stabile ID, ist einzeln identifizierbar (auch bei mehrfachen gleichen Monstern) und speichert nur geplante Abweichungen; Anzahl im Editor standardmäßig 1.
 - **Combatant:** bei Kampfstart aus Vorlage/EncounterEntry erzeugter Snapshot, damit laufende und abgeschlossene Kämpfe durch spätere Bibliotheksänderungen nicht nachträglich mutieren.
-- **Overrides:** brauchen eine nachvollziehbare Regel, welche Felder aus der Bibliothek aktualisiert und welche nur in der Vorbereitung lokal überschrieben werden; Details `OPEN_QUESTIONS.md`.
+- **Overrides:** Bei späterer Änderung eines Vorlagenfeldes übernimmt die Vorbereitung für dieses Feld den neuen Vorlagenwert (D-032).
 
 ## Bibliotheksvorlagen in M2
 
@@ -63,6 +63,10 @@ Ein gültiges Importdokument legt eigene PC- und Monstervorlagen an. Die API erm
 `PreparedEncounter` entspricht dem konzeptionellen `EncounterTemplate`. Er hat eine UUID, einen Besitzer, einen Namen und eine Version. `EncounterParticipant` entspricht `EncounterEntry`. Jede Kopie hat ihre eigene UUID und genau einen Fremdschlüssel zu einer PC- oder Monstervorlage. Die API prüft bei neuen Teilnehmern unter einer Datenbanksperre, dass die Vorlage aktiv ist und demselben Konto gehört. Sie liest Anzeigename, Maximal-TP und Archivstatus beim Öffnen aus der aktuellen Vorlage. Kampfdaten wie aktuelle TP entstehen beim späteren Kampfstart. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
 Jeder Teilnehmer speichert eine feste `Number` und eine änderbare `Color` als RGB-Hexwert. Die Teilnehmernummer ergänzt die UUID als sichtbares Kurzlabel. Sie ist innerhalb eines Encounters eindeutig. `NextParticipantNumber` wird beim Hinzufügen unter derselben Versionsprüfung und in derselben Transaktion wie die Teilnehmer fortgeschrieben. [D-031](DECISIONS.md#d-031--nummern-und-farben-für-encounter-teilnehmer--25112026--f)
+
+Die Bibliotheksvorlage führt eine eigene Revision für Max-TP. Eine lokale Max-TP-Anpassung am Teilnehmer gilt für die beim Speichern gelesene Revision. Eine Änderung der Vorlagen-Max-TP vergibt eine neue Revision, auch wenn der Wert später wieder auf eine frühere Zahl gesetzt wird. Andere Vorlagenänderungen erhalten die Revision. Die Migration `AddPreparedMaxHitPointsOverrides` initialisiert Bestandsvorlagen und lässt bestehende Teilnehmer ihre Werte weiter erben.
+
+Beim Kopieren bleiben Vorlagenverweise, Nummern, nächster Nummernzähler und Farben erhalten. Neue UUIDs trennen die lokale Bearbeitung beider Vorbereitungen. [API-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
 ## Combatant-Kerndaten
 

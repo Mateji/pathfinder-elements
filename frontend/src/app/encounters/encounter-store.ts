@@ -59,6 +59,16 @@ export class EncounterStore {
         return this.save(this.api.create(name));
     }
 
+    async copy(name: string): Promise<boolean> {
+        const saved = this.active();
+        return saved ? this.save(this.api.copy(saved, name)) : false;
+    }
+
+    async setMaxHitPoints(id: string, value: number | null): Promise<boolean> {
+        const saved = this.active();
+        return saved ? this.save(this.api.setMaxHitPoints(saved, id, value)) : false;
+    }
+
     async rename(name: string): Promise<boolean> {
         const saved = this.active();
         return saved ? this.save(this.api.rename(saved, name)) : false;

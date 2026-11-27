@@ -35,6 +35,16 @@ internal sealed class PreparedEncounter
         return participants;
     }
 
+    internal PreparedEncounter Copy(string name)
+    {
+        var copy = new PreparedEncounter(OwnerUserId, name) { NextParticipantNumber = NextParticipantNumber };
+        foreach (var participant in Participants)
+        {
+            copy.Participants.Add(participant.CopyTo(copy.Id));
+        }
+        return copy;
+    }
+
     internal void Rename(string name)
     {
         Name = name.Trim();
@@ -82,6 +92,25 @@ internal sealed class EncounterParticipant
     public Guid? MonsterTemplateId { get; private set; }
     public CharacterTemplate? CharacterTemplate { get; private set; }
     public MonsterTemplate? MonsterTemplate { get; private set; }
+
+    public int? LocalMaxHitPoints { get; private set; }
+    public Guid? LocalMaxHitPointsRevision { get; private set; }
+
+    internal EncounterParticipant CopyTo(Guid encounterId)
+    {
+        return new EncounterParticipant(encounterId, (CharacterTemplateId ?? MonsterTemplateId)!.Value, MonsterTemplateId.HasValue, Number)
+        {
+            Color = Color,
+            LocalMaxHitPoints = LocalMaxHitPoints,
+            LocalMaxHitPointsRevision = LocalMaxHitPointsRevision
+        };
+    }
+
+    internal void SetMaxHitPoints(int? value, Guid templateRevision)
+    {
+        LocalMaxHitPoints = value;
+        LocalMaxHitPointsRevision = value.HasValue ? templateRevision : null;
+    }
 
     internal void ChangeColor(string color)
     {

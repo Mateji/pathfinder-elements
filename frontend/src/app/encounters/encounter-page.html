@@ -70,6 +70,15 @@
                                 </button>
                             </form>
                         </details>
+                        <details>
+                            <summary>{{ m.copy }}</summary>
+                            <form class="inline-form" #copyForm (submit)="$event.preventDefault(); copy(copyName.value, copyForm)" ngNoForm>
+                                <label class="form-field">{{ m.copyName }}
+                                    <input #copyName required maxlength="256" [disabled]="store.busy()" />
+                                </label>
+                                <button type="submit" [disabled]="store.busy()">{{ m.copy }}</button>
+                            </form>
+                        </details>
                     </header>
 
                     <form class="add-form" (ngSubmit)="add()">
@@ -121,6 +130,9 @@
                                         <div class="muted participant-meta">
                                             <span>{{ m.types[participant.kind] }}</span>
                                             <span>{{ m.maxHitPoints(participant.maxHitPoints) }}</span>
+                                            @if (participant.localMaxHitPoints !== null) {
+                                                <span>{{ m.local }}</span>
+                                            }
                                             @if (participant.isArchived) {
                                                 <span>{{ m.archived }}</span>
                                             }
@@ -133,6 +145,21 @@
                                         <button type="button" [attr.aria-label]="m.removeParticipant(participant.name, participant.number)"
                                             [disabled]="store.busy()" (click)="remove(participant.id)">{{ m.remove }}</button>
                                     </div>
+                                    <details class="hp-editor">
+                                        <summary>{{ m.editHp }}</summary>
+                                        <form class="inline-form" ngNoForm
+                                            (submit)="$event.preventDefault(); store.setMaxHitPoints(participant.id, hp.valueAsNumber)">
+                                            <label class="form-field">{{ m.templateHp(participant.templateMaxHitPoints) }}
+                                                <input #hp required type="number" min="1" max="2147483647" step="1"
+                                                    [value]="participant.maxHitPoints" [disabled]="store.busy()" />
+                                            </label>
+                                            <button type="submit" [disabled]="store.busy()">{{ m.saveHp }}</button>
+                                            @if (participant.localMaxHitPoints !== null) {
+                                                <button type="button" [disabled]="store.busy()"
+                                                    (click)="store.setMaxHitPoints(participant.id, null)">{{ m.useTemplate }}</button>
+                                            }
+                                        </form>
+                                    </details>
                                     @if (editing && editing.participantId === participant.id) {
                                         <form class="color-form" (ngSubmit)="saveColor()">
                                             <label class="form-field">

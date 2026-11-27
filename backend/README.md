@@ -197,11 +197,15 @@ Die Basisroute `/api/encounters` benötigt HTTPS und die Sitzung des Besitzers. 
 | `GET /{id}` | 200 mit `id`, `name` und `participants` sowie dem aktuellen `ETag`. |
 | `POST` | 201 mit leerem Encounter, `ETag` und `Location`. Der Body enthält `name`. |
 | `PUT /{id}` | 200 mit umbenanntem Encounter und neuem `ETag`. Der Body enthält `name`. |
+| `POST /{id}/copies` | 201 mit Kopie, eigenem `ETag` und `Location`. Der Body enthält den Namen der Kopie. `If-Match` bezieht sich auf den Quell-Encounter. |
+| `PUT /{id}/participants/{participantId}/max-hit-points` | 200 mit aktualisiertem Encounter. Der Body enthält `value` als positive Ganzzahl für lokale Max-TP oder `null` für den Vorlagenwert. |
 | `POST /{id}/participants` | 200 mit erweitertem Encounter und neuem `ETag`. Der Body enthält `kind`, `templateId` und optional `quantity`. |
 | `PUT /{id}/participants/{participantId}/color` | 200 mit aktualisiertem Encounter und neuem `ETag`. Der Body enthält `color` im Format `#RRGGBB`. |
 | `DELETE /{id}/participants/{participantId}` | 200 mit aktualisiertem Encounter und neuem `ETag`. |
 
-Encounter-Namen werden getrimmt und unterstützen bis zu 256 Zeichen. Für `kind` gilt `characters` oder `monsters`. PC-Vorlagen werden je Aufruf einmal hinzugefügt. Monster akzeptieren eine ganzzahlige Menge zwischen 1 und 100 mit Standardwert 1. Jede Kopie erhält eine eigene Teilnehmer-ID. Detailantworten enthalten je Teilnehmer `id`, `number`, `color`, `kind`, `templateId`, `name`, `maxHitPoints` und `isArchived` und sind aufsteigend nach `number` sortiert. Namen, Maximal-TP und Archivstatus werden beim Lesen aus der Bibliothek übernommen.
+Encounter-Namen werden getrimmt und unterstützen bis zu 256 Zeichen. Für `kind` gilt `characters` oder `monsters`. PC-Vorlagen werden je Aufruf einmal hinzugefügt. Monster akzeptieren eine ganzzahlige Menge zwischen 1 und 100 mit Standardwert 1. Jede Kopie erhält eine eigene Teilnehmer-ID. Detailantworten enthalten je Teilnehmer `id`, `number`, `color`, `kind`, `templateId`, `name`, `maxHitPoints` und `isArchived` und sind aufsteigend nach `number` sortiert. Name und Archivstatus stammen aus der Bibliothek. `templateMaxHitPoints` enthält den aktuellen Vorlagenwert, `localMaxHitPoints` die gültige lokale Abweichung oder `null`. `maxHitPoints` ist der wirksame Wert.
+
+Die Kopie erhält neue IDs für Encounter und Teilnehmer. Sie übernimmt die Referenzen einschließlich bereits archivierter Vorlagen, Nummern samt Lücken, Farben und wirksame lokale Max-TP. Quelle und Kopie lassen sich unabhängig bearbeiten. Eine spätere Änderung der Vorlagen-Max-TP gilt in beiden.
 
 Die Standardfarben sind Rot `#C8192F`, Blau `#0057D9`, Gelb `#FFC400`, Grün `#007A3D`, Violett `#7231B8`, Orange `#E86000`, Türkis `#008EA1` und Magenta `#C20876`. Die Reihenfolge wiederholt sich ab Teilnehmer 9. Die API normalisiert sechsstellige RGB-Hexwerte in Großbuchstaben. `AddEncounterParticipantMarkers` ergänzt die Kennzeichnung für vorhandene Teilnehmer. Da für Bestandsdaten keine Hinzufügereihenfolge gespeichert war, nummeriert die Migration sie nach Typ, Vorlagenname und ID.
 

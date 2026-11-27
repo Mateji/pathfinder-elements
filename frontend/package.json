@@ -3,7 +3,8 @@
     "private": true,
     "scripts": {
         "ng": "ng",
-        "start": "ng serve",
+        "start": "npm run start:library -- --ssl-cert \"$HOME/.config/pathfinder-elements/tls/localhost.pem\" --ssl-key \"$HOME/.config/pathfinder-elements/tls/localhost-key.pem\"",
+        "start:tracker": "ng serve",
         "start:library": "ng serve --configuration library",
         "build": "ng build",
         "test": "ng test --watch=false",

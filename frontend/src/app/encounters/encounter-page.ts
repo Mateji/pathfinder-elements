@@ -64,6 +64,15 @@ export class EncounterPage implements OnInit {
         }
     }
 
+    async copy(name: string, form: HTMLFormElement): Promise<void> {
+        if (name.trim() && await this.store.copy(name)) {
+            this.renameName.set(this.store.encounter()?.name ?? '');
+            this.selectTemplate('');
+            this.colorEdit.set(null);
+            form.reset();
+        }
+    }
+
     async rename(): Promise<void> {
         if (this.renameName().trim() && await this.store.rename(this.renameName())) {
             this.renameName.set(this.store.encounter()?.name ?? '');

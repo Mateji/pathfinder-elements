@@ -173,6 +173,14 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("encounter_id");
 
+                    b.Property<int?>("LocalMaxHitPoints")
+                        .HasColumnType("integer")
+                        .HasColumnName("local_max_hit_points");
+
+                    b.Property<Guid?>("LocalMaxHitPointsRevision")
+                        .HasColumnType("uuid")
+                        .HasColumnName("local_max_hit_points_revision");
+
                     b.Property<Guid?>("MonsterTemplateId")
                         .HasColumnType("uuid")
                         .HasColumnName("monster_template_id");
@@ -248,6 +256,12 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_archived");
+
+                    b.Property<Guid>("MaxHitPointsRevision")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("max_hit_points_revision")
+                        .HasDefaultValueSql("gen_random_uuid()");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -349,6 +363,12 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_archived");
+
+                    b.Property<Guid>("MaxHitPointsRevision")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("max_hit_points_revision")
+                        .HasDefaultValueSql("gen_random_uuid()");
 
                     b.Property<string>("Name")
                         .IsRequired()
