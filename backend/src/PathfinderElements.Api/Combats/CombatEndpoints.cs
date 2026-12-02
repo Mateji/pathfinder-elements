@@ -10,6 +10,7 @@ namespace PathfinderElements.Api.Combats;
 internal static class CombatEndpoints
 {
     private const string DetailRoute = "GetCombat";
+    private const long MaximumSafeInitiativeResult = 9007199254740991;
 
     internal static void MapCombatEndpoints(this WebApplication application)
     {
@@ -18,13 +19,18 @@ internal static class CombatEndpoints
             .ProtectCookieRequests();
         combats.MapGet("/{id:guid}", GetAsync).WithName(DetailRoute);
         combats.MapPut("/{id:guid}/status", CloseAsync);
+        combats.MapPut("/{id:guid}/initiative", ConfirmInitiativeAsync);
     }
 
     internal static IResult ToResult(HttpContext context, Combat combat, bool created = false)
     {
         context.Response.Headers.ETag = EntityTag(combat);
+        var initiative = combat.Initiative is { } state
+            ? new InitiativeResponse(state.NpcRolls, state.Confirmation?.ConfirmedAt,
+                state.Confirmation is { } confirmation ? confirmation.Order : null)
+            : null;
         var detail = new CombatResponse(combat.Id, combat.SourceEncounterId, combat.Name, combat.Status,
-            combat.StartedAt, combat.ClosedAt, combat.Participants);
+            combat.StartedAt, combat.ClosedAt, combat.Participants, initiative);
         return created
             ? Results.CreatedAtRoute(DetailRoute, new { id = combat.Id }, detail)
             : Results.Ok(detail);
@@ -59,13 +65,9 @@ internal static class CombatEndpoints
         {
             return Results.NotFound();
         }
-        if (!context.Request.Headers.TryGetValue(HeaderNames.IfMatch, out var ifMatch))
+        if (CheckVersion(context, combat) is { } error)
         {
-            return Results.StatusCode(StatusCodes.Status428PreconditionRequired);
-        }
-        if (ifMatch.Count != 1 || !string.Equals(ifMatch[0]?.Trim(), EntityTag(combat), StringComparison.Ordinal))
-        {
-            return Results.StatusCode(StatusCodes.Status412PreconditionFailed);
+            return error;
         }
         if (combat.Status == status.Value)
         {
@@ -88,6 +90,75 @@ internal static class CombatEndpoints
         return ToResult(context, combat);
     }
 
+    private static async Task<IResult> ConfirmInitiativeAsync(Guid id, ConfirmInitiativeRequest request, HttpContext context,
+        PathfinderDbContext database)
+    {
+        if (request.RequestId == Guid.Empty)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["requestId"] = ["required"] });
+        }
+        if (request.Characters is null)
+        {
+            return InvalidCharacterResults();
+        }
+
+        var results = new Dictionary<Guid, long>();
+        foreach (var character in request.Characters)
+        {
+            if (character is null || character.Result is < -MaximumSafeInitiativeResult or > MaximumSafeInitiativeResult
+                || !results.TryAdd(character.CombatantId, character.Result))
+            {
+                return InvalidCharacterResults();
+            }
+        }
+
+        var owned = OwnedCombat(id, context, database);
+        var combat = await owned.SingleOrDefaultAsync(context.RequestAborted);
+        if (combat is null)
+        {
+            return Results.NotFound();
+        }
+        if (combat.Initiative?.Confirmation?.RequestId == request.RequestId)
+        {
+            return ToResult(context, combat);
+        }
+        if (CheckVersion(context, combat) is { } error)
+        {
+            return error;
+        }
+        if (combat.Status != CombatStatus.Active)
+        {
+            return Results.Conflict(new { code = "combatAlreadyClosed" });
+        }
+        if (combat.Initiative?.Confirmation is not null)
+        {
+            return Results.Conflict(new { code = "initiativeAlreadyConfirmed" });
+        }
+        if (!CombatInitiative.HasAllPlayerResults(combat.Participants, results))
+        {
+            return InvalidCharacterResults();
+        }
+
+        combat.ConfirmInitiative(request.RequestId, UtcNow(), results);
+        try
+        {
+            await database.SaveChangesAsync(context.RequestAborted);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            var saved = await owned.AsNoTracking().SingleOrDefaultAsync(context.RequestAborted);
+            return saved?.Initiative?.Confirmation?.RequestId == request.RequestId
+                ? ToResult(context, saved)
+                : Results.StatusCode(StatusCodes.Status412PreconditionFailed);
+        }
+        return ToResult(context, combat);
+    }
+
+    private static IResult InvalidCharacterResults()
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]> { ["characters"] = ["invalidInitiativeResults"] });
+    }
+
     private static IQueryable<Combat> OwnedCombat(Guid id, HttpContext context, PathfinderDbContext database)
     {
         var ownerId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -99,9 +170,30 @@ internal static class CombatEndpoints
         return $"\"{combat.Version:N}\"";
     }
 
+    private static IResult? CheckVersion(HttpContext context, Combat combat)
+    {
+        if (!context.Request.Headers.TryGetValue(HeaderNames.IfMatch, out var ifMatch))
+        {
+            return Results.StatusCode(StatusCodes.Status428PreconditionRequired);
+        }
+        return ifMatch.Count == 1 && string.Equals(ifMatch[0]?.Trim(), EntityTag(combat), StringComparison.Ordinal)
+            ? null
+            : Results.StatusCode(StatusCodes.Status412PreconditionFailed);
+    }
+
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     internal sealed record CloseRequest(string? Status);
 
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    internal sealed record ConfirmInitiativeRequest(Guid RequestId, CharacterInitiativeRequest?[]? Characters);
+
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    [JsonNumberHandling(JsonNumberHandling.Strict)]
+    internal sealed record CharacterInitiativeRequest(Guid CombatantId, [property: JsonRequired] long Result);
+
     private sealed record CombatResponse(Guid Id, Guid SourceEncounterId, string Name, CombatStatus Status,
-        DateTimeOffset StartedAt, DateTimeOffset? ClosedAt, IReadOnlyList<CombatantSnapshot> Participants);
+        DateTimeOffset StartedAt, DateTimeOffset? ClosedAt, IReadOnlyList<CombatantSnapshot> Participants, InitiativeResponse? Initiative);
+
+    private sealed record InitiativeResponse(IReadOnlyList<InitiativeEntry> NpcRolls, DateTimeOffset? ConfirmedAt,
+        IReadOnlyList<InitiativeEntry>? Order);
 }

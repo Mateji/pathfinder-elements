@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 02.12.2026 · **Status:** M1 bis M3 abgeschlossen. Als Nächstes folgt der Kampfablauf in M4. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 02.12.2026 · **Status:** M1 bis M3 abgeschlossen. Die Initiative in M4 ist umgesetzt. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -78,13 +78,15 @@
 
 ## M4 — Kampfablauf und zuverlässige Wiederaufnahme
 
-- [ ] Automatische NPC-Initiative und manuelle PC-Würfe; PF1E-Tiebreak.
+- [x] Automatische NSC-Initiative, manuelle SC-Ergebnisse und PF1E-Regel für Gleichstände. [D-034](DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f)
 - [ ] Aktiver Combatant, Rundenzähler, Jump, manuelle Ausnahmeordnung, Surprise.
 - [ ] Delay/Ready inkl. Regel-Testfällen und dynamischer Initiativefolge.
 - [ ] Dauerhafte, transaktionale Combat-State-Commands; Wiederaufnahme nach Reload.
 - [ ] Protokollgrundlage, Duplikatschutz und Konfliktbehandlung bei parallelen Tabs.
 
 **Abnahme:** Kampfrunden inklusive Ready/Delay korrekt; Tab schließen/neu öffnen setzt am letzten bestätigten Stand fort.
+
+**Initiative, geprüft am 02.12.2026.** Der deterministische Regeltest prüfte einen Dreiergleichstand mit erneutem Wurf nur für die verbliebenen Gleichstehenden. Im Browser erfasste der GM die Gesamtergebnisse für drei SCs und bestätigte die Initiative mit fünf automatisch gewürfelten NSCs. Ein zweiter Tab zeigte einen Versionskonflikt und übernahm nach dem Aktualisieren die gespeicherte Reihenfolge. Neuladen erhielt die Würfe. Ein neuer Kampf aus derselben Vorbereitung erhielt eigene Würfe. Die Oberfläche wurde auf Deutsch und Englisch bei 320, 768 und 1280 px geprüft. Der Angular-Produktionsbuild, 16 Frontend-Tests, 17 Backend-Tests im Standardlauf und 21 Tests im isolierten PostgreSQL-Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#initiative-bestätigen)
 
 ## M5 — Kampfaktionen, HP, Undo
 

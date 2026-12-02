@@ -230,6 +230,14 @@ Der Server prüft die Version der Vorbereitung in derselben Transaktion, in der 
 
 Der Snapshot enthält pro Teilnehmer `id`, `sourceParticipantId`, `sourceTemplateId`, `kind`, `number`, `color`, `name`, `statistics`, `currentHitPoints`, `temporaryHitPoints` und `attackSequences`. PostgreSQL speichert Snapshot und Metadaten des Kampfs in einer Zeile. Die Migration heißt `AddCombats`. [Datenmodell](../docs/DOMAIN_MODEL.md#gespeicherter-kampfstart-in-m3)
 
+### Initiative bestätigen
+
+`PUT /api/combats/{id}/initiative` nimmt `requestId` als UUID und `characters` als Liste entgegen. Für jeden SC muss genau ein Eintrag mit seiner `combatantId` und dem gemeldeten ganzzahligen Gesamtergebnis `result` übergeben werden. Für Kämpfe ohne SCs ist die Liste leer. Das Ergebnis muss als JavaScript-Ganzzahl exakt darstellbar sein. Ungültige, doppelte, fehlende oder nicht zum SC-Bestand gehörende Angaben ergeben 400.
+
+Die Bestätigung verlangt den aktuellen Kampf-`ETag` als `If-Match` sowie Sitzung und CSRF-Token. Sie speichert die Startreihenfolge atomar und gibt den Kampf mit einem neuen `ETag` zurück. Dieselbe bestätigte Request-ID gibt das gespeicherte Ergebnis zurück. Ein veralteter Stand ergibt 412, ein fehlender `If-Match` 428. Eine neue Bestätigung für einen beendeten Kampf oder eine bereits bestätigte Initiative ergibt 409.
+
+Das Detailfeld `initiative` enthält ab dem Start `npcRolls` sowie `confirmedAt` und `order` nach der Bestätigung. Bei Kämpfen aus älteren Versionen kann es zunächst `null` sein. Jeder Initiativeeintrag enthält `combatantId`, `result`, `modifier`, `dieRoll` und `decidingRolls`. `dieRoll` ist bei einem SC `null`. `order` enthält die Einträge in der gespeicherten Startreihenfolge. Ein späterer neuer Kampf erhält eigene NSC-Würfe. [D-034](../docs/DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#initiative)
+
 ## Lokal bauen und testen
 
 Im Verzeichnis `backend/` mit dem .NET-10-SDK ausführen:

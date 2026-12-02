@@ -24,6 +24,20 @@ const english = {
     missing: 'This combat is unavailable.',
     loadFailed: 'Could not load the combat. Try refreshing.',
     saveFailed: 'Could not update the combat.',
+    initiativeSaveFailed: 'Could not save initiative. Check the results and try again.',
+    initiative: {
+        order: 'Initiative order',
+        playerHelp: 'Enter the total initiative result reported by each player.',
+        legacyHelp: 'NPC initiative for this combat will be rolled when you confirm.',
+        confirm: 'Confirm initiative',
+        result: (value: number) => `Initiative ${value}`,
+        input: 'Total initiative',
+        inputName: (name: string, number: number) => `Total initiative for ${name} #${number}`,
+        invalid: 'Enter a whole number.',
+        modifier: (value: number) => `Modifier ${value >= 0 ? '+' : ''}${value}`,
+        die: (value: number) => `d20 ${value}`,
+        decidingRolls: (values: string) => `Tie-break rolls ${values}`
+    },
     stale: 'The combat changed. Refresh to see the current status.'
 };
 
@@ -55,6 +69,20 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         missing: 'Dieser Kampf ist nicht verfügbar.',
         loadFailed: 'Der Kampf konnte nicht geladen werden. Versuche es erneut.',
         saveFailed: 'Der Kampf konnte nicht aktualisiert werden.',
+        initiativeSaveFailed: 'Die Initiative konnte nicht gespeichert werden. Prüfe die Ergebnisse und versuche es erneut.',
+        initiative: {
+            order: 'Initiativreihenfolge',
+            playerHelp: 'Trage für jeden SC das Gesamtergebnis ein, das der Spieler nennt.',
+            legacyHelp: 'Für diesen Kampf wird die NSC-Initiative beim Bestätigen gewürfelt.',
+            confirm: 'Initiative bestätigen',
+            result: (value) => `Initiative ${value}`,
+            input: 'Initiative gesamt',
+            inputName: (name, number) => `Initiative gesamt für ${name} #${number}`,
+            invalid: 'Gib eine ganze Zahl ein.',
+            modifier: (value) => `Modifikator ${value >= 0 ? '+' : ''}${value}`,
+            die: (value) => `W20 ${value}`,
+            decidingRolls: (values) => `Entscheidungswürfe ${values}`
+        },
         stale: 'Der Kampf wurde geändert. Aktualisiere die Ansicht.'
     }
 };

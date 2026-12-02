@@ -1,0 +1,53 @@
+import { HttpHeaders, provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import type { CombatDetail } from './combat-api';
+import { CombatStore } from './combat-store';
+
+describe('CombatStore', () => {
+    it('sends an initiative command with the current version and keeps the loaded rolls on conflict', async () => {
+        TestBed.configureTestingModule({ providers: [CombatStore, provideHttpClient(), provideHttpClientTesting()] });
+        const store = TestBed.inject(CombatStore);
+        const http = TestBed.inject(HttpTestingController);
+        const npcRolls = [{ combatantId: 'goblin', result: 8, modifier: -1, dieRoll: 9, decidingRolls: [] }];
+        const combat: CombatDetail = {
+            id: 'combat-id', sourceEncounterId: 'preparation', name: 'At the gate', status: 'active',
+            startedAt: '2026-12-02T10:00:00Z', closedAt: null, participants: [],
+            initiative: {
+                npcRolls,
+                order: null, confirmedAt: null
+            }
+        };
+        const opened = store.open(combat.id);
+        http.expectOne({ method: 'GET', url: '/api/combats/combat-id' })
+            .flush(combat, { headers: new HttpHeaders().set('ETag', '"draft-version"') });
+        await opened;
+
+        const command = { requestId: 'request-id', characters: [{ combatantId: 'scout', result: -3 }] };
+        const rejected = store.confirmInitiative(command);
+        http.expectOne('/api/auth/csrf').flush({ token: 'csrf-token' });
+        const request = http.expectOne({ method: 'PUT', url: '/api/combats/combat-id/initiative' });
+        expect(request.request.headers.get('If-Match')).toBe('"draft-version"');
+        expect(request.request.headers.get('X-CSRF-TOKEN')).toBe('csrf-token');
+        expect(request.request.body).toEqual(command);
+        request.flush(null, { status: 412, statusText: 'Precondition Failed' });
+        expect(await rejected).toBe(false);
+        expect(store.feedback()).toBe('stale');
+        expect(store.combat()?.initiative).toEqual(combat.initiative);
+
+        const confirmedAt = '2026-12-02T10:02:00Z';
+        const order = [
+            ...npcRolls,
+            { combatantId: 'scout', result: -3, modifier: 2, dieRoll: null, decidingRolls: [] }
+        ];
+        const confirmed = store.confirmInitiative(command);
+        http.expectOne('/api/auth/csrf').flush({ token: 'csrf-token' });
+        const savedRequest = http.expectOne({ method: 'PUT', url: '/api/combats/combat-id/initiative' });
+        savedRequest.flush({ ...combat, initiative: { ...combat.initiative, confirmedAt, order } },
+            { headers: new HttpHeaders().set('ETag', '"confirmed-version"') });
+        expect(await confirmed).toBe(true);
+        expect(store.combat()?.initiative?.order).toEqual(order);
+        expect(await store.confirmInitiative(command)).toBe(false);
+        http.verify();
+    });
+});

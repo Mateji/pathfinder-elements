@@ -26,6 +26,10 @@ internal static class CombatMapping
         combats.Property(combat => combat.ClosedAt).HasColumnName("closed_at");
         combats.Property(combat => combat.Status).HasColumnName("status").HasConversion<string>();
         combats.Property(combat => combat.Version).HasColumnName("version").IsConcurrencyToken();
+        combats.Property(combat => combat.Initiative).HasColumnName("initiative").HasColumnType("jsonb")
+            .HasConversion(
+                initiative => JsonSerializer.Serialize(initiative, SnapshotJson),
+                json => JsonSerializer.Deserialize<CombatInitiative>(json, SnapshotJson));
         combats.HasOne<IdentityUser>().WithMany().HasForeignKey(combat => combat.OwnerUserId).OnDelete(DeleteBehavior.Restrict);
         combats.HasIndex(combat => new { combat.SourceEncounterId, combat.StartRequestId }).IsUnique();
         combats.HasIndex(combat => combat.SourceEncounterId).IsUnique().HasFilter("closed_at IS NULL");

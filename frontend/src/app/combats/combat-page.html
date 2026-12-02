@@ -2,6 +2,7 @@
 @let encounterMessages = i18n.messages().encounters;
 @let combat = store.combat();
 @let confirmation = closeConfirmation();
+@let enteringInitiative = collectingInitiative();
 <section class="library-panel" [attr.aria-busy]="store.busy()">
     @if (combat) {
         <div class="heading">
@@ -20,21 +21,61 @@
         @if (store.feedback(); as feedback) {
             <p class="library-feedback failure" role="alert">{{ m[feedback] }}</p>
         }
-        <h2>{{ encounterMessages.roster }}</h2>
-        <ul class="combat-roster">
-            @for (participant of combat.participants; track participant.id) {
-                <li>
-                    <strong>
-                        <span class="combat-color-swatch" [style.background-color]="participant.color" aria-hidden="true"></span>
-                        #{{ participant.number }} {{ participant.name }}
-                    </strong>
-                    <div class="combat-hp">
-                        <span>{{ m.hitPoints(participant.currentHitPoints, participant.statistics.maxHitPoints) }}</span>
-                        <span>{{ m.temporaryHitPointsValue(participant.temporaryHitPoints) }}</span>
-                    </div>
-                </li>
+        <form (ngSubmit)="confirmInitiative()" aria-labelledby="combat-roster-title">
+            <h2 id="combat-roster-title">{{ combat.initiative?.order ? m.initiative.order : encounterMessages.roster }}</h2>
+            @if (enteringInitiative && playerRows().length > 0) {
+                <p class="initiative-help">{{ m.initiative.playerHelp }}</p>
             }
-        </ul>
+            @if (enteringInitiative && !combat.initiative && playerRows().length !== combat.participants.length) {
+                <p class="initiative-help">{{ m.initiative.legacyHelp }}</p>
+            }
+            <ul class="combat-roster">
+                @for (row of roster(); track row.participant.id) {
+                    @let participant = row.participant;
+                    <li>
+                        <div class="combatant">
+                            <strong>
+                                <span class="combat-color-swatch" [style.background-color]="participant.color" aria-hidden="true"></span>
+                                #{{ participant.number }} {{ participant.name }}
+                            </strong>
+                            <div class="combat-hp">
+                                <span>{{ m.hitPoints(participant.currentHitPoints, participant.statistics.maxHitPoints) }}</span>
+                                <span>{{ m.temporaryHitPointsValue(participant.temporaryHitPoints) }}</span>
+                            </div>
+                        </div>
+                        @if (row.entry; as entry) {
+                            <div class="initiative-entry">
+                                <strong>{{ m.initiative.result(entry.result) }}</strong>
+                                <span>
+                                    @if (entry.dieRoll !== null) {
+                                        {{ m.initiative.die(entry.dieRoll) }} ·
+                                    }
+                                    {{ m.initiative.modifier(entry.modifier) }}
+                                </span>
+                                @if (entry.decidingRolls.length > 0) {
+                                    <span>{{ m.initiative.decidingRolls(entry.decidingRolls.join(', ')) }}</span>
+                                }
+                            </div>
+                        } @else if (enteringInitiative && participant.kind === 'characters') {
+                            <label class="form-field initiative-input">
+                                {{ m.initiative.input }}
+                                <input [name]="participant.id" [ngModel]="row.draft" (ngModelChange)="editInitiative(participant.id, $event)"
+                                    [attr.aria-label]="m.initiative.inputName(participant.name, participant.number)"
+                                    [attr.aria-invalid]="row.draft !== '' && !row.valid" maxlength="17" required [disabled]="store.busy()" />
+                                @if (row.draft !== '' && !row.valid) {
+                                    <span class="initiative-error">{{ m.initiative.invalid }}</span>
+                                }
+                            </label>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (enteringInitiative) {
+                <button class="primary-button initiative-submit" type="submit" [disabled]="store.busy() || !validInitiative()">
+                    {{ m.initiative.confirm }}
+                </button>
+            }
+        </form>
 
         @if (combat.status === 'active') {
             @if (confirmation) {
@@ -47,8 +88,8 @@
                 </div>
             } @else {
                 <div class="combat-actions">
-                    <button type="button" (click)="closeConfirmation.set('completed')">{{ m.finish }}</button>
-                    <button type="button" (click)="closeConfirmation.set('aborted')">{{ m.abort }}</button>
+                    <button type="button" [disabled]="store.busy()" (click)="closeConfirmation.set('completed')">{{ m.finish }}</button>
+                    <button type="button" [disabled]="store.busy()" (click)="closeConfirmation.set('aborted')">{{ m.abort }}</button>
                 </div>
             }
         }

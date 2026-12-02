@@ -33,6 +33,26 @@ export interface CombatantSnapshot {
 export interface CombatDetail extends CombatSummary {
     sourceEncounterId: string;
     participants: CombatantSnapshot[];
+    initiative: CombatInitiative | null;
+}
+
+export interface CombatInitiative {
+    npcRolls: InitiativeEntry[];
+    confirmedAt: string | null;
+    order: InitiativeEntry[] | null;
+}
+
+export interface InitiativeEntry {
+    combatantId: string;
+    result: number;
+    modifier: number;
+    dieRoll: number | null;
+    decidingRolls: number[];
+}
+
+export interface ConfirmInitiativeRequest {
+    requestId: string;
+    characters: { combatantId: string; result: number }[];
 }
 
 export interface VersionedCombat {
@@ -71,6 +91,10 @@ export class CombatApi {
 
     close(saved: VersionedCombat, status: ClosedCombatStatus): Observable<VersionedCombat> {
         return this.write('PUT', `${this.detailPath(saved.combat.id)}/status`, { status }, saved.etag);
+    }
+
+    confirmInitiative(saved: VersionedCombat, request: ConfirmInitiativeRequest): Observable<VersionedCombat> {
+        return this.write('PUT', `${this.detailPath(saved.combat.id)}/initiative`, request, saved.etag);
     }
 
     private write(method: string, path: string, body: object, etag: string): Observable<VersionedCombat> {

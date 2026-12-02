@@ -84,6 +84,10 @@ Beim Start entsteht je Teilnehmer ein `CombatantSnapshot` mit eigener UUID, Quel
 - Aktive Zustände mit Anfangs-/Ablaufpunkt und ggf. manuelle Overrides.
 - `location`/Positionsnotiz optional reservieren, semantische Ausgestaltung **OFFEN**.
 
+## Initiative zu Kampfbeginn in M4
+
+`CombatInitiative` enthält die NSC-Würfe des Kampfs und optional eine Bestätigung mit Zeit, Request-ID und expliziter Startreihenfolge von Kampfteilnehmer-IDs. Die NSC-Würfe entstehen atomar mit dem neuen Kampf. Ein Eintrag speichert Gesamtergebnis, Gesamtmodifikator, den NSC-W20 und gegebenenfalls Entscheidungswürfe. Für einen SC wird das gemeldete Gesamtergebnis gespeichert. Die Kampfversion schützt die Bestätigung vor konkurrierenden Änderungen. Die zusätzliche JSONB-Spalte `initiative` ist für vorhandene Kämpfe zunächst leer. Historische Kämpfe ohne erfasste Initiative behalten ihren gespeicherten Stand. Beim ersten Bestätigen eines vorhandenen laufenden Kampfs werden dessen fehlende NSC-Würfe erzeugt. [D-034](DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f) · [HTTP-Vertrag](../backend/README.md#initiative-bestätigen)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.

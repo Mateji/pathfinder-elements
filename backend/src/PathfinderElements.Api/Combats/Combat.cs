@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 using PathfinderElements.Api.Encounters;
 using PathfinderElements.Api.Library;
@@ -22,6 +23,7 @@ internal sealed class Combat
         StartedAt = startedAt;
         Version = Guid.NewGuid();
         Participants = participants;
+        Initiative = CombatInitiative.RollNpcs(participants, RollD20);
     }
 
     public Guid Id { get; private set; }
@@ -34,6 +36,7 @@ internal sealed class Combat
     public CombatStatus Status { get; private set; } = CombatStatus.Active;
     public Guid Version { get; private set; }
     public ImmutableArray<CombatantSnapshot> Participants { get; private set; }
+    public CombatInitiative? Initiative { get; private set; }
 
     internal static (Combat? Combat, string? Error) Start(PreparedEncounter encounter, Guid requestId,
         IReadOnlyDictionary<Guid, StartingHitPoints> requestedHitPoints, DateTimeOffset startedAt)
@@ -85,6 +88,23 @@ internal sealed class Combat
         Status = status;
         ClosedAt = closedAt;
         Version = Guid.NewGuid();
+    }
+
+    internal void ConfirmInitiative(Guid requestId, DateTimeOffset confirmedAt, IReadOnlyDictionary<Guid, long> playerResults)
+    {
+        if (Status != CombatStatus.Active || Initiative?.Confirmation is not null)
+        {
+            throw new InvalidOperationException("Only an active combat with an open initiative can be confirmed.");
+        }
+
+        var initiative = Initiative ?? CombatInitiative.RollNpcs(Participants, RollD20);
+        Initiative = initiative.Confirm(Participants, playerResults, requestId, confirmedAt, RollD20);
+        Version = Guid.NewGuid();
+    }
+
+    private static int RollD20()
+    {
+        return RandomNumberGenerator.GetInt32(1, 21);
     }
 }
 

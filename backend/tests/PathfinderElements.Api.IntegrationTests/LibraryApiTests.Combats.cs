@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using PathfinderElements.Api.Combats;
 using PathfinderElements.Api.Library;
 using Xunit;
 
@@ -21,7 +22,8 @@ public sealed partial class LibraryApiTests
             (HttpMethod.Get, encounters, null),
             (HttpMethod.Post, encounters, new { requestId = Guid.NewGuid() }),
             (HttpMethod.Get, combat, null),
-            (HttpMethod.Put, $"{combat}/status", new { status = "completed" })
+            (HttpMethod.Put, $"{combat}/status", new { status = "completed" }),
+            (HttpMethod.Put, $"{combat}/initiative", new { requestId = Guid.NewGuid(), characters = Array.Empty<object>() })
         })
         {
             using var response = await SendAsync(client, method, path, body);
@@ -203,7 +205,8 @@ public sealed partial class LibraryApiTests
     }
 
     private sealed record SavedCombat(Guid Id, Guid SourceEncounterId, string Name, string Status, DateTimeOffset StartedAt,
-        DateTimeOffset? ClosedAt, SavedCombatant[] Participants);
+        DateTimeOffset? ClosedAt, SavedCombatant[] Participants, SavedInitiative? Initiative);
+    private sealed record SavedInitiative(InitiativeEntry[] NpcRolls, DateTimeOffset? ConfirmedAt, InitiativeEntry[]? Order);
     private sealed record SavedCombatant(Guid Id, Guid SourceParticipantId, Guid SourceTemplateId, string Kind, int Number,
         string Color, string Name, CombatStatistics Statistics, int CurrentHitPoints, int TemporaryHitPoints, AttackSequence[] AttackSequences);
     private sealed record CombatSummary(Guid Id, string Status);

@@ -163,6 +163,10 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
 
+                    b.Property<string>("Initiative")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("initiative");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)

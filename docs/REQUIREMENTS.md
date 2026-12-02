@@ -60,6 +60,8 @@
 
 **Akzeptanztests:** Gleiche Würfe mit unterschiedlichen Initiative-Modifikatoren sortieren korrekt. Bei gleich hohen Modifikatoren gibt es einen eindeutigen Tiebreak. Ready/Delay führen nicht zu doppelten regulären Zügen. Runde steigt beim Wechsel gemäß tatsächlicher Sequenz korrekt. Überraschungsrunde erlaubt nur berechtigte Teilnehmer.
 
+**Akzeptanz für die Initiative in M4.** Der GM erfasst je SC das vom Spieler genannte Gesamtergebnis, einschließlich 0 oder negativer Werte. Die NSC-Initiative besteht aus einem individuellen W20 und dem Initiative-Modifikator aus dem Kampf-Snapshot. Die Startreihenfolge sortiert nach Gesamtergebnis und bei Gleichstand nach höherem Gesamtmodifikator. Bei weiterem Gleichstand würfeln die betroffenen Teilnehmer jeweils einen W20. Erneut Gleichstehende würfeln weiter. Diese Würfe bestimmen nur die Reihenfolge innerhalb der jeweiligen Gruppe. Die ursprünglichen Ergebnisse bleiben sichtbar. Wiederöffnen erhält Würfe und Reihenfolge. Eine wiederholte oder konkurrierende Bestätigung kann die gespeicherte Initiative nicht ersetzen. [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#initiative)
+
 **Regelreferenz:** https://pathfinder.d20srd.org/coreRulebook/combat.html (Abschnitte Initiative, Surprise, Special Initiative Actions).
 
 ## FR-04: HP, Heilung und Kampfunfähigkeit

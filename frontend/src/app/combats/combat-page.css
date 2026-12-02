@@ -32,7 +32,7 @@ a {
     justify-content: space-between;
 }
 
-.combat-dates, .combat-hp {
+.combat-dates, .combat-hp, .initiative-entry span, .initiative-help {
     color: var(--library-muted);
 }
 
@@ -52,7 +52,24 @@ a {
     overflow-wrap: anywhere;
 }
 
-.combat-roster strong {
-    flex: 1 1 160px;
+.combatant {
+    flex: 1 1 170px;
     min-width: 0;
+}
+
+.initiative-entry, .initiative-input {
+    flex: 0 1 11rem;
+    min-width: 0;
+}
+
+.initiative-entry {
+    display: grid;
+}
+
+.initiative-error {
+    color: #722c24;
+}
+
+.initiative-submit {
+    margin-bottom: 16px;
 }

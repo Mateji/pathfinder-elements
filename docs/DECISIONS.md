@@ -77,6 +77,10 @@ Je Vorbereitung läuft höchstens ein Kampf gleichzeitig. Solange er läuft, fü
 
 Der Auftraggeber hat das Wiederöffnen des laufenden Kampfs gewählt. So kann der GM zwischen Geräten wechseln und denselben Encounter später erneut verwenden, ohne einen laufenden oder früheren Kampf zu überschreiben.
 
+### D-034 · NSC-Initiative beim Kampfstart · 02.12.2026 · F
+
+Jeder neue Kampf erhält beim Start je NSC einen frischen W20-Wurf mit dem gespeicherten Initiative-Modifikator. Das gilt auch beim erneuten Start aus derselben Vorbereitung. Beim Wiederöffnen eines Kampfs lädt die Anwendung dessen gespeicherte Würfe. Der Auftraggeber hat sich für einen frischen Wurf pro neuem Kampf und eine feste Initiative beim Wiederöffnen entschieden. [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#initiative)
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.

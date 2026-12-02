@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { CombatApi, type ClosedCombatStatus, type VersionedCombat } from './combat-api';
+import { firstValueFrom, type Observable } from 'rxjs';
+import { CombatApi, type ClosedCombatStatus, type ConfirmInitiativeRequest, type VersionedCombat } from './combat-api';
 
 type State = 'loading' | 'ready' | 'missing' | 'signedOut' | 'loadFailed';
-type Feedback = 'saveFailed' | 'stale';
+type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'stale';
 
 @Injectable()
 export class CombatStore {
@@ -43,18 +43,29 @@ export class CombatStore {
         if (!saved || saved.combat.status !== 'active' || this.busy()) {
             return false;
         }
+        return this.save(saved, this.api.close(saved, status), 'saveFailed');
+    }
 
+    async confirmInitiative(request: ConfirmInitiativeRequest): Promise<boolean> {
+        const saved = this.active();
+        if (!saved || saved.combat.status !== 'active' || saved.combat.initiative?.order || this.busy()) {
+            return false;
+        }
+        return this.save(saved, this.api.confirmInitiative(saved, request), 'initiativeSaveFailed');
+    }
+
+    private async save(saved: VersionedCombat, request: Observable<VersionedCombat>, fallback: Feedback): Promise<boolean> {
         this.pending.set(true);
         this.currentFeedback.set(null);
         try {
-            const updated = await firstValueFrom(this.api.close(saved, status));
+            const updated = await firstValueFrom(request);
             if (this.active() === saved) {
                 this.active.set(updated);
             }
             return true;
         } catch (error) {
             if (this.active() === saved) {
-                this.reportCloseFailure(error);
+                this.reportSaveFailure(error, fallback);
             }
             return false;
         } finally {
@@ -72,12 +83,12 @@ export class CombatStore {
         }
     }
 
-    private reportCloseFailure(error: unknown): void {
+    private reportSaveFailure(error: unknown, fallback: Feedback): void {
         if (error instanceof HttpErrorResponse && [401, 404].includes(error.status)) {
             this.active.set(null);
             this.reportLoadFailure(error);
             return;
         }
-        this.currentFeedback.set(error instanceof HttpErrorResponse && [409, 412].includes(error.status) ? 'stale' : 'saveFailed');
+        this.currentFeedback.set(error instanceof HttpErrorResponse && [409, 412].includes(error.status) ? 'stale' : fallback);
     }
 }
