@@ -112,20 +112,30 @@ internal sealed class Combat
     }
 
     internal CombatTurnCommand? ChangeTurn(Guid requestId, DateTimeOffset executedAt, CombatTurnAction action,
-        Guid? combatantId, ImmutableArray<Guid> order)
+        Guid? combatantId, ImmutableArray<Guid> order, string? actionDescription = null, string? trigger = null)
     {
         if (Status != CombatStatus.Active || TurnState is not { } before)
         {
             return null;
         }
-        if (before.Apply(action, combatantId, order) is not { } after)
+        var initialOrder = Initiative!.Confirmation!.Order;
+        var activeInitiative = before.ChangedInitiative is { } counts && counts.TryGetValue(before.ActiveCombatantId, out var current)
+            ? current : initialOrder.First(entry => entry.CombatantId == before.ActiveCombatantId).Result;
+        if (before.Apply(action, combatantId, order, activeInitiative, actionDescription, trigger) is not { } after)
         {
             return null;
         }
 
+        var originalIds = initialOrder.Select(entry => entry.CombatantId);
+        after = after with
+        {
+            ManualOrder = action == CombatTurnAction.Reorder
+                ? !after.Order.SequenceEqual(originalIds)
+                : before.ManualOrder ?? !before.Order.SequenceEqual(originalIds)
+        };
         TurnState = after;
         Version = Guid.NewGuid();
-        return new CombatTurnCommand(Id, requestId, action, executedAt, before, after);
+        return new CombatTurnCommand(Id, requestId, action, executedAt, before, after, combatantId, actionDescription, trigger);
     }
 
     private static int RollD20()

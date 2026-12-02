@@ -44,7 +44,7 @@ internal static partial class CombatEndpoints
             return Results.Conflict(new { code = "turnNotAvailable" });
         }
         var command = combat.ChangeTurn(request.RequestId, UtcNow(), action.Value, request.CombatantId,
-            (request.Order ?? []).ToImmutableArray());
+            (request.Order ?? []).ToImmutableArray(), request.ActionDescription?.Trim(), request.Trigger?.Trim());
         if (command is null)
         {
             return Results.Conflict(new { code = "invalidTurnChange" });
@@ -58,16 +58,29 @@ internal static partial class CombatEndpoints
 
     private static CombatTurnAction? ParseTurnAction(TurnRequest request)
     {
+        if (request.Action != "ready" && (request.ActionDescription is not null || request.Trigger is not null))
+        {
+            return null;
+        }
+
         return request.Action switch
         {
             "next" when request.CombatantId is null && request.Order is null => CombatTurnAction.Next,
             "previous" when request.CombatantId is null && request.Order is null => CombatTurnAction.Previous,
             "jump" when request.CombatantId is Guid target && target != Guid.Empty && request.Order is null => CombatTurnAction.Jump,
             "reorder" when request.CombatantId is null && request.Order is not null => CombatTurnAction.Reorder,
+            "delay" when request.CombatantId is null && request.Order is null => CombatTurnAction.Delay,
+            "ready" when request.CombatantId is null && request.Order is null
+                && request.ActionDescription?.Length <= 256 && request.Trigger?.Length <= 256
+                && !string.IsNullOrWhiteSpace(request.ActionDescription) && !string.IsNullOrWhiteSpace(request.Trigger)
+                && !request.ActionDescription.Contains('\0') && !request.Trigger.Contains('\0') => CombatTurnAction.Ready,
+            "resumeDelay" when request.CombatantId is Guid target && target != Guid.Empty && request.Order is null => CombatTurnAction.ResumeDelay,
+            "triggerReady" when request.CombatantId is Guid target && target != Guid.Empty && request.Order is null => CombatTurnAction.TriggerReady,
             _ => null
         };
     }
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-    internal sealed record TurnRequest(Guid RequestId, string? Action, Guid? CombatantId, Guid[]? Order);
+    internal sealed record TurnRequest(Guid RequestId, string? Action, Guid? CombatantId, Guid[]? Order,
+        string? ActionDescription, string? Trigger);
 }

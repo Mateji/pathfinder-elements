@@ -85,6 +85,10 @@ Jeder neue Kampf erhält beim Start je NSC einen frischen W20-Wurf mit dem gespe
 
 Der GM darf alle Figuren frei umsortieren. Die Anzeige kennzeichnet eine Zugfolge, die von der bestätigten Initiative-Reihenfolge abweicht. Initiativeergebnisse, Modifikatoren und Entscheidungswürfe bleiben sichtbar und behalten ihre Werte. Beim Speichern bleiben aktive Figur und Runde erhalten. Der Kampf speichert die Änderung mit der bisherigen und neuen Reihenfolge.
 
+### D-036 · Abwarten und Bereithalten auslösen · 02.12.2026 · F
+
+Der GM beendet Abwarten ausdrücklich nach dem aktuellen Zug. Er erfasst beim Bereithalten die Aktion und ihren Auslöser als Freitext und löst sie ausdrücklich vor dem aktuellen Zug aus. Der unterbrochene Zug wird danach fortgesetzt. Die App speichert die neue Initiativeposition und behält die ursprünglichen Würfe. [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#special-initiative-actions)
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.

@@ -94,6 +94,8 @@ Beim Start entsteht je Teilnehmer ein `CombatantSnapshot` mit eigener UUID, Quel
 
 Jeder bestätigte Zugbefehl schreibt gemeinsam mit dem neuen Kampfstand einen Eintrag in `combat_turn_commands`. Der Eintrag enthält Aktion, Request-ID, Sequenz, Zeitpunkt sowie Runde und aktive Figur vor und nach dem Befehl. Beim Umordnen kommen die bisherigen und neuen Reihenfolgen hinzu. `AddCombatTurns` ergänzt die zugehörigen Tabellen und Felder und setzt für bereits laufende Kämpfe mit bestätigter Initiative Runde 1 aus der gespeicherten Startreihenfolge. [D-035](DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [HTTP-Vertrag](../backend/README.md#zugbefehle)
 
+Der Zugstand enthält optional ausstehende Aktionen, geänderte Initiativewerte und unterbrochene Teilnehmer. Beim Auslösen wird die handelnde Figur an ihrem neuen Platz in die bestehende Reihenfolge eingefügt und ihr alter Platz entfernt. Unterbrechungen werden von innen nach außen fortgesetzt. Diese Felder erweitern die bestehenden JSONB-Daten. Alte Datensätze ohne diese Felder werden als leer gelesen. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.

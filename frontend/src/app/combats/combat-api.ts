@@ -43,6 +43,10 @@ export interface CombatTurn {
     order: string[];
     eligibleCombatantIds: string[];
     canGoBack: boolean;
+    waiting?: Record<string, { isReady: boolean; actionDescription: string | null; trigger: string | null }> | null;
+    changedInitiative?: Record<string, number> | null;
+    manualOrder?: boolean | null;
+    isInterrupting?: boolean;
 }
 
 export interface CombatInitiative {
@@ -66,8 +70,9 @@ export interface ConfirmInitiativeRequest {
 }
 
 export type CombatTurnChange =
-    | { action: 'next' | 'previous' }
-    | { action: 'jump'; combatantId: string }
+    | { action: 'next' | 'previous' | 'delay' }
+    | { action: 'jump' | 'resumeDelay' | 'triggerReady'; combatantId: string }
+    | { action: 'ready'; actionDescription: string; trigger: string }
     | { action: 'reorder'; order: string[] };
 
 export interface VersionedCombat {

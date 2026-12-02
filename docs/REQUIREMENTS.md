@@ -66,6 +66,8 @@
 
 **Regelreferenz:** https://pathfinder.d20srd.org/coreRulebook/combat.html (Abschnitte Initiative, Surprise, Special Initiative Actions).
 
+**Akzeptanz für Abwarten und Bereithalten in M4.** Die aktive Figur kann abwarten oder eine Aktion samt Auslöser bereithalten. Abwarten endet auf Bestätigung nach dem aktuellen Zug. Bereithalten wird auf Bestätigung vor dem aktuellen Zug ausgeführt. Danach folgt der unterbrochene Zug. Der alte Platz der handelnden Figur entfällt beim Auslösen. Dies gilt auch in der Folgerunde vor ihrem regulären Zug. Eine ausstehende Aktion verfällt, wenn der nächste reguläre Zug der Figur beginnt. Ausstehende Aktionen, Unterbrechungen und die geänderte Zugfolge bleiben beim Neuladen erhalten. [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#special-initiative-actions)
+
 ## FR-04: HP, Heilung und Kampfunfähigkeit
 
 - **FR-04.1 MUSS:** Aktuelle und maximale HP, temporäre HP und negative HP von PCs und NPCs führen.

@@ -125,6 +125,52 @@ public sealed partial class LibraryApiTests
         Assert.Equal(changedOrder, log[6].Change.AfterOrder!.Value);
     }
 
+    [PostgreSqlFact]
+    public async Task PersistsReadyTriggerAndResumesTheInterruptedTurnAfterReload()
+    {
+        await using var factory = new LibraryApiFactory();
+        var (owner, _) = await SeedUsersAsync(factory);
+        using var client = CreateClient(factory);
+        var csrf = await SignInAsync(client, owner.UserName!);
+        var (_, character, _) = await CreateTemplateAsync(client, "/api/characters", "Scout", csrf);
+        var (path, prepared) = await CreateEncounterAsync(client, "Am Tor", csrf);
+        prepared = await AddAsync(client, path, new { kind = "characters", templateId = character.Id }, prepared.Tag, csrf);
+        prepared = await AddAsync(client, path, new { kind = "characters", templateId = character.Id }, prepared.Tag, csrf);
+        using var started = await SendAsync(client, HttpMethod.Post, $"{path}/combats", new { requestId = Guid.NewGuid() }, csrf, prepared.Tag);
+        var combat = await ReadCombatAsync(started);
+        var combatPath = $"/api/combats/{combat.Id}";
+        var url = $"{combatPath}/turn-commands";
+        var first = combat.Participants[0].Id;
+        var second = combat.Participants[1].Id;
+        using var confirmed = await SendAsync(client, HttpMethod.Put, $"{combatPath}/initiative", new
+        {
+            requestId = Guid.NewGuid(),
+            characters = new[] { new { combatantId = first, result = 20 }, new { combatantId = second, result = -2 } }
+        }, csrf, GetTag(started));
+        var originalInitiative = JsonSerializer.Serialize((await ReadCombatAsync(confirmed)).Initiative);
+        using var invalid = await SendAsync(client, HttpMethod.Post, url, new { requestId = Guid.NewGuid(), action = "ready" }, csrf, GetTag(confirmed));
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+
+        var ready = new { requestId = Guid.NewGuid(), action = "ready", actionDescription = "Move", trigger = "Door opens" };
+        var (armed, armedTag) = await ApplyTurnAsync(client, url, ready, csrf, GetTag(confirmed));
+        Assert.Equal("Door opens", armed.Turn!.Waiting![first].Trigger);
+        var trigger = new { requestId = Guid.NewGuid(), action = "triggerReady", combatantId = first };
+        var (interrupted, interruptedTag) = await ApplyTurnAsync(client, url, trigger, csrf, armedTag);
+        Assert.True(interrupted.Turn!.IsInterrupting);
+        Assert.Equal(first, interrupted.Turn.ActiveCombatantId);
+        Assert.Equal(-2, interrupted.Turn.ChangedInitiative![first]);
+        using var reloaded = await client.GetAsync(combatPath);
+        Assert.Equal(interruptedTag, GetTag(reloaded));
+        Assert.True((await ReadCombatAsync(reloaded)).Turn!.IsInterrupting);
+        var (resumed, resumedTag) = await ApplyTurnAsync(client, url, new { requestId = Guid.NewGuid(), action = "next" }, csrf, GetTag(reloaded));
+        Assert.False(resumed.Turn!.IsInterrupting);
+        Assert.Equal((1, second), (resumed.Turn.Round, resumed.Turn.ActiveCombatantId));
+        Assert.Equal(originalInitiative, JsonSerializer.Serialize(resumed.Initiative));
+        using var replayed = await SendAsync(client, HttpMethod.Post, url, trigger, csrf, armedTag);
+        Assert.Equal(resumedTag, GetTag(replayed));
+        Assert.Equal(second, (await ReadCombatAsync(replayed)).Turn!.ActiveCombatantId);
+    }
+
     private static async Task<(SavedCombat Combat, string Tag)> ApplyTurnAsync(
         HttpClient client, string path, object command, string csrf, string etag)
     {

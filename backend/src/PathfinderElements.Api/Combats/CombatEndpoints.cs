@@ -33,7 +33,8 @@ internal static partial class CombatEndpoints
             : null;
         var turn = combat.TurnState is { } stateOfTurns
             ? new TurnResponse(stateOfTurns.Round, stateOfTurns.ActiveCombatantId, stateOfTurns.Order,
-                stateOfTurns.EligibleOrder(stateOfTurns.Round), stateOfTurns.CanGoBack())
+                stateOfTurns.EligibleOrder(stateOfTurns.Round), stateOfTurns.CanGoBack(), stateOfTurns.Waiting,
+                stateOfTurns.ChangedInitiative, stateOfTurns.ManualOrder, stateOfTurns.IsInterrupting)
             : null;
         var detail = new CombatResponse(combat.Id, combat.SourceEncounterId, combat.Name, combat.Status,
             combat.StartedAt, combat.ClosedAt, combat.Participants, initiative, turn);
@@ -210,5 +211,6 @@ internal static partial class CombatEndpoints
         IReadOnlyList<InitiativeEntry>? Order);
 
     private sealed record TurnResponse(int Round, Guid ActiveCombatantId, IReadOnlyList<Guid> Order,
-        IReadOnlyList<Guid> EligibleCombatantIds, bool CanGoBack);
+        IReadOnlyList<Guid> EligibleCombatantIds, bool CanGoBack, IReadOnlyDictionary<Guid, WaitingTurn>? Waiting,
+        IReadOnlyDictionary<Guid, long>? ChangedInitiative, bool? ManualOrder, bool IsInterrupting);
 }

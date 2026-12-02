@@ -26,6 +26,12 @@ const english = {
     saveFailed: 'Could not update the combat.',
     initiativeSaveFailed: 'Could not save initiative. Check the results and try again.',
     turnSaveFailed: 'Could not save the turn change. Try again.',
+    waiting: {
+        delay: 'Delay', ready: 'Ready an action', delayed: 'Delaying', readied: 'Readied',
+        action: 'Readied action', trigger: 'Trigger',
+        resume: 'Act after this turn', activate: 'Execute before this turn',
+        currentInitiative: (value: number) => `Current initiative ${value}`
+    },
     turn: {
         round: (value: number) => `Round ${value}`,
         surprise: 'Surprise round',
@@ -90,6 +96,12 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         saveFailed: 'Der Kampf konnte nicht aktualisiert werden.',
         initiativeSaveFailed: 'Die Initiative konnte nicht gespeichert werden. Prüfe die Ergebnisse und versuche es erneut.',
         turnSaveFailed: 'Der Zugwechsel konnte nicht gespeichert werden. Versuche es erneut.',
+        waiting: {
+            delay: 'Abwarten', ready: 'Aktion bereithalten', delayed: 'Wartet ab', readied: 'Hält Aktion bereit',
+            action: 'Bereitgehaltene Aktion', trigger: 'Auslöser',
+            resume: 'Nach diesem Zug handeln', activate: 'Vor diesem Zug ausführen',
+            currentInitiative: (value) => `Aktuelle Initiative ${value}`
+        },
         turn: {
             round: (value) => `Runde ${value}`,
             surprise: 'Überraschungsrunde',

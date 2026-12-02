@@ -6,6 +6,62 @@ namespace PathfinderElements.Api.IntegrationTests;
 public sealed class CombatTurnStateTests
 {
     [Fact]
+    public void DelayingUntilNextRoundMovesAfterCurrentAndRemovesTheOldTurn()
+    {
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        var last = Guid.NewGuid();
+        var state = CombatTurnState.Start([first, second, last], []).Apply(CombatTurnAction.Jump, last, [])!;
+        state = state.Apply(CombatTurnAction.Delay, null, [])!;
+        Assert.Equal((2, first), (state.Round, state.ActiveCombatantId));
+        state = state.Apply(CombatTurnAction.ResumeDelay, last, [], -3)!;
+        Assert.Equal((2, last), (state.Round, state.ActiveCombatantId));
+        Assert.Equal(new[] { first, last, second }, state.Order);
+        Assert.Equal(-3, state.ChangedInitiative![last]);
+        Assert.Null(state.Apply(CombatTurnAction.ResumeDelay, last, []));
+        state = state.Apply(CombatTurnAction.Next, null, [])!;
+        Assert.Equal(second, state.ActiveCombatantId);
+        Assert.Equal(3, state.Apply(CombatTurnAction.Next, null, [])!.Round);
+    }
+
+    [Fact]
+    public void NestedReadiedActionsResumeInReverseOrderAndKeepTheirNewPositions()
+    {
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        var last = Guid.NewGuid();
+        var state = CombatTurnState.Start([first, second, last], []);
+        state = state.Apply(CombatTurnAction.Ready, null, [], actionDescription: "Move", trigger: "Door opens")!;
+        state = state.Apply(CombatTurnAction.Ready, null, [], actionDescription: "Speak", trigger: "Movement")!;
+        Assert.Equal("Door opens", state.Waiting![first].Trigger);
+        state = state.Apply(CombatTurnAction.TriggerReady, first, [], 7)!;
+        Assert.Equal(new[] { second, first, last }, state.Order);
+        Assert.False(state.CanGoBack());
+        Assert.Null(state.Apply(CombatTurnAction.Delay, null, []));
+        state = state.Apply(CombatTurnAction.TriggerReady, second, [], 7)!;
+        Assert.Equal(second, state.ActiveCombatantId);
+        state = state.Apply(CombatTurnAction.Next, null, [])!;
+        Assert.Equal(first, state.ActiveCombatantId);
+        state = state.Apply(CombatTurnAction.Next, null, [])!;
+        Assert.Equal((1, last, false), (state.Round, state.ActiveCombatantId, state.IsInterrupting));
+        state = state.Apply(CombatTurnAction.Next, null, [])!;
+        Assert.Equal((2, second), (state.Round, state.ActiveCombatantId));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WaitingExpiresAtTheNextRegularTurn(bool ready)
+    {
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        var state = CombatTurnState.Start([first, second], []).Apply(ready ? CombatTurnAction.Ready : CombatTurnAction.Delay, null, [])!;
+        state = state.Apply(CombatTurnAction.Next, null, [])!;
+        Assert.Equal((2, first), (state.Round, state.ActiveCombatantId));
+        Assert.Empty(state.Waiting!);
+        Assert.Equal(new[] { first, second }, state.Order);
+    }
+    [Fact]
     public void SurpriseUsesOnlyAwareCombatantsAndCanStepIntoAndOutOfRoundOne()
     {
         var first = Guid.NewGuid();

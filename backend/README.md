@@ -250,6 +250,12 @@ Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit
 | `previous` | | Wählt die vorherige Figur. Bei der ersten Figur kehrt der Befehl zur jeweils vorherigen Runde zurück, soweit diese existiert. |
 | `jump` | `combatantId` | Wählt einen teilnahmeberechtigten Teilnehmer in derselben Runde. |
 | `reorder` | `order` | Speichert eine neue Reihenfolge aus allen Kampfteilnehmer-IDs. Runde und aktive Figur bleiben erhalten. |
+| `delay` | | Markiert den aktiven Teilnehmer als abwartend und wählt den nächsten Zug. |
+| `ready` | `actionDescription`, `trigger` | Speichert die Beschreibungen der bereitgehaltenen Aktion und des Auslösers und wählt den nächsten Zug. Beide Felder sind Pflicht und auf je 256 Zeichen begrenzt. |
+| `resumeDelay` | `combatantId` | Beendet den aktuellen Zug. Die abwartende Figur handelt jetzt und übernimmt den aktuellen Initiativewert. |
+| `triggerReady` | `combatantId` | Unterbricht den aktuellen Zug. Die bereitgehaltene Aktion wird vor diesem Zug ausgeführt. Der nächste `next`-Befehl setzt den unterbrochenen Zug fort. |
+
+`turn.waiting` und `turn.changedInitiative` sind nach Kampfteilnehmer-ID indiziert. `turn.isInterrupting` zeigt eine laufende Unterbrechung an. Währenddessen stehen `next` und gegebenenfalls weitere `triggerReady`-Befehle zur Verfügung. Beim regulären Zugbeginn verfällt ausstehendes Abwarten oder Bereithalten der eintretenden Figur.
 
 Erfolg gibt den aktuellen Kampf mit 200 zurück. Die API schreibt den Zustandswechsel und seinen Protokolleintrag atomar. Eine bereits verarbeitete Request-ID liefert den aktuellen Kampf zurück. Eine neue Anfrage mit veraltetem `ETag` ergibt 412, bei fehlendem `If-Match` 428. Unzulässige Übergänge sowie Befehle vor der bestätigten Initiative oder nach Kampfende ergeben 409. [D-035](../docs/DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#surprise)
 

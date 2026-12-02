@@ -75,6 +75,12 @@ a {
     margin-bottom: 16px;
 }
 
+.waiting-label {
+    display: grid;
+    margin-block: 4px 0;
+    overflow-wrap: anywhere;
+}
+
 .turn-panel {
     display: grid;
     gap: 8px;

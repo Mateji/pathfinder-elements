@@ -9,6 +9,7 @@
         @let turn = combat.turn;
         @let playing = combat.status === 'active';
         @let editingOrder = playing && orderDraft() !== null;
+        @let preparingReady = readyDraft();
         <div class="heading">
             <h1>{{ combat.name }}</h1>
             <button type="button" [disabled]="store.busy()" (click)="reload()">{{ encounterMessages.reload }}</button>
@@ -33,7 +34,23 @@
                         <span>{{ playing ? m.turn.active : m.turn.lastActive }} · #{{ active.number }} {{ active.name }}</span>
                     }
                 </p>
-                @if (playing) {
+                @if (playing && preparingReady) {
+                    <form class="combat-actions" (ngSubmit)="saveReady()">
+                        <label class="form-field">
+                            {{ m.waiting.action }}
+                            <input name="readiedAction" maxlength="256" required [ngModel]="preparingReady.actionDescription"
+                                (ngModelChange)="editReady('actionDescription', $event)" [disabled]="store.busy()" />
+                        </label>
+                        <label class="form-field">
+                            {{ m.waiting.trigger }}
+                            <input name="readyTrigger" maxlength="256" required [ngModel]="preparingReady.trigger"
+                                (ngModelChange)="editReady('trigger', $event)" [disabled]="store.busy()" />
+                        </label>
+                        <button type="submit" class="primary-button"
+                            [disabled]="store.busy() || !preparingReady.actionDescription.trim() || !preparingReady.trigger.trim()">{{ m.waiting.ready }}</button>
+                        <button type="button" [disabled]="store.busy()" (click)="readyDraft.set(null)">{{ encounterMessages.cancel }}</button>
+                    </form>
+                } @else if (playing) {
                     <div class="combat-actions">
                         @if (editingOrder) {
                             <button type="button" class="primary-button" [disabled]="store.busy() || !orderChanged()" (click)="saveOrder()">{{ m.turn.save }}</button>
@@ -41,7 +58,11 @@
                         } @else {
                             <button type="button" [disabled]="store.busy() || !turn.canGoBack" (click)="changeTurn({ action: 'previous' })">{{ messages.previousTurn }}</button>
                             <button type="button" class="primary-button" [disabled]="store.busy()" (click)="changeTurn({ action: 'next' })">{{ messages.nextTurn }}</button>
-                            @if (turn.order.length > 1) {
+                            @if (!turn.isInterrupting && (turn.eligibleCombatantIds.length > 1 || turn.round === 0)) {
+                                <button type="button" [disabled]="store.busy()" (click)="changeTurn({ action: 'delay' })">{{ m.waiting.delay }}</button>
+                                <button type="button" [disabled]="store.busy()" (click)="readyDraft.set({ actionDescription: '', trigger: '' })">{{ m.waiting.ready }}</button>
+                            }
+                            @if (!turn.isInterrupting && turn.order.length > 1) {
                                 <button type="button" [disabled]="store.busy()" (click)="editOrder()">{{ m.turn.edit }}</button>
                             }
                         }
@@ -77,10 +98,21 @@
                             @if (turn?.round === 0 && !row.eligible) {
                                 <span class="surprise-label">{{ m.turn.surprised }}</span>
                             }
+                            @if (row.waiting; as waiting) {
+                                <p class="waiting-label">
+                                    <strong>{{ waiting.isReady ? m.waiting.readied : m.waiting.delayed }}</strong>
+                                    @if (waiting.isReady) {
+                                        <span>{{ waiting.actionDescription }} · {{ m.waiting.trigger }}: {{ waiting.trigger }}</span>
+                                    }
+                                </p>
+                            }
                         </div>
                         @if (row.entry; as entry) {
                             <div class="initiative-entry">
                                 <strong>{{ m.initiative.result(entry.result) }}</strong>
+                                @if (row.changedInitiative !== undefined) {
+                                    <strong>{{ m.waiting.currentInitiative(row.changedInitiative) }}</strong>
+                                }
                                 <span>
                                     @if (entry.dieRoll !== null) {
                                         {{ m.initiative.die(entry.dieRoll) }} ·
@@ -102,14 +134,19 @@
                                 }
                             </label>
                         }
-                        @if (turn && playing) {
+                        @if (turn && playing && !preparingReady) {
                             <div class="combat-actions row-actions">
                                 @if (editingOrder) {
                                     <button type="button" [attr.aria-label]="m.turn.moveUp(participant.name, participant.number)"
                                         [disabled]="store.busy() || first" (click)="moveInOrder(index, -1)">{{ m.turn.up }}</button>
                                     <button type="button" [attr.aria-label]="m.turn.moveDown(participant.name, participant.number)"
                                         [disabled]="store.busy() || last" (click)="moveInOrder(index, 1)">{{ m.turn.down }}</button>
-                                } @else if (row.eligible && !isActive) {
+                                } @else if (row.eligible && !isActive && row.waiting && (!turn.isInterrupting || row.waiting.isReady)) {
+                                    <button type="button" [disabled]="store.busy()"
+                                        (click)="changeTurn({ action: row.waiting.isReady ? 'triggerReady' : 'resumeDelay', combatantId: participant.id })">
+                                        {{ row.waiting.isReady ? m.waiting.activate : m.waiting.resume }}
+                                    </button>
+                                } @else if (!turn.isInterrupting && row.eligible && !isActive && !row.waiting) {
                                     <button type="button" [attr.aria-label]="m.turn.jumpTo(participant.name, participant.number)"
                                         [disabled]="store.busy()" (click)="changeTurn({ action: 'jump', combatantId: participant.id })">{{ m.turn.jump }}</button>
                                 }
@@ -140,7 +177,7 @@
             }
         </form>
 
-        @if (playing && !editingOrder) {
+        @if (playing && !editingOrder && !preparingReady) {
             @if (confirmation) {
                 <p>{{ confirmation === 'completed' ? m.confirmFinish : m.confirmAbort }}</p>
                 <div class="combat-actions">

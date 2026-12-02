@@ -10,7 +10,7 @@
 | OQ-04 | hoch | Welche Zustände bilden den ersten Katalog? Was sind konkrete Start-/Ablaufzeitpunkte und erlaubte Sondermodifikatoren? | M6 |
 | OQ-05 | hoch | Welche Basiseinzelwerte und Bonustypen braucht der erste Zustandskatalog aus OQ-04? Für M2 genügen die vorhandenen Gesamtwerte. [D-029](DECISIONS.md#d-029--pflichtfelder-für-bibliotheksvorlagen--25112026--f) | M6 |
 | OQ-06 | hoch | Welche Undo-Semantik: nur letzter Schritt oder beliebige frühere Aktion? Wie mit abhängigen Folgeschritten umgehen? | M4/M5 |
-| OQ-07 | hoch | Ready/Delay: Welche Bedienung/Trigger müssen automatisiert sein? Was bleibt manueller GM-Trigger? | M4 |
+| OQ-07 | entschieden | Der GM löst Abwarten und Bereithalten manuell aus. Bereithalten hält Aktion und Auslöser als Freitext fest. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f) | M4 |
 | OQ-08 | mittel | Was ist eine „Position“: Freitext, Raum/Zonen oder nur farbliche Battlemap-Markerzuordnung? | M3/M7 |
 | OQ-09 | entschieden | Der GM kann alle Figuren frei umsortieren. Die abweichende Zugfolge ist gekennzeichnet und die Würfe bleiben sichtbar. [D-035](DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) | M4 |
 | OQ-10 | entschieden | Jeder neue Kampf erhält frische NSC-Würfe. Beim Wiederöffnen bleiben die gespeicherten Würfe erhalten. [D-034](DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f) | M4 |

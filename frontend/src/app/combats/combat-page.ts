@@ -27,6 +27,7 @@ export class CombatPage implements OnInit {
     readonly secureOrigin = inject(DOCUMENT).location?.protocol === 'https:';
     readonly closeConfirmation = signal<ClosedCombatStatus | null>(null);
     readonly orderDraft = signal<string[] | null>(null);
+    readonly readyDraft = signal<{ actionDescription: string; trigger: string } | null>(null);
     readonly collectingInitiative = computed(() => {
         const combat = this.store.combat();
         return combat?.status === 'active' && !combat.initiative?.order;
@@ -51,7 +52,9 @@ export class CombatPage implements OnInit {
             return {
                 participant, entry: entries.get(participant.id), draft,
                 valid: /^-?\d+$/.test(draft) && Number.isSafeInteger(Number(draft)),
-                eligible: eligible.has(participant.id)
+                eligible: eligible.has(participant.id),
+                waiting: combat.turn?.waiting?.[participant.id],
+                changedInitiative: combat.turn?.changedInitiative?.[participant.id]
             };
         });
     });
@@ -63,7 +66,8 @@ export class CombatPage implements OnInit {
     });
     readonly manuallyOrdered = computed(() => {
         const combat = this.store.combat();
-        return !!combat?.turn?.order.some((combatantId, index) => combat.initiative?.order?.[index]?.combatantId !== combatantId);
+        return combat?.turn?.manualOrder
+            ?? !!combat?.turn?.order.some((combatantId, index) => combat.initiative?.order?.[index]?.combatantId !== combatantId);
     });
     readonly orderChanged = computed(() => {
         const order = this.store.combat()?.turn?.order;
@@ -87,6 +91,7 @@ export class CombatPage implements OnInit {
                 this.orderDraft.set(null);
             }
             this.closeConfirmation.set(null);
+            this.readyDraft.set(null);
             void this.store.open(id);
         }
     }
@@ -124,6 +129,18 @@ export class CombatPage implements OnInit {
 
     async changeTurn(change: CombatTurnChange): Promise<void> {
         await this.store.changeTurn(change);
+    }
+
+    editReady(field: 'actionDescription' | 'trigger', value: string): void {
+        this.readyDraft.update((draft) => draft ? { ...draft, [field]: value } : null);
+    }
+
+    async saveReady(): Promise<void> {
+        const draft = this.readyDraft();
+        if (draft?.actionDescription.trim() && draft.trigger.trim() &&
+            await this.store.changeTurn({ action: 'ready', actionDescription: draft.actionDescription.trim(), trigger: draft.trigger.trim() })) {
+            this.readyDraft.set(null);
+        }
     }
 
     editOrder(): void {

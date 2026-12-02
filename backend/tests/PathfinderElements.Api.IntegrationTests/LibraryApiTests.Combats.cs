@@ -207,7 +207,8 @@ public sealed partial class LibraryApiTests
 
     private sealed record SavedCombat(Guid Id, Guid SourceEncounterId, string Name, string Status, DateTimeOffset StartedAt,
         DateTimeOffset? ClosedAt, SavedCombatant[] Participants, SavedInitiative? Initiative, SavedTurn? Turn);
-    private sealed record SavedTurn(int Round, Guid ActiveCombatantId, Guid[] Order, Guid[] EligibleCombatantIds, bool CanGoBack);
+    private sealed record SavedTurn(int Round, Guid ActiveCombatantId, Guid[] Order, Guid[] EligibleCombatantIds, bool CanGoBack,
+        Dictionary<Guid, WaitingTurn>? Waiting, Dictionary<Guid, long>? ChangedInitiative, bool IsInterrupting);
     private sealed record SavedInitiative(InitiativeEntry[] NpcRolls, DateTimeOffset? ConfirmedAt, InitiativeEntry[]? Order);
     private sealed record SavedCombatant(Guid Id, Guid SourceParticipantId, Guid SourceTemplateId, string Kind, int Number,
         string Color, string Name, CombatStatistics Statistics, int CurrentHitPoints, int TemporaryHitPoints, AttackSequence[] AttackSequences);

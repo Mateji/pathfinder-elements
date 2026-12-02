@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 02.12.2026.** M1 bis M3 sind abgeschlossen. In M4 sind Initiative, aktive Figur, Runden, Anspringen, manuelle Zugfolge und Überraschungsrunde umgesetzt. Die [Roadmap](ROADMAP.md#m4--kampfablauf-und-zuverlässige-wiederaufnahme) enthält die weiteren Schritte.
+**Stand 02.12.2026.** M1 bis M3 sind abgeschlossen. In M4 sind Initiative, Zugsteuerung, Überraschungsrunde, Abwarten und Bereithalten umgesetzt. Die [Roadmap](ROADMAP.md#m4--kampfablauf-und-zuverlässige-wiederaufnahme) enthält die weiteren Schritte.
 
 ## Repository übernehmen
 
@@ -21,11 +21,10 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-Beginne mit Abwarten und Bereithalten in M4. Prüfe den gespeicherten Kampfstand,
-die aktuelle Zugfolge und das Zugprotokoll. Kläre mit mir in OQ-07, welche
-Abläufe automatisch und welche durch den GM ausgelöst werden. Schneide die
-Arbeit in kleine Pakete, führe die Tests aus und aktualisiere die Roadmap.
-Arbeite auf Deutsch.
+Prüfe als Nächstes die dauerhafte Wiederaufnahme und das Kampfprotokoll in M4.
+Berücksichtige die bereits gespeicherten Zugbefehle und Unterbrechungen. Kläre
+OQ-16 mit mir, soweit die vorhandene Versions- und Konfliktbehandlung erweitert
+werden muss. Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
 
 ## Umgesetzter Stand
@@ -40,6 +39,7 @@ Arbeite auf Deutsch.
 | M3 · Kampfstart | Start-TP und temporäre TP sind pro Teilnehmer einstellbar. Der Start speichert einen unabhängigen Snapshot. Ein laufender Kampf kann wieder geöffnet werden. Abschluss und Abbruch bleiben in der Historie und erlauben einen neuen Start aus derselben Vorbereitung. |
 | M4 · Initiative | Beim neuen Kampf würfelt die API die NSC-Initiative. Der GM erfasst die gemeldeten SC-Gesamtergebnisse. Die Bestätigung speichert die Startreihenfolge samt Entscheidungswürfen. Wiederöffnen erhält Würfe und Reihenfolge. |
 | M4 · Zugsteuerung | Runde, aktive Figur und aktuelle Zugfolge sind gespeichert. Der GM kann vor- und zurückschalten, Figuren anspringen und frei umsortieren. Eine Überraschungsrunde lässt sich bei der Initiative mit teilnahmeberechtigten Figuren festlegen. Das Protokoll erfasst bestätigte Zugänderungen. |
+| M4 · Abwarten und Bereithalten | Der GM löst beide Aktionen manuell aus. Bereithalten speichert Aktion und Auslöser. Auslösen verschiebt die Initiative. Beim Wiederöffnen bleiben ausstehende Aktionen und unterbrochene Züge erhalten. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -53,7 +53,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Als Nächstes folgen Abwarten und Bereithalten für gespeicherte Kämpfe unter `/combats/:id`. OQ-07 betrifft Auslöser und Bedienung. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-03-initiative-runden-und-zugfolge) · [Roadmap](ROADMAP.md#m4--kampfablauf-und-zuverlässige-wiederaufnahme) · [Offene Fragen](OPEN_QUESTIONS.md)
+Als Nächstes folgen die weiteren M4-Arbeiten zum Wiederaufnehmen und Protokollieren von Kämpfen unter `/combats/:id`. OQ-16 betrifft die Konfliktbehandlung. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-03-initiative-runden-und-zugfolge) · [Roadmap](ROADMAP.md#m4--kampfablauf-und-zuverlässige-wiederaufnahme) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
@@ -73,7 +73,7 @@ Verwende für den wiederhergestellten Stack denselben Projektnamen bei den nachf
 
 ## Verifikation
 
-Bei der Zugsteuerung in M4 liefen der Angular-Produktionsbuild, 17 Frontend-Tests, 19 Backend-Tests im Standardlauf und 22 Tests im isolierten Compose-Lauf erfolgreich. Der Chromium-Test über HTTPS prüfte Überraschungsrunde, Rundenwechsel, Anspringen, Umordnen, Neuladen und einen zweiten Tab auf Deutsch und Englisch bei 320, 768 und 1280 px.
+Bei Abwarten und Bereithalten liefen der Angular-Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten Compose-Lauf erfolgreich. Der Chromium-Test über HTTPS prüfte Auslöser, Unterbrechen, Neuladen und Fortsetzen auf Deutsch und Englisch bei 320, 768 und 1280 px.
 
 | Prüfung | Befehl |
 | --- | --- |
