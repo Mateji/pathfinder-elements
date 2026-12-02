@@ -2,6 +2,7 @@
 @let session = store.session();
 @let encounter = store.encounter();
 @let editing = colorEdit();
+@let editingOverrides = overrideEdit();
 <section aria-labelledby="encounter-heading">
     <header class="page-heading">
         <h1 id="encounter-heading">{{ m.title }}</h1>
@@ -70,6 +71,18 @@
                                 </button>
                             </form>
                         </details>
+                        @if (copyName() !== null) {
+                            <form class="inline-form" (ngSubmit)="copy()">
+                                <label class="form-field">
+                                    {{ m.copyName }}
+                                    <input name="copyName" [(ngModel)]="copyName" required maxlength="256" [disabled]="store.busy()" />
+                                </label>
+                                <button type="submit" class="primary-button" [disabled]="store.busy() || !copyName()?.trim()">{{ m.saveCopy }}</button>
+                                <button type="button" [disabled]="store.busy()" (click)="copyName.set(null)">{{ m.cancel }}</button>
+                            </form>
+                        } @else {
+                            <button class="copy-button" type="button" [disabled]="store.busy()" (click)="copyName.set('')">{{ m.copy }}</button>
+                        }
                     </header>
 
                     <form class="add-form" (ngSubmit)="add()">
@@ -125,8 +138,21 @@
                                                 <span>{{ m.archived }}</span>
                                             }
                                         </div>
+                                        @if (participant.nameOverride; as nameOverride) {
+                                            @if (nameOverride.templateChanged) {
+                                                <p class="override-notice">{{ m.templateNameChanged(nameOverride.templateValue) }}</p>
+                                            }
+                                        }
+                                        @if (participant.maxHitPointsOverride; as hitPointsOverride) {
+                                            @if (hitPointsOverride.templateChanged) {
+                                                <p class="override-notice">{{ m.templateHitPointsChanged(hitPointsOverride.templateValue) }}</p>
+                                            }
+                                        }
                                     </div>
                                     <div class="participant-actions">
+                                        <button type="button" [attr.aria-label]="m.editOverrides(participant.name, participant.number)"
+                                            [attr.aria-expanded]="editingOverrides?.participantId === participant.id" [disabled]="store.busy()"
+                                            (click)="toggleOverrideEditor(participant)">{{ m.overrides }}</button>
                                         <button type="button" [attr.aria-label]="m.changeColor(participant.name, participant.number)"
                                             [attr.aria-expanded]="editing?.participantId === participant.id" [disabled]="store.busy()"
                                             (click)="toggleColorEditor(participant)">{{ m.color }}</button>
@@ -134,7 +160,7 @@
                                             [disabled]="store.busy()" (click)="remove(participant.id)">{{ m.remove }}</button>
                                     </div>
                                     @if (editing && editing.participantId === participant.id) {
-                                        <form class="color-form" (ngSubmit)="saveColor()">
+                                        <form class="participant-form color-form" (ngSubmit)="saveColor()">
                                             <label class="form-field">
                                                 {{ m.color }}
                                                 <input type="color" name="participantColor" [ngModel]="editing.color" (ngModelChange)="setColorDraft($event)"
@@ -143,6 +169,28 @@
                                             <button type="submit" class="primary-button" [disabled]="store.busy() || editing.color === participant.color.toLowerCase()">
                                                 {{ m.saveColor }}
                                             </button>
+                                        </form>
+                                    }
+                                    @if (editingOverrides && editingOverrides.participantId === participant.id) {
+                                        <form class="participant-form override-form" (ngSubmit)="saveOverrides()">
+                                            <p class="muted override-help">{{ m.overrideHelp }}</p>
+                                            <label class="form-field">
+                                                {{ m.localName }}
+                                                <input name="localName" [ngModel]="editingOverrides.name" (ngModelChange)="editOverrides('name', $event)"
+                                                    [placeholder]="participant.nameOverride?.templateValue ?? participant.name" maxlength="256" [disabled]="store.busy()" />
+                                            </label>
+                                            <label class="form-field">
+                                                {{ m.localHitPoints }}
+                                                <input name="localHitPoints" inputmode="numeric" maxlength="10" [ngModel]="editingOverrides.maxHitPoints"
+                                                    (ngModelChange)="editOverrides('maxHitPoints', $event)"
+                                                    [placeholder]="participant.maxHitPointsOverride?.templateValue ?? participant.maxHitPoints"
+                                                    [attr.aria-invalid]="!validOverrideHitPoints()" [disabled]="store.busy()" />
+                                            </label>
+                                            @if (!validOverrideHitPoints()) {
+                                                <p class="override-notice override-help" role="status">{{ m.invalidLocalHitPoints }}</p>
+                                            }
+                                            <button type="submit" class="primary-button" [disabled]="store.busy() || !validOverrideHitPoints()">{{ m.saveOverrides }}</button>
+                                            <button type="button" [disabled]="store.busy()" (click)="overrideEdit.set(null)">{{ m.cancel }}</button>
                                         </form>
                                     }
                                 </li>

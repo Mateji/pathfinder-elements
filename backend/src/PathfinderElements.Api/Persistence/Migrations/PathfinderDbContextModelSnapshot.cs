@@ -173,9 +173,27 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("encounter_id");
 
+                    b.Property<int?>("MaxHitPointsBaseline")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_hit_points_baseline");
+
+                    b.Property<int?>("MaxHitPointsOverride")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_hit_points_override");
+
                     b.Property<Guid?>("MonsterTemplateId")
                         .HasColumnType("uuid")
                         .HasColumnName("monster_template_id");
+
+                    b.Property<string>("NameBaseline")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("name_baseline");
+
+                    b.Property<string>("NameOverride")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("name_override");
 
                     b.Property<int>("Number")
                         .HasColumnType("integer")
@@ -193,6 +211,10 @@ namespace PathfinderElements.Api.Persistence.Migrations
                     b.ToTable("encounter_participants", null, t =>
                         {
                             t.HasCheckConstraint("ck_encounter_participants_color", "color ~ '^#[0-9A-F]{6}$'");
+
+                            t.HasCheckConstraint("ck_encounter_participants_hp_override", "(max_hit_points_override IS NULL) = (max_hit_points_baseline IS NULL) AND max_hit_points_override > 0 AND max_hit_points_baseline > 0");
+
+                            t.HasCheckConstraint("ck_encounter_participants_name_override", "(name_override IS NULL) = (name_baseline IS NULL)");
 
                             t.HasCheckConstraint("ck_encounter_participants_number", "number > 0");
 

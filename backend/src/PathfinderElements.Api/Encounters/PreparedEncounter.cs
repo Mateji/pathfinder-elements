@@ -23,6 +23,16 @@ internal sealed class PreparedEncounter
     public int NextParticipantNumber { get; private set; } = 1;
     public ICollection<EncounterParticipant> Participants { get; } = new List<EncounterParticipant>();
 
+    internal PreparedEncounter Copy(string name)
+    {
+        var copy = new PreparedEncounter(OwnerUserId, name) { NextParticipantNumber = NextParticipantNumber };
+        foreach (var participant in Participants)
+        {
+            copy.Participants.Add(participant.CopyTo(copy.Id));
+        }
+        return copy;
+    }
+
     internal EncounterParticipant[] CreateParticipants(Guid templateId, bool isMonster, int quantity)
     {
         var participants = new EncounterParticipant[quantity];
@@ -78,14 +88,50 @@ internal sealed class EncounterParticipant
     public Guid EncounterId { get; private set; }
     public int Number { get; private set; }
     public string Color { get; private set; } = null!;
+    public string? NameOverride { get; private set; }
+    public string? NameBaseline { get; private set; }
+    public int? MaxHitPointsOverride { get; private set; }
+    public int? MaxHitPointsBaseline { get; private set; }
     public Guid? CharacterTemplateId { get; private set; }
     public Guid? MonsterTemplateId { get; private set; }
     public CharacterTemplate? CharacterTemplate { get; private set; }
     public MonsterTemplate? MonsterTemplate { get; private set; }
 
+    internal EncounterParticipant CopyTo(Guid encounterId)
+    {
+        return new EncounterParticipant
+        {
+            Id = Guid.NewGuid(),
+            EncounterId = encounterId,
+            Number = Number,
+            Color = Color,
+            NameOverride = NameOverride,
+            NameBaseline = NameBaseline,
+            MaxHitPointsOverride = MaxHitPointsOverride,
+            MaxHitPointsBaseline = MaxHitPointsBaseline,
+            CharacterTemplateId = CharacterTemplateId,
+            MonsterTemplateId = MonsterTemplateId
+        };
+    }
+
     internal void ChangeColor(string color)
     {
         Color = color;
+    }
+
+    internal void ChangeOverrides(string? name, int? maxHitPoints, string templateName, int templateMaxHitPoints)
+    {
+        var trimmedName = name?.Trim();
+        if (NameOverride != trimmedName)
+        {
+            NameOverride = trimmedName;
+            NameBaseline = trimmedName is null ? null : templateName;
+        }
+        if (MaxHitPointsOverride != maxHitPoints)
+        {
+            MaxHitPointsOverride = maxHitPoints;
+            MaxHitPointsBaseline = maxHitPoints is null ? null : templateMaxHitPoints;
+        }
     }
 
     internal static string? NormalizeColor(string? color)

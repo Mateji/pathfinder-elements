@@ -1,10 +1,10 @@
 # OPEN QUESTIONS — Vor fachlicher Umsetzung zu klären
 
-**Stand:** 19.11.2026. Diese Liste ist **kein Auftrag, alles vor dem ersten Commit zu entscheiden**. Fragen werden vor dem jeweils betroffenen Meilenstein geklärt; bis dahin keine vermeintlich endgültige Implementierung erfinden.
+**Stand:** 02.12.2026. Diese Liste ist **kein Auftrag, alles vor dem ersten Commit zu entscheiden**. Fragen werden vor dem jeweils betroffenen Meilenstein geklärt; bis dahin keine vermeintlich endgültige Implementierung erfinden.
 
 | ID | Priorität | Frage / Entscheidung | Betroffener Meilenstein |
 | --- | --- | --- | --- |
-| OQ-01 | hoch | Wie wirken lokale Feld-Overrides in vorbereiteten Encountern bei späteren Bibliotheksänderungen? Feldweise Vererbung? Warnung bei Konflikt? | M2/M3 |
+| OQ-01 | entschieden | Name und maximale TP können je Teilnehmer lokal gesetzt werden. Feldweise Vererbung und Anzeige späterer Änderungen am betroffenen Feld. [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f) | M2/M3 |
 | OQ-02 | entschieden | Archivierte Vorlagen bleiben in vorbereiteten Encountern nutzbar. Endgültiges Löschen setzt voraus, dass keine Verweise aus vorbereiteten Encountern bestehen. [D-028](DECISIONS.md#d-028--archivieren-und-löschen-von-bibliotheksvorlagen--25112026--f) | M2/M3 |
 | OQ-03 | hoch | Welche Angriffstypen/Volle Angriffe müssen für v1 mit welchen PF1E-Ausnahmen automatisiert werden (z. B. Angriffe mehrerer Ziele, Iterative, Secondary Natural Attacks, Touch, AOOs, Concealment, Resistenz)? | M5 |
 | OQ-04 | hoch | Welche Zustände bilden den ersten Katalog? Was sind konkrete Start-/Ablaufzeitpunkte und erlaubte Sondermodifikatoren? | M6 |

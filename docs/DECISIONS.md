@@ -1,6 +1,6 @@
 # DECISIONS — Entscheidungsprotokoll
 
-**Stand:** 19.11.2026 · `F` = vom Auftraggeber festgelegt; `V` = vorgeschlagene, noch zu validierende technische Umsetzung.
+**Stand:** 02.12.2026 · `F` = vom Auftraggeber festgelegt; `V` = vorgeschlagene, noch zu validierende technische Umsetzung.
 
 | ID | Status | Entscheidung | Begründung / Konsequenz |
 | --- | --- | --- | --- |
@@ -64,6 +64,12 @@ Die bestätigte Regel verhindert versehentliche Doppelimporte auch bei Wiederhol
 Jeder Teilnehmer erhält beim Hinzufügen eine fortlaufende Nummer je Encounter. Die Nummer ist das dauerhafte Kurzlabel in der Teilnehmerliste. Entfernen hinterlässt eine Lücke und die nächste Vergabe zählt weiter. Die Liste folgt der aufsteigenden Nummer. Damit sind auch gleichnamige Figuren bei gleicher Farbe eindeutig erkennbar.
 
 Die Standardfarben folgen einer kräftigen Palette in fester Reihenfolge. Nach dem achten Eintrag wiederholt sich die Palette. Der GM kann jede Farbe einzeln frei ändern. Das gibt sofort sichtbare Kennzeichen und erlaubt die Zuordnung zu vorhandenen Markern am Tisch. [Farben und HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
+
+### D-032 · Lokale Teilnehmerwerte in vorbereiteten Encountern · 02.12.2026 · F
+
+Der GM kann den Namen und die maximalen TP eines einzelnen Teilnehmers lokal ändern. Die übrigen Werte folgen der Bibliotheksvorlage. Für jedes gesetzte Feld speichert der Encounter den Vorlagenwert zum Zeitpunkt der letzten lokalen Änderung. Wenn der aktuelle Vorlagenwert davon abweicht, zeigt die Teilnehmerliste den aktuellen Bibliothekswert am betroffenen Feld. Der lokale Wert bleibt wirksam. Wenn der GM ein Feld leert, übernimmt es wieder den aktuellen Bibliothekswert und der Hinweis entfällt.
+
+Der Auftraggeber hat die feldweise Vererbung mit sichtbarem Hinweis gewählt. Sie macht spätere Vorlagenänderungen sichtbar und lässt dem GM die Entscheidung, welche geplanten Werte er weiterverwendet.
 
 ## Regeln für neue Entscheidungen
 

@@ -133,6 +133,12 @@ public sealed class LibraryTemplateTests
             WHERE id IN ({encounterId}, {emptyEncounterId}) ORDER BY next_participant_number
             """).ToArrayAsync();
         Assert.Equal(new[] { 1, 3 }, nextParticipantNumbers);
+        var inheritedParticipants = await database.Database.SqlQuery<int>($"""
+            SELECT COUNT(*)::integer FROM encounter_participants WHERE encounter_id = {encounterId}
+                AND name_override IS NULL AND name_baseline IS NULL
+                AND max_hit_points_override IS NULL AND max_hit_points_baseline IS NULL
+            """).ToArrayAsync();
+        Assert.Equal(2, Assert.Single(inheritedParticipants));
 
         var character = await database.CharacterTemplates.SingleAsync();
         var monster = await database.MonsterTemplates.SingleAsync();

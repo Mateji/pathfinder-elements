@@ -109,6 +109,10 @@ button.encounter-row[aria-pressed='true'] {
     margin-bottom: 12px;
 }
 
+.copy-button {
+    margin-bottom: 12px;
+}
+
 .add-form {
     padding-block: 12px;
     border-top: 1px solid var(--library-border);
@@ -137,7 +141,7 @@ button.encounter-row[aria-pressed='true'] {
     overflow-wrap: anywhere;
 }
 
-.participant-marker, .participant-actions, .color-form {
+.participant-marker, .participant-actions, .participant-form {
     display: flex;
     gap: 8px;
 }
@@ -160,7 +164,7 @@ button.encounter-row[aria-pressed='true'] {
     flex-wrap: wrap;
 }
 
-.color-form {
+.participant-form {
     grid-column: 2 / -1;
     align-items: end;
     flex-wrap: wrap;
@@ -172,6 +176,21 @@ button.encounter-row[aria-pressed='true'] {
     cursor: pointer;
 }
 
+.override-form label {
+    flex: 1 1 135px;
+}
+
+.override-help {
+    flex: 1 0 100%;
+    margin: 0;
+}
+
+.override-notice {
+    color: #82420b;
+    font-size: 0.86rem;
+    margin-block: 4px 0;
+}
+
 .participant-meta {
     display: flex;
     flex-wrap: wrap;
@@ -179,12 +198,12 @@ button.encounter-row[aria-pressed='true'] {
     font-size: 0.86rem;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 900px) {
     .roster li {
         grid-template-columns: auto minmax(0, 1fr);
     }
 
-    .participant-actions, .color-form {
+    .participant-actions, .participant-form {
         grid-column: 1 / -1;
     }
 }

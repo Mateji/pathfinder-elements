@@ -21,9 +21,11 @@ public sealed partial class LibraryApiTests
             (HttpMethod.Get, EncountersPath, null),
             (HttpMethod.Get, detail, null),
             (HttpMethod.Post, EncountersPath, new { name = "Private" }),
+            (HttpMethod.Post, $"{detail}/copy", new { name = "Copy" }),
             (HttpMethod.Put, detail, new { name = "Private" }),
             (HttpMethod.Post, $"{detail}/participants", new { kind = "monsters", templateId = Guid.NewGuid() }),
             (HttpMethod.Put, $"{detail}/participants/{Guid.NewGuid()}/color", new { color = "#0057D9" }),
+            (HttpMethod.Put, $"{detail}/participants/{Guid.NewGuid()}/overrides", new { name = "Private", maxHitPoints = 12 }),
             (HttpMethod.Delete, $"{detail}/participants/{Guid.NewGuid()}", null)
         };
         foreach (var (method, path, body) in requests)
@@ -141,6 +143,149 @@ public sealed partial class LibraryApiTests
     }
 
     [PostgreSqlFact]
+    public async Task EncounterCopyKeepsLibraryReferencesAndCreatesAnIndependentRoster()
+    {
+        await using var factory = new LibraryApiFactory();
+        var (owner, otherOwner) = await SeedUsersAsync(factory);
+        using var client = CreateClient(factory);
+        using var otherClient = CreateClient(factory);
+        var csrf = await SignInAsync(client, owner.UserName!);
+        var otherCsrf = await SignInAsync(otherClient, otherOwner.UserName!);
+        var (_, character, _) = await CreateTemplateAsync(client, "/api/characters", "Scout", csrf);
+        var (monsterPath, monster, monsterTag) = await CreateTemplateAsync(client, "/api/monsters", "Goblin", csrf);
+        var (path, source) = await CreateEncounterAsync(client, "Village", csrf);
+        source = await AddAsync(client, path, new { kind = "characters", templateId = character.Id }, source.Tag, csrf);
+        source = await AddAsync(client, path, new { kind = "monsters", templateId = monster.Id, quantity = 2 }, source.Tag, csrf);
+        var removed = source.Detail.Participants[1];
+        var goblin = source.Detail.Participants[2];
+        using var remove = await SendAsync(client, HttpMethod.Delete, $"{path}/participants/{removed.Id}", csrf: csrf, etag: source.Tag);
+        source = await ReadEncounterAsync(remove);
+        var staleTag = source.Tag;
+        using var recolor = await SendAsync(client, HttpMethod.Put, $"{path}/participants/{goblin.Id}/color",
+            new { color = "#123ABC" }, csrf, source.Tag);
+        source = await ReadEncounterAsync(recolor);
+        using var archive = await SendAsync(client, HttpMethod.Put, $"{monsterPath}/archive", new { isArchived = true }, csrf, monsterTag);
+        archive.EnsureSuccessStatusCode();
+        using var refresh = await client.GetAsync(path);
+        source = await ReadEncounterAsync(refresh);
+
+        var copyRoute = $"{path}/copy";
+        var request = new { name = "  Village again  " };
+        using var foreign = await SendAsync(otherClient, HttpMethod.Post, copyRoute, request, otherCsrf, source.Tag);
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        using var noCsrf = await SendAsync(client, HttpMethod.Post, copyRoute, request, etag: source.Tag);
+        Assert.Equal(HttpStatusCode.BadRequest, noCsrf.StatusCode);
+        using var invalid = await SendAsync(client, HttpMethod.Post, copyRoute, new { name = " " }, csrf, source.Tag);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        using var noTag = await SendAsync(client, HttpMethod.Post, copyRoute, request, csrf);
+        Assert.Equal((HttpStatusCode)428, noTag.StatusCode);
+        using var stale = await SendAsync(client, HttpMethod.Post, copyRoute, request, csrf, staleTag);
+        Assert.Equal(HttpStatusCode.PreconditionFailed, stale.StatusCode);
+        Assert.Single((await client.GetFromJsonAsync<EncounterSummary[]>(EncountersPath))!);
+
+        using var response = await SendAsync(client, HttpMethod.Post, copyRoute, request, csrf, source.Tag);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var copy = await ReadEncounterAsync(response);
+        var copyPath = $"{EncountersPath}/{copy.Detail.Id}";
+        Assert.EndsWith(copyPath, response.Headers.Location?.ToString());
+        Assert.NotEqual(source.Detail.Id, copy.Detail.Id);
+        Assert.NotEqual(source.Tag, copy.Tag);
+        Assert.Equal("Village again", copy.Detail.Name);
+        Assert.Equal(new[] { 1, 3 }, copy.Detail.Participants.Select(entry => entry.Number));
+        Assert.Equal("#123ABC", copy.Detail.Participants[1].Color);
+        Assert.True(copy.Detail.Participants[1].IsArchived);
+        var (sourceParticipants, copyParticipants) = (source.Detail.Participants, copy.Detail.Participants);
+        Assert.Empty(sourceParticipants.Select(entry => entry.Id).Intersect(copyParticipants.Select(entry => entry.Id)));
+        Assert.Equal(sourceParticipants.Zip(copyParticipants).Select(pair => pair.First with { Id = pair.Second.Id }), copyParticipants);
+
+        var updatedStatistics = new CombatStatistics(11, -1, 17, 9, 18, 4, -2, 0);
+        using var update = await SendAsync(client, HttpMethod.Put, monsterPath,
+            new { name = "Goblin scout", statistics = updatedStatistics }, csrf, GetTag(archive));
+        update.EnsureSuccessStatusCode();
+        using var reopen = await client.GetAsync(copyPath);
+        copy = await ReadEncounterAsync(reopen);
+        Assert.Equal("Goblin scout", copy.Detail.Participants[1].Name);
+        Assert.Equal(11, copy.Detail.Participants[1].MaxHitPoints);
+        copy = await AddAsync(client, copyPath, new { kind = "characters", templateId = character.Id }, copy.Tag, csrf);
+        Assert.Equal(new[] { 1, 3, 4 }, copy.Detail.Participants.Select(entry => entry.Number));
+        using var original = await client.GetAsync(path);
+        source = await ReadEncounterAsync(original);
+        Assert.Equal("Village", source.Detail.Name);
+        Assert.Equal(sourceParticipants.Select(entry => entry.Id), source.Detail.Participants.Select(entry => entry.Id));
+        Assert.Equal(11, source.Detail.Participants[1].MaxHitPoints);
+    }
+
+    [PostgreSqlFact]
+    public async Task EncounterOverridesFollowLibraryChangesPerFieldAndSurviveCopying()
+    {
+        await using var factory = new LibraryApiFactory();
+        var (owner, otherOwner) = await SeedUsersAsync(factory);
+        using var client = CreateClient(factory);
+        using var otherClient = CreateClient(factory);
+        var csrf = await SignInAsync(client, owner.UserName!);
+        var otherCsrf = await SignInAsync(otherClient, otherOwner.UserName!);
+        var (monsterPath, monster, monsterTag) = await CreateTemplateAsync(client, "/api/monsters", "Goblin", csrf);
+        var (path, saved) = await CreateEncounterAsync(client, "Village", csrf);
+        saved = await AddAsync(client, path, new { kind = "monsters", templateId = monster.Id, quantity = 2 }, saved.Tag, csrf);
+        var originalParticipant = saved.Detail.Participants[0];
+        var overridesPath = $"{path}/participants/{originalParticipant.Id}/overrides";
+        var initialOverrides = new { name = (string?)null, maxHitPoints = 12 };
+        using var foreign = await SendAsync(otherClient, HttpMethod.Put, overridesPath, initialOverrides, otherCsrf, saved.Tag);
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        using var noCsrf = await SendAsync(client, HttpMethod.Put, overridesPath, initialOverrides, etag: saved.Tag);
+        Assert.Equal(HttpStatusCode.BadRequest, noCsrf.StatusCode);
+        using var tooLow = await SendAsync(client, HttpMethod.Put, overridesPath, new { name = "Ignored", maxHitPoints = 0 }, csrf, saved.Tag);
+        Assert.Equal(HttpStatusCode.BadRequest, tooLow.StatusCode);
+        using var missing = await SendAsync(client, HttpMethod.Put, overridesPath, new { maxHitPoints = 12 }, csrf, saved.Tag);
+        Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+        using var invalidName = await SendAsync(client, HttpMethod.Put, overridesPath, new { name = " ", maxHitPoints = 12 }, csrf, saved.Tag);
+        Assert.Equal(HttpStatusCode.BadRequest, invalidName.StatusCode);
+        using var changed = await SendAsync(client, HttpMethod.Put, overridesPath, initialOverrides, csrf, saved.Tag);
+        saved = await ReadEncounterAsync(changed);
+        Assert.Equal(originalParticipant with { MaxHitPoints = 12, MaxHitPointsOverride = new(monster.Statistics.MaxHitPoints, false) },
+            saved.Detail.Participants[0]);
+
+        var updatedStatistics = new CombatStatistics(8, -1, 17, 9, 18, 4, -2, 0);
+        using var changedTemplate = await SendAsync(client, HttpMethod.Put, monsterPath,
+            new { name = "Goblin scout", statistics = updatedStatistics }, csrf, monsterTag);
+        changedTemplate.EnsureSuccessStatusCode();
+        using var stale = await SendAsync(client, HttpMethod.Put, overridesPath, initialOverrides, csrf, saved.Tag);
+        Assert.Equal(HttpStatusCode.PreconditionFailed, stale.StatusCode);
+        using var reopened = await client.GetAsync(path);
+        saved = await ReadEncounterAsync(reopened);
+        Assert.Equal(("Goblin scout", 12), (saved.Detail.Participants[0].Name, saved.Detail.Participants[0].MaxHitPoints));
+        Assert.Equal(new FieldOverride<int>(8, true), saved.Detail.Participants[0].MaxHitPointsOverride);
+        Assert.Null(saved.Detail.Participants[0].NameOverride);
+        Assert.Equal(("Goblin scout", 8), (saved.Detail.Participants[1].Name, saved.Detail.Participants[1].MaxHitPoints));
+        Assert.Null(saved.Detail.Participants[1].MaxHitPointsOverride);
+
+        using var localName = await SendAsync(client, HttpMethod.Put, overridesPath, new { name = "  Lookout  ", maxHitPoints = 12 }, csrf, saved.Tag);
+        saved = await ReadEncounterAsync(localName);
+        Assert.Equal("Lookout", saved.Detail.Participants[0].Name);
+        Assert.Equal(new FieldOverride<string>("Goblin scout", false), saved.Detail.Participants[0].NameOverride);
+        Assert.Equal(new FieldOverride<int>(8, true), saved.Detail.Participants[0].MaxHitPointsOverride);
+
+        using var renamedTemplate = await SendAsync(client, HttpMethod.Put, monsterPath,
+            new { name = "Goblin guard", statistics = updatedStatistics }, csrf, GetTag(changedTemplate));
+        renamedTemplate.EnsureSuccessStatusCode();
+        using var refreshed = await client.GetAsync(path);
+        saved = await ReadEncounterAsync(refreshed);
+        Assert.Equal(new FieldOverride<string>("Goblin guard", true), saved.Detail.Participants[0].NameOverride);
+        using var copyResponse = await SendAsync(client, HttpMethod.Post, $"{path}/copy", new { name = "Again" }, csrf, saved.Tag);
+        var copy = await ReadEncounterAsync(copyResponse);
+        var copiedParticipant = copy.Detail.Participants[0];
+        Assert.Equal(saved.Detail.Participants[0] with { Id = copiedParticipant.Id }, copiedParticipant);
+        using var reset = await SendAsync(client, HttpMethod.Put, $"{EncountersPath}/{copy.Detail.Id}/participants/{copiedParticipant.Id}/overrides",
+            new { name = (string?)null, maxHitPoints = (int?)null }, csrf, copy.Tag);
+        copy = await ReadEncounterAsync(reset);
+        Assert.Equal(("Goblin guard", 8), (copy.Detail.Participants[0].Name, copy.Detail.Participants[0].MaxHitPoints));
+        Assert.Null(copy.Detail.Participants[0].NameOverride);
+        Assert.Null(copy.Detail.Participants[0].MaxHitPointsOverride);
+        using var source = await client.GetAsync(path);
+        Assert.Equal(saved.Detail.Participants, (await ReadEncounterAsync(source)).Detail.Participants);
+    }
+
+    [PostgreSqlFact]
     public async Task EncounterRejectsForeignReferencesAndOnlyCommitsOneConcurrentChange()
     {
         await using var factory = new LibraryApiFactory();
@@ -222,6 +367,8 @@ public sealed partial class LibraryApiTests
 
     private sealed record EncounterSummary(Guid Id, string Name, int ParticipantCount);
     private sealed record EncounterDetail(Guid Id, string Name, EncounterParticipant[] Participants);
-    private sealed record EncounterParticipant(Guid Id, int Number, string Color, string Kind, Guid TemplateId, string Name, int MaxHitPoints, bool IsArchived);
+    private sealed record EncounterParticipant(Guid Id, int Number, string Color, string Kind, Guid TemplateId, string Name,
+        int MaxHitPoints, bool IsArchived, FieldOverride<string>? NameOverride, FieldOverride<int>? MaxHitPointsOverride);
+    private sealed record FieldOverride<T>(T TemplateValue, bool TemplateChanged);
     private sealed record VersionedPreparedEncounter(EncounterDetail Detail, string Tag);
 }

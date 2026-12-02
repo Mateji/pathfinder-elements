@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, forkJoin, type Observable } from 'rxjs';
 import { LibraryApi } from '../library/library-api';
 import type { LibraryTemplate } from '../library/library-model';
-import { EncounterApi, type EncounterSummary, type ParticipantSelection, type VersionedEncounter } from './encounter-api';
+import { EncounterApi, type EncounterSummary, type ParticipantOverrides, type ParticipantSelection, type VersionedEncounter } from './encounter-api';
 
 type SessionState = 'checking' | 'ready' | 'signedOut' | 'unavailable';
 type Feedback = 'saved' | 'loadFailed' | 'saveFailed' | 'unavailableTemplate' | 'stale';
@@ -59,6 +59,11 @@ export class EncounterStore {
         return this.save(this.api.create(name));
     }
 
+    async copy(name: string): Promise<boolean> {
+        const saved = this.active();
+        return saved ? this.save(this.api.copy(saved, name)) : false;
+    }
+
     async rename(name: string): Promise<boolean> {
         const saved = this.active();
         return saved ? this.save(this.api.rename(saved, name)) : false;
@@ -72,6 +77,11 @@ export class EncounterStore {
     async changeColor(participantId: string, color: string): Promise<boolean> {
         const saved = this.active();
         return saved ? this.save(this.api.changeColor(saved, participantId, color)) : false;
+    }
+
+    async changeOverrides(participantId: string, overrides: ParticipantOverrides): Promise<boolean> {
+        const saved = this.active();
+        return saved ? this.save(this.api.changeOverrides(saved, participantId, overrides)) : false;
     }
 
     async remove(participantId: string): Promise<boolean> {

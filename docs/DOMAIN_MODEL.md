@@ -25,7 +25,7 @@
 - **Bibliotheksvorlage:** kanonische kampfrelevante Daten. Anpassungen sind in noch nicht gestarteten Encountern sichtbar.
 - **EncounterEntry:** referenziert Bibliotheksvorlage über stabile ID, ist einzeln identifizierbar (auch bei mehrfachen gleichen Monstern) und speichert nur geplante Abweichungen; Anzahl im Editor standardmäßig 1.
 - **Combatant:** bei Kampfstart aus Vorlage/EncounterEntry erzeugter Snapshot, damit laufende und abgeschlossene Kämpfe durch spätere Bibliotheksänderungen nicht nachträglich mutieren.
-- **Overrides:** brauchen eine nachvollziehbare Regel, welche Felder aus der Bibliothek aktualisiert und welche nur in der Vorbereitung lokal überschrieben werden; Details `OPEN_QUESTIONS.md`.
+- **Overrides:** Ein Teilnehmer kann Name und maximale TP lokal festlegen. Alle übrigen Werte erbt er aus der Bibliotheksvorlage. [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f)
 
 ## Bibliotheksvorlagen in M2
 
@@ -60,9 +60,13 @@ Ein gültiges Importdokument legt eigene PC- und Monstervorlagen an. Die API erm
 
 ## Vorbereitete Encounter in M3
 
-`PreparedEncounter` entspricht dem konzeptionellen `EncounterTemplate`. Er hat eine UUID, einen Besitzer, einen Namen und eine Version. `EncounterParticipant` entspricht `EncounterEntry`. Jede Kopie hat ihre eigene UUID und genau einen Fremdschlüssel zu einer PC- oder Monstervorlage. Die API prüft bei neuen Teilnehmern unter einer Datenbanksperre, dass die Vorlage aktiv ist und demselben Konto gehört. Sie liest Anzeigename, Maximal-TP und Archivstatus beim Öffnen aus der aktuellen Vorlage. Kampfdaten wie aktuelle TP entstehen beim späteren Kampfstart. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
+`PreparedEncounter` entspricht dem konzeptionellen `EncounterTemplate`. Er hat eine UUID, einen Besitzer, einen Namen und eine Version. `EncounterParticipant` entspricht `EncounterEntry`. Jeder Teilnehmer hat seine eigene UUID und genau einen Fremdschlüssel zu einer PC- oder Monstervorlage. Die API prüft beim Hinzufügen aus der Bibliothek unter einer Datenbanksperre, dass die Vorlage aktiv ist und demselben Konto gehört. Beim Öffnen liest sie den Archivstatus aus der aktuellen Vorlage und ermittelt den wirksamen Namen und die maximalen TP feldweise. Kampfdaten wie aktuelle TP entstehen beim späteren Kampfstart. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
 Jeder Teilnehmer speichert eine feste `Number` und eine änderbare `Color` als RGB-Hexwert. Die Teilnehmernummer ergänzt die UUID als sichtbares Kurzlabel. Sie ist innerhalb eines Encounters eindeutig. `NextParticipantNumber` wird beim Hinzufügen unter derselben Versionsprüfung und in derselben Transaktion wie die Teilnehmer fortgeschrieben. [D-031](DECISIONS.md#d-031--nummern-und-farben-für-encounter-teilnehmer--25112026--f)
+
+Für `NameOverride` und `MaxHitPointsOverride` speichert der Teilnehmer je einen optionalen lokalen Wert und den zugehörigen Vorlagenwert bei der letzten lokalen Änderung. Der Vergleich mit diesem Ausgangswert steuert den Hinweis. Ein leeres Wertepaar steht für Vererbung. Bestandsdaten erhalten durch `AddEncounterParticipantOverrides` leere Wertepaare. [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f)
+
+Eine Encounter-Kopie erhält eine neue UUID und Version für denselben Besitzer. Ihre Teilnehmer erhalten neue UUIDs und behalten Nummern, Farben, Bibliotheksverweise und lokale Werte samt Ausgangswerten. `NextParticipantNumber` wird übernommen. Die restriktiven Fremdschlüssel schützen auch die Verweise der Kopie.
 
 ## Combatant-Kerndaten
 
@@ -95,4 +99,4 @@ Jeder Teilnehmer speichert eine feste `Number` und eine änderbare `Color` als R
 
 ## Offene fachliche Grenzfälle
 
-Mehrere Ziele für volle Angriffe; Angriff auf sich selbst; AOOs und freie Aktionen außerhalb regulärer Züge; Zustandsbeginn zum Zeitpunkt der Aktion statt Rundenende; Stack-Regeln für gleiche Bonusarten; zwei gleichzeitige Tabs; Undo nach nachfolgenden abhängigen Aktionen; Feldkonflikte bei Vorlagenupdates. Diese Themen vor dem jeweiligen Implementierungspaket entscheiden und mit Tests dokumentieren.
+Mehrere Ziele bei vollen Angriffen, Angriff auf sich selbst, Gelegenheitsangriffe und freie Aktionen außerhalb regulärer Züge, Zustandsbeginn zum Zeitpunkt der Aktion, Stack-Regeln für gleiche Bonusarten, gleichzeitige Tabs und Undo bei abhängigen Folgeaktionen. Diese Themen vor dem jeweiligen Implementierungspaket entscheiden und mit Tests dokumentieren.
