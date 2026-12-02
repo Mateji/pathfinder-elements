@@ -12,6 +12,11 @@ public sealed record CombatStatistics(
 {
     public int MaxHitPoints { get; private init; } = RequirePositiveHitPoints(MaxHitPoints);
 
+    internal CombatStatistics WithMaxHitPoints(int maxHitPoints)
+    {
+        return this with { MaxHitPoints = RequirePositiveHitPoints(maxHitPoints) };
+    }
+
     private static int RequirePositiveHitPoints(int maxHitPoints)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxHitPoints);

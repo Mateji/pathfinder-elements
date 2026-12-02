@@ -212,6 +212,44 @@ button.encounter-row[aria-pressed='true'] {
     margin: 0;
 }
 
+.encounter-combat {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    padding-block: 12px;
+    border-block-start: 1px solid var(--library-border);
+}
+
+.encounter-combat app-combat-start-form, .encounter-combat details {
+    width: 100%;
+}
+
+.encounter-combat p, .combat-history {
+    margin: 0;
+}
+
+.combat-history {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.combat-history li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    border-block-start: 1px solid var(--library-border);
+    overflow-wrap: anywhere;
+}
+
+.combat-history a {
+    display: grid;
+    min-height: 44px;
+    padding-block: 4px;
+}
+
 @media (max-width: 680px) {
     .encounter-layout {
         grid-template-columns: minmax(0, 1fr);

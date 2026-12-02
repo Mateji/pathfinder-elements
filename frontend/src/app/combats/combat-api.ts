@@ -1,0 +1,89 @@
+import { HttpClient, type HttpResponse } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { map, type Observable, switchMap } from 'rxjs';
+import { loadCsrfHeaders } from '../api/csrf-headers';
+import type { VersionedEncounter } from '../encounters/encounter-api';
+import type { AttackSequence, CombatStatistics, TemplateKind } from '../library/library-model';
+
+export type CombatStatus = 'active' | ClosedCombatStatus;
+export type ClosedCombatStatus = 'completed' | 'aborted';
+
+export interface CombatSummary {
+    id: string;
+    name: string;
+    status: CombatStatus;
+    startedAt: string;
+    closedAt: string | null;
+}
+
+export interface CombatantSnapshot {
+    id: string;
+    sourceParticipantId: string;
+    sourceTemplateId: string;
+    kind: TemplateKind;
+    number: number;
+    color: string;
+    name: string;
+    statistics: CombatStatistics;
+    currentHitPoints: number;
+    temporaryHitPoints: number;
+    attackSequences: AttackSequence[];
+}
+
+export interface CombatDetail extends CombatSummary {
+    sourceEncounterId: string;
+    participants: CombatantSnapshot[];
+}
+
+export interface VersionedCombat {
+    combat: CombatDetail;
+    etag: string;
+}
+
+export interface StartCombatRequest {
+    requestId: string;
+    participants: { participantId: string; currentHitPoints: number | null; temporaryHitPoints: number | null }[];
+}
+
+function versioned(response: HttpResponse<CombatDetail>): VersionedCombat {
+    const etag = response.headers.get('ETag');
+    if (!etag || !response.body) {
+        throw new Error('Incomplete combat response');
+    }
+    return { etag, combat: response.body };
+}
+
+@Injectable({ providedIn: 'root' })
+export class CombatApi {
+    private readonly http = inject(HttpClient);
+
+    list(encounterId: string): Observable<CombatSummary[]> {
+        return this.http.get<CombatSummary[]>(this.listPath(encounterId));
+    }
+
+    get(id: string): Observable<VersionedCombat> {
+        return this.http.get<CombatDetail>(this.detailPath(id), { observe: 'response' }).pipe(map(versioned));
+    }
+
+    start(saved: VersionedEncounter, request: StartCombatRequest): Observable<VersionedCombat> {
+        return this.write('POST', this.listPath(saved.encounter.id), request, saved.etag);
+    }
+
+    close(saved: VersionedCombat, status: ClosedCombatStatus): Observable<VersionedCombat> {
+        return this.write('PUT', `${this.detailPath(saved.combat.id)}/status`, { status }, saved.etag);
+    }
+
+    private write(method: string, path: string, body: object, etag: string): Observable<VersionedCombat> {
+        return loadCsrfHeaders(this.http, etag).pipe(switchMap((headers) => {
+            return this.http.request<CombatDetail>(method, path, { body, headers, observe: 'response' });
+        }), map(versioned));
+    }
+
+    private listPath(encounterId: string): string {
+        return `/api/encounters/${encodeURIComponent(encounterId)}/combats`;
+    }
+
+    private detailPath(id: string): string {
+        return `/api/combats/${encodeURIComponent(id)}`;
+    }
+}

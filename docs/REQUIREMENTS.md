@@ -45,6 +45,8 @@
 
 **Akzeptanz für Kopien in M3.** Ein angemeldeter GM kopiert einen vorbereiteten Encounter unter einem eingegebenen Namen und öffnet die Kopie sofort. Die Kopie hat neue Encounter- und Teilnehmer-IDs. Teilnehmernummern samt Lücken, Farben, lokale Werte und offene Hinweise werden übernommen. Bibliotheksverweise bleiben auch bei archivierten Vorlagen erhalten. Änderungen an der Kopie wirken sich nur auf diese aus. Fremde, ungültige oder veraltete Anfragen legen keine Kopie an. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
+**Akzeptanz für Kampfstart und erneutes Vorbereiten in M3.** Der GM startet einen Encounter mit drei SCs, vier Goblins und einem Ork. Ein Goblin startet bei −2 TP und 4 temporären TP, ein anderer bei 0 TP. Leere Felder verwenden die wirksamen Maximal-TP, einschließlich lokaler Werte, und 0 temporäre TP. Start-TP über dem Maximum und negative temporäre TP werden abgewiesen. Die Vorbereitung bleibt verfügbar. Ein Neuladen zeigt dieselben Teilnehmer und TP. Änderungen an Vorlagen und Vorbereitung wirken erst auf neue Kämpfe. Solange ein Kampf läuft, kann er geöffnet werden. Abschluss und Abbruch bleiben abrufbar, und der nächste Start verwendet frische Werte. Parallele Starts erzeugen höchstens einen laufenden Kampf. [D-033](DECISIONS.md#d-033--kampfstart-und-erneutes-vorbereiten--02122026--f)
+
 ## FR-03: Initiative, Runden und Zugfolge
 
 - **FR-03.1 MUSS:** Beim Start NPC-Initiative automatisiert aus d20 + jeweiligem Gesamt-Initiativemodifikator würfeln; PC-Initiativergebnisse manuell erfassen.

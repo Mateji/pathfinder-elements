@@ -1,3 +1,4 @@
+import { combatMessages } from './combat-messages';
 import { encounterMessages } from './encounter-messages';
 import { libraryMessages } from './library-messages';
 
@@ -13,6 +14,7 @@ interface Messages {
     readonly navigation: string;
     readonly library: typeof libraryMessages.en;
     readonly encounters: typeof encounterMessages.en;
+    readonly combats: typeof combatMessages.en;
 }
 
 export const messages: Readonly<Record<Language, Messages>> = {
@@ -25,6 +27,7 @@ export const messages: Readonly<Record<Language, Messages>> = {
         navigation: 'Hauptnavigation',
         library: libraryMessages.de,
         encounters: encounterMessages.de,
+        combats: combatMessages.de,
         armorClass: (value) => {
             return `Rüstungsklasse ${value}`;
         }
@@ -38,6 +41,7 @@ export const messages: Readonly<Record<Language, Messages>> = {
         navigation: 'Main navigation',
         library: libraryMessages.en,
         encounters: encounterMessages.en,
+        combats: combatMessages.en,
         armorClass: (value) => {
             return `Armor Class ${value}`;
         }

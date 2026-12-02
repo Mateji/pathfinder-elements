@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PathfinderElements.Api.Combats;
 using PathfinderElements.Api.Encounters;
 using PathfinderElements.Api.Library;
 
@@ -13,6 +14,7 @@ public sealed class PathfinderDbContext(DbContextOptions<PathfinderDbContext> op
     public DbSet<MonsterTemplate> MonsterTemplates => Set<MonsterTemplate>();
     internal DbSet<PreparedEncounter> PreparedEncounters => Set<PreparedEncounter>();
     internal DbSet<EncounterParticipant> EncounterParticipants => Set<EncounterParticipant>();
+    internal DbSet<Combat> Combats => Set<Combat>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -25,6 +27,7 @@ public sealed class PathfinderDbContext(DbContextOptions<PathfinderDbContext> op
 
         LibraryMapping.Configure(modelBuilder);
         EncounterMapping.Configure(modelBuilder);
+        CombatMapping.Configure(modelBuilder);
     }
 }
 

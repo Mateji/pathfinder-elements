@@ -1,0 +1,106 @@
+using System.Collections.Immutable;
+using System.Text.Json.Serialization;
+using PathfinderElements.Api.Encounters;
+using PathfinderElements.Api.Library;
+
+namespace PathfinderElements.Api.Combats;
+
+internal sealed class Combat
+{
+    private Combat()
+    {
+    }
+
+    private Combat(PreparedEncounter encounter, Guid startRequestId, DateTimeOffset startedAt,
+        ImmutableArray<CombatantSnapshot> participants)
+    {
+        Id = Guid.NewGuid();
+        OwnerUserId = encounter.OwnerUserId;
+        SourceEncounterId = encounter.Id;
+        StartRequestId = startRequestId;
+        Name = encounter.Name;
+        StartedAt = startedAt;
+        Version = Guid.NewGuid();
+        Participants = participants;
+    }
+
+    public Guid Id { get; private set; }
+    public string OwnerUserId { get; private set; } = null!;
+    public Guid SourceEncounterId { get; private set; }
+    public Guid StartRequestId { get; private set; }
+    public string Name { get; private set; } = null!;
+    public DateTimeOffset StartedAt { get; private set; }
+    public DateTimeOffset? ClosedAt { get; private set; }
+    public CombatStatus Status { get; private set; } = CombatStatus.Active;
+    public Guid Version { get; private set; }
+    public ImmutableArray<CombatantSnapshot> Participants { get; private set; }
+
+    internal static (Combat? Combat, string? Error) Start(PreparedEncounter encounter, Guid requestId,
+        IReadOnlyDictionary<Guid, StartingHitPoints> requestedHitPoints, DateTimeOffset startedAt)
+    {
+        if (encounter.Participants.Count == 0)
+        {
+            return (null, "encounterEmpty");
+        }
+
+        var knownParticipants = encounter.Participants.Select(participant => participant.Id).ToHashSet();
+        if (requestedHitPoints.Keys.Any(id => !knownParticipants.Contains(id)))
+        {
+            return (null, "unknownParticipant");
+        }
+
+        var participants = ImmutableArray.CreateBuilder<CombatantSnapshot>(encounter.Participants.Count);
+        foreach (var participant in encounter.Participants.OrderBy(participant => participant.Number))
+        {
+            var monster = participant.MonsterTemplate;
+            var character = participant.CharacterTemplate;
+            var templateStatistics = monster?.Statistics ?? character!.Statistics;
+            var statistics = participant.MaxHitPointsOverride is int maximum
+                ? templateStatistics.WithMaxHitPoints(maximum)
+                : templateStatistics;
+            requestedHitPoints.TryGetValue(participant.Id, out var requested);
+            var current = requested.Current ?? statistics.MaxHitPoints;
+            var temporary = requested.Temporary ?? 0;
+            if (current > statistics.MaxHitPoints || temporary < 0)
+            {
+                return (null, "invalidStartingHitPoints");
+            }
+
+            participants.Add(new CombatantSnapshot(
+                Guid.NewGuid(), participant.Id, (participant.CharacterTemplateId ?? participant.MonsterTemplateId)!.Value,
+                monster is null ? "characters" : "monsters", participant.Number, participant.Color,
+                participant.NameOverride ?? monster?.Name ?? character!.Name, statistics, current, temporary, monster?.AttackSequences ?? []));
+        }
+
+        return (new Combat(encounter, requestId, startedAt, participants.MoveToImmutable()), null);
+    }
+
+    internal void Close(CombatStatus status, DateTimeOffset closedAt)
+    {
+        if (Status != CombatStatus.Active || status is not (CombatStatus.Completed or CombatStatus.Aborted))
+        {
+            throw new InvalidOperationException("Only an active combat can be completed or aborted.");
+        }
+
+        Status = status;
+        ClosedAt = closedAt;
+        Version = Guid.NewGuid();
+    }
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<CombatStatus>))]
+internal enum CombatStatus
+{
+    [JsonStringEnumMemberName("active")]
+    Active,
+    [JsonStringEnumMemberName("completed")]
+    Completed,
+    [JsonStringEnumMemberName("aborted")]
+    Aborted
+}
+
+internal readonly record struct StartingHitPoints(int? Current, int? Temporary);
+
+internal sealed record CombatantSnapshot(Guid Id, Guid SourceParticipantId, Guid SourceTemplateId, string Kind,
+    int Number, string Color, string Name, CombatStatistics Statistics, int CurrentHitPoints, int TemporaryHitPoints,
+    ImmutableArray<AttackSequence> AttackSequences);

@@ -1,0 +1,58 @@
+h1, h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    font: 700 clamp(2.05rem, 5vw, 3.1rem)/1.1 Georgia, serif;
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    margin-top: 20px;
+    font-size: 1.25rem;
+}
+
+a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--library-accent);
+    font-weight: 600;
+}
+
+.heading, .combat-dates, .combat-actions, .combat-hp {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
+.heading {
+    justify-content: space-between;
+}
+
+.combat-dates, .combat-hp {
+    color: var(--library-muted);
+}
+
+.combat-roster {
+    margin: 8px 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.combat-roster li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    padding-block: 10px;
+    border-block-start: 1px solid var(--library-border);
+    overflow-wrap: anywhere;
+}
+
+.combat-roster strong {
+    flex: 1 1 160px;
+    min-width: 0;
+}

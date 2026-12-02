@@ -41,6 +41,7 @@ describe('EncounterStore', () => {
         const opened = store.open(source.id);
         const sourceHeaders = new HttpHeaders().set('ETag', '"source-version"');
         http.expectOne('/api/encounters/source').flush(source, { headers: sourceHeaders });
+        http.expectOne('/api/encounters/source/combats').flush([]);
         expect(await opened).toBe(true);
 
         const rejected = store.copy(copy.name);
@@ -75,6 +76,35 @@ describe('EncounterStore', () => {
         changeRequest.flush({ ...copy, participants: [updatedParticipant] }, { headers: new HttpHeaders().set('ETag', '"next-version"') });
         expect(await changed).toBe(true);
         expect(store.encounter()?.participants).toEqual([updatedParticipant]);
+        http.verify();
+    });
+
+    it('sends independent starting HP and opens the combat already started in a second tab', async () => {
+        TestBed.configureTestingModule({
+            providers: [EncounterStore, provideHttpClient(), provideHttpClientTesting()]
+        });
+        const store = TestBed.inject(EncounterStore);
+        const http = TestBed.inject(HttpTestingController);
+        const opened = store.open(source.id);
+        http.expectOne('/api/encounters/source').flush(source, { headers: new HttpHeaders().set('ETag', '"source-version"') });
+        http.expectOne('/api/encounters/source/combats').flush([]);
+        expect(await opened).toBe(true);
+
+        const request = {
+            requestId: 'frontend-request-id',
+            participants: [{ participantId: 'source-goblin', currentHitPoints: -2, temporaryHitPoints: 4 }]
+        };
+        const started = store.startCombat(request);
+        http.expectOne('/api/auth/csrf').flush({ token: 'csrf-token' });
+        const startRequest = http.expectOne({ method: 'POST', url: '/api/encounters/source/combats' });
+        expect(startRequest.request.headers.get('If-Match')).toBe('"source-version"');
+        expect(startRequest.request.headers.get('X-CSRF-TOKEN')).toBe('csrf-token');
+        expect(startRequest.request.body).toEqual(request);
+        startRequest.flush({ code: 'combatAlreadyStarted', combatId: 'running-combat' }, { status: 409, statusText: 'Conflict' });
+
+        expect(await started).toBe('running-combat');
+        expect(store.encounter()).toEqual(source);
+        expect(store.feedback()).toBeNull();
         http.verify();
     });
 });

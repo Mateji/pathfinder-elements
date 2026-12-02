@@ -1,4 +1,5 @@
 @let m = i18n.messages().encounters;
+@let combatMessages = i18n.messages().combats;
 @let session = store.session();
 @let encounter = store.encounter();
 @let editing = colorEdit();
@@ -84,6 +85,37 @@
                             <button class="copy-button" type="button" [disabled]="store.busy()" (click)="copyName.set('')">{{ m.copy }}</button>
                         }
                     </header>
+
+                    <section class="encounter-combat" [attr.aria-label]="combatMessages.startTitle">
+                        @if (store.activeCombat(); as activeCombat) {
+                            <a class="combat-link" [routerLink]="['/combats', activeCombat.id]">{{ combatMessages.openActive }}</a>
+                        } @else if (startOpen()) {
+                            <app-combat-start-form [participants]="encounter.participants" [busy]="store.busy()"
+                                (confirm)="startCombat($event)" (cancel)="startOpen.set(false)" />
+                        } @else if (encounter.participants.length > 0) {
+                            <button type="button" class="primary-button" [disabled]="store.busy()" (click)="startOpen.set(true)">
+                                {{ combatMessages.start }}
+                            </button>
+                        } @else {
+                            <p class="muted">{{ combatMessages.startUnavailable }}</p>
+                        }
+
+                        @if (store.closedCombats().length > 0) {
+                            <details>
+                                <summary>{{ combatMessages.history }}</summary>
+                                <ul class="combat-history">
+                                    @for (combat of store.closedCombats(); track combat.id) {
+                                        <li>
+                                            <a [routerLink]="['/combats', combat.id]">{{ combat.name }}
+                                                <time [attr.datetime]="combat.startedAt">{{ i18n.formatDateTime(combat.startedAt) }}</time>
+                                            </a>
+                                            <span>{{ combatMessages.status[combat.status] }}</span>
+                                        </li>
+                                    }
+                                </ul>
+                            </details>
+                        }
+                    </section>
 
                     <form class="add-form" (ngSubmit)="add()">
                         <label class="form-field">

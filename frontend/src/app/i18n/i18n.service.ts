@@ -16,6 +16,11 @@ export class I18nService {
     readonly messages = computed(() => {
         return messages[this.language()];
     });
+    private readonly dateTime = computed(() => new Intl.DateTimeFormat(this.language(), { dateStyle: 'medium', timeStyle: 'medium' }));
+
+    formatDateTime(timestamp: string): string {
+        return this.dateTime().format(new Date(timestamp));
+    }
 
     setLanguage(language: string): void {
         if (!isLanguage(language)) {

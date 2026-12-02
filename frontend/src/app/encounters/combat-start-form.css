@@ -1,0 +1,43 @@
+.combat-start-form {
+    display: grid;
+    gap: 12px;
+    margin-block: 12px;
+}
+
+h3, p {
+    margin: 0;
+}
+
+p {
+    color: var(--library-muted);
+}
+
+fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 8px 10px 10px;
+    border: 1px solid var(--library-border);
+    border-radius: 8px;
+}
+
+legend {
+    max-width: 100%;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.hit-point-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.field-error {
+    color: #722c24;
+}
+
+.start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

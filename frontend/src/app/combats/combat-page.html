@@ -1,0 +1,68 @@
+@let m = i18n.messages().combats;
+@let encounterMessages = i18n.messages().encounters;
+@let combat = store.combat();
+@let confirmation = closeConfirmation();
+<section class="library-panel" [attr.aria-busy]="store.busy()">
+    @if (combat) {
+        <div class="heading">
+            <h1>{{ combat.name }}</h1>
+            <button type="button" [disabled]="store.busy()" (click)="reload()">{{ encounterMessages.reload }}</button>
+        </div>
+        <p class="combat-dates">
+            <strong>{{ m.status[combat.status] }}</strong>
+            <span>{{ m.started }} <time [attr.datetime]="combat.startedAt">{{ i18n.formatDateTime(combat.startedAt) }}</time></span>
+            @if (combat.closedAt) {
+                <span>{{ m.closed }} <time [attr.datetime]="combat.closedAt">{{ i18n.formatDateTime(combat.closedAt) }}</time></span>
+            }
+        </p>
+        <a [routerLink]="['/encounters']" [queryParams]="{ encounter: combat.sourceEncounterId }">{{ m.back }}</a>
+
+        @if (store.feedback(); as feedback) {
+            <p class="library-feedback failure" role="alert">{{ m[feedback] }}</p>
+        }
+        <h2>{{ encounterMessages.roster }}</h2>
+        <ul class="combat-roster">
+            @for (participant of combat.participants; track participant.id) {
+                <li>
+                    <strong>
+                        <span class="combat-color-swatch" [style.background-color]="participant.color" aria-hidden="true"></span>
+                        #{{ participant.number }} {{ participant.name }}
+                    </strong>
+                    <div class="combat-hp">
+                        <span>{{ m.hitPoints(participant.currentHitPoints, participant.statistics.maxHitPoints) }}</span>
+                        <span>{{ m.temporaryHitPointsValue(participant.temporaryHitPoints) }}</span>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        @if (combat.status === 'active') {
+            @if (confirmation) {
+                <p>{{ confirmation === 'completed' ? m.confirmFinish : m.confirmAbort }}</p>
+                <div class="combat-actions">
+                    <button class="primary-button" type="button" [disabled]="store.busy()" (click)="close()">
+                        {{ confirmation === 'completed' ? m.finish : m.abort }}
+                    </button>
+                    <button type="button" [disabled]="store.busy()" (click)="closeConfirmation.set(null)">{{ encounterMessages.cancel }}</button>
+                </div>
+            } @else {
+                <div class="combat-actions">
+                    <button type="button" (click)="closeConfirmation.set('completed')">{{ m.finish }}</button>
+                    <button type="button" (click)="closeConfirmation.set('aborted')">{{ m.abort }}</button>
+                </div>
+            }
+        }
+    } @else if (!secureOrigin) {
+        <p>{{ i18n.messages().library.httpsRequired }}</p>
+    } @else if (store.status() === 'signedOut') {
+        <a routerLink="/library">{{ encounterMessages.signIn }}</a>
+    } @else if (store.status() === 'missing') {
+        <p role="alert">{{ m.missing }}</p>
+        <a routerLink="/encounters">{{ m.back }}</a>
+    } @else if (store.status() === 'loadFailed') {
+        <p role="alert">{{ m.loadFailed }}</p>
+        <button type="button" (click)="reload()">{{ encounterMessages.reload }}</button>
+    } @else {
+        <p role="status">{{ m.loading }}</p>
+    }
+</section>

@@ -60,13 +60,19 @@ Ein gültiges Importdokument legt eigene PC- und Monstervorlagen an. Die API erm
 
 ## Vorbereitete Encounter in M3
 
-`PreparedEncounter` entspricht dem konzeptionellen `EncounterTemplate`. Er hat eine UUID, einen Besitzer, einen Namen und eine Version. `EncounterParticipant` entspricht `EncounterEntry`. Jeder Teilnehmer hat seine eigene UUID und genau einen Fremdschlüssel zu einer PC- oder Monstervorlage. Die API prüft beim Hinzufügen aus der Bibliothek unter einer Datenbanksperre, dass die Vorlage aktiv ist und demselben Konto gehört. Beim Öffnen liest sie den Archivstatus aus der aktuellen Vorlage und ermittelt den wirksamen Namen und die maximalen TP feldweise. Kampfdaten wie aktuelle TP entstehen beim späteren Kampfstart. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
+`PreparedEncounter` entspricht dem konzeptionellen `EncounterTemplate`. Er hat eine UUID, einen Besitzer, einen Namen und eine Version. `EncounterParticipant` entspricht `EncounterEntry`. Jeder Teilnehmer hat seine eigene UUID und genau einen Fremdschlüssel zu einer PC- oder Monstervorlage. Die API prüft beim Hinzufügen aus der Bibliothek unter einer Datenbanksperre, dass die Vorlage aktiv ist und demselben Konto gehört. Beim Öffnen liest sie den Archivstatus aus der aktuellen Vorlage und ermittelt den wirksamen Namen und die maximalen TP feldweise. Aktuelle und temporäre TP gehören zum gespeicherten Kampf. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
 Jeder Teilnehmer speichert eine feste `Number` und eine änderbare `Color` als RGB-Hexwert. Die Teilnehmernummer ergänzt die UUID als sichtbares Kurzlabel. Sie ist innerhalb eines Encounters eindeutig. `NextParticipantNumber` wird beim Hinzufügen unter derselben Versionsprüfung und in derselben Transaktion wie die Teilnehmer fortgeschrieben. [D-031](DECISIONS.md#d-031--nummern-und-farben-für-encounter-teilnehmer--25112026--f)
 
 Für `NameOverride` und `MaxHitPointsOverride` speichert der Teilnehmer je einen optionalen lokalen Wert und den zugehörigen Vorlagenwert bei der letzten lokalen Änderung. Der Vergleich mit diesem Ausgangswert steuert den Hinweis. Ein leeres Wertepaar steht für Vererbung. Bestandsdaten erhalten durch `AddEncounterParticipantOverrides` leere Wertepaare. [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f)
 
 Eine Encounter-Kopie erhält eine neue UUID und Version für denselben Besitzer. Ihre Teilnehmer erhalten neue UUIDs und behalten Nummern, Farben, Bibliotheksverweise und lokale Werte samt Ausgangswerten. `NextParticipantNumber` wird übernommen. Die restriktiven Fremdschlüssel schützen auch die Verweise der Kopie.
+
+## Gespeicherter Kampfstart in M3
+
+`Combat` speichert Besitzer, UUID, Quell-Encounter-ID, den übernommenen Namen, Startzeit, Status, gegebenenfalls Endzeit und eine Version. Die Start-Request-ID ist je Quell-Encounter eindeutig. Ein partieller Datenbankindex begrenzt laufende Kämpfe pro Vorbereitung auf einen. Der Status wechselt von `active` zu `completed` oder `aborted`. Beides ist endgültig für diese Kampf-ID. Die Vorbereitung kann danach einen neuen Kampf starten. [D-033](DECISIONS.md#d-033--kampfstart-und-erneutes-vorbereiten--02122026--f)
+
+Beim Start entsteht je Teilnehmer ein `CombatantSnapshot` mit eigener UUID, Quellteilnehmer- und Vorlagen-ID, Kennzeichnung, Teilnehmerart, wirksamem Namen, wirksamen Maximal-TP und den übrigen Kampfwerten samt Angriffssequenzen. Die Quell-IDs dienen der Zuordnung. Der Kampf speichert diese Werte selbst und liest sie beim Wiederöffnen aus seinem JSONB-Snapshot. Die Start-TP und temporären TP werden pro Teilnehmer erfasst und bleiben im Snapshot getrennt. [HTTP-Vertrag](../backend/README.md#http-vertrag-des-kampfstarts)
 
 ## Combatant-Kerndaten
 

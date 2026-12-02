@@ -1,26 +1,32 @@
 import { ChangeDetectionStrategy, Component, computed, DOCUMENT, inject, type OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import type { StartCombatRequest } from '../combats/combat-api';
 import { I18nService } from '../i18n/i18n.service';
 import type { TemplateKind } from '../library/library-model';
+import { CombatStartForm } from './combat-start-form';
 import type { EncounterParticipant } from './encounter-api';
 import { EncounterStore } from './encounter-store';
 
 @Component({
     selector: 'app-encounter-page',
-    imports: [FormsModule, RouterLink],
+    imports: [FormsModule, RouterLink, CombatStartForm],
     providers: [EncounterStore],
     templateUrl: './encounter-page.html',
     styleUrl: './encounter-page.css',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EncounterPage implements OnInit {
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+
     readonly i18n = inject(I18nService);
     readonly store = inject(EncounterStore);
     readonly secureOrigin = inject(DOCUMENT).location?.protocol === 'https:';
     readonly createName = signal('');
     readonly renameName = signal('');
     readonly copyName = signal<string | null>(null);
+    readonly startOpen = signal(false);
     readonly kind = signal<TemplateKind>('characters');
     readonly templateId = signal('');
     readonly quantity = signal<number | null>(1);
@@ -40,7 +46,15 @@ export class EncounterPage implements OnInit {
 
     ngOnInit(): void {
         if (this.secureOrigin) {
-            void this.reload();
+            void this.initialize();
+        }
+    }
+
+    private async initialize(): Promise<void> {
+        await this.reload();
+        const selected = this.route.snapshot.queryParamMap.get('encounter');
+        if (selected && this.store.savedEncounters().some((entry) => entry.id === selected)) {
+            await this.open(selected);
         }
     }
 
@@ -76,9 +90,18 @@ export class EncounterPage implements OnInit {
     private resetDetailForms(): void {
         this.renameName.set(this.store.encounter()?.name ?? '');
         this.copyName.set(null);
+        this.startOpen.set(false);
         this.selectTemplate('');
         this.colorEdit.set(null);
         this.overrideEdit.set(null);
+    }
+
+    async startCombat(request: StartCombatRequest): Promise<void> {
+        const combatId = await this.store.startCombat(request);
+        if (combatId) {
+            this.startOpen.set(false);
+            await this.router.navigate(['/combats', combatId]);
+        }
     }
 
     async rename(): Promise<void> {

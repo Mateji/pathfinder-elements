@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 02.12.2026.** M1 und M2 sind abgeschlossen. M3 unterstützt Zusammenstellung, Teilnehmerkennzeichnung, lokale Teilnehmerwerte und das Kopieren vorbereiteter Encounter. Die [Roadmap](ROADMAP.md#m3--encounter-vorbereitung) enthält den aktuellen Stand und die Abnahmekriterien.
+**Stand 02.12.2026.** M1 bis M3 sind abgeschlossen. Vorbereitete Encounter können kopiert und mit eigenen Startwerten je Teilnehmer gespielt werden. Laufende und beendete Kämpfe sind gespeichert. Die [Roadmap](ROADMAP.md#m4--kampfablauf-und-zuverlässige-wiederaufnahme) enthält den Einstieg in M4.
 
 ## Repository übernehmen
 
@@ -21,12 +21,12 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-Beginne mit dem nächsten offenen M3-Punkt zu Start-TP, Kampfstart und erneutem
-Vorbereiten. Prüfe zuerst den bestehenden API- und UI-Code und die beschlossene
-Regel für lokale Werte. Formuliere einen kleinen Umsetzungsschritt. Kläre OQ-11
-mit mir, bevor du Regeln für Kampfende, Abbruch oder Neustart umsetzt. Setze
-freigegebene Teile um, führe die relevanten Tests aus und aktualisiere die Roadmap.
-Arbeite auf Deutsch.
+Beginne mit der Initiative in M4. Prüfe zuerst den gespeicherten Kampf-Snapshot,
+die Kampfansicht und den bisherigen Demo-Tracker. Teile die Arbeit in einen
+kleinen Schritt für manuelle SC-Würfe, automatische NSC-Würfe und die
+PF1E-Regel für Gleichstände. Kläre OQ-10 mit mir, bevor du die Würfelbedienung
+beim erneuten Start festlegst. Führe die Tests aus und aktualisiere die
+Roadmap. Arbeite auf Deutsch.
 ```
 
 ## Umgesetzter Stand
@@ -38,6 +38,7 @@ Arbeite auf Deutsch.
 | M3 · Zusammenstellung | Unter `/encounters` lassen sich Vorbereitungen anlegen, umbenennen und wieder öffnen. PCs werden einzeln hinzugefügt, Monster standardmäßig mit Menge 1. Jede Figur hat eine eigene Teilnehmer-ID und lässt sich einzeln entfernen. Namen, Maximal-TP und Archivstatus werden beim Lesen aus der Vorlage übernommen. |
 | M3 · Kennzeichnung | Teilnehmer erhalten feste Nummern je Encounter und eine kräftige Standardfarbe. Die Palette wiederholt sich nach acht Einträgen. Jede Farbe lässt sich einzeln ändern und speichern. Entfernen hinterlässt eine Nummernlücke. Die Migration `AddEncounterParticipantMarkers` vergibt Nummern und Farben auch für Bestandsdaten. |
 | M3 · Lokale Werte und Kopien | Name und maximale TP lassen sich pro Teilnehmer überschreiben und einzeln auf den Vorlagenwert zurücksetzen. Ändert sich ein lokal überschriebenes Feld in der Bibliothek, zeigt die Teilnehmerliste den aktuellen Vorlagenwert. Vorbereitete Encounter lassen sich mit neuen IDs unter einem eigenen Namen kopieren. Kennzeichnung, lokale Werte und Bibliotheksverweise werden übernommen. |
+| M3 · Kampfstart | Start-TP und temporäre TP sind pro Teilnehmer einstellbar. Der Start speichert einen unabhängigen Snapshot. Ein laufender Kampf kann wieder geöffnet werden. Abschluss und Abbruch bleiben in der Historie und erlauben einen neuen Start aus derselben Vorbereitung. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -47,11 +48,11 @@ Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehen
 | Frontend | [`encounters/`](../frontend/src/app/encounters), [`library/`](../frontend/src/app/library), [`i18n/`](../frontend/src/app/i18n) |
 | Tests | [`LibraryApiTests.Encounters.cs`](../backend/tests/PathfinderElements.Api.IntegrationTests/LibraryApiTests.Encounters.cs), [`LibraryTemplateTests.cs`](../backend/tests/PathfinderElements.Api.IntegrationTests/LibraryTemplateTests.cs), [Compose-Persistenztest](../backend/scripts/test-persistence.sh) |
 
-Die bisherigen Code-Commits sind `e69a72e` für die Zusammenstellung und die Fremdschlüssel, `e611dae` für den Test stabiler Teilnehmer-IDs und `ebef34c` für Farben, Nummern und das Upgrade vorhandener Encounters. Die fachlichen Entscheidungen sind unter [D-028 bis D-032](DECISIONS.md#d-028--archivieren-und-löschen-von-bibliotheksvorlagen--25112026--f) festgehalten.
+Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschlüssel, `e611dae` für den Test stabiler Teilnehmer-IDs, `ebef34c` für die Kennzeichnung und `68a2880` für lokale Werte und Kopien. Die fachlichen Entscheidungen sind unter [D-028 bis D-033](DECISIONS.md#d-028--archivieren-und-löschen-von-bibliotheksvorlagen--25112026--f) festgehalten.
 
 ## Nächste Arbeit
 
-Start-TP, Kampfstart und erneutes Vorbereiten folgen in M3-Schritt 4. OQ-11 betrifft Kampfende, Abbruch und Neustart. Der Tracker unter `/` dient derzeit als Demo. [Anforderungen](REQUIREMENTS.md#fr-02-encounter-vorbereitung-und-wiederverwendung) · [Roadmap](ROADMAP.md#m3--encounter-vorbereitung) · [Offene Fragen](OPEN_QUESTIONS.md)
+M4 beginnt mit der Initiative für gespeicherte Kämpfe unter `/combats/:id`. OQ-10 betrifft NSC-Würfe bei einem erneuten Start. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-03-initiative-runden-und-zugfolge) · [Roadmap](ROADMAP.md#m4--kampfablauf-und-zuverlässige-wiederaufnahme) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
@@ -71,7 +72,7 @@ Verwende für den wiederhergestellten Stack denselben Projektnamen bei den nachf
 
 ## Verifikation
 
-Beim letzten M3-Schritt liefen der Angular-Produktionsbuild, 14 Frontend-Tests, 15 Backend-Tests im Standardlauf und 17 Tests im isolierten Compose-Lauf erfolgreich. Der Chromium-Test über HTTPS prüfte lokale Werte, Vorlagenänderungen, Kopieren und Rücksetzen auf Deutsch und Englisch bei 320, 768 und 1280 px.
+Beim letzten M3-Schritt liefen der Angular-Produktionsbuild, 15 Frontend-Tests, 16 Backend-Tests im Standardlauf und 20 Tests im isolierten Compose-Lauf erfolgreich. Der Chromium-Test über HTTPS prüfte Start-TP, Wiederöffnen, Abschluss, Abbruch und Historie auf Deutsch und Englisch bei 320, 768 und 1280 px.
 
 | Prüfung | Befehl |
 | --- | --- |

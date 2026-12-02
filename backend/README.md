@@ -28,7 +28,7 @@ Die EF-Migration `AddLibraryTemplates` legt die Tabellen für PC- und Monstervor
 
 ## HTTPS mit Caddy auf dem Linux-Host
 
-Die Caddy-Vorlage setzt voraus, dass Caddy und Docker Compose auf demselben Linux-Host laufen und Caddy den Host-Loopback erreicht. Die Vorlage leitet `/health/live`, `/api/auth/*`, die Bibliotheksrouten und die Encounter-Routen unter `/api/encounters` weiter. Readiness bleibt für lokale Betriebsprüfungen am API-Port erreichbar. [Caddy-Vorlage](../deploy/caddy/pathfinder.caddy)
+Die Caddy-Vorlage setzt voraus, dass Caddy und Docker Compose auf demselben Linux-Host laufen und Caddy den Host-Loopback erreicht. Die Vorlage leitet `/health/live`, `/api/auth/*`, Bibliotheks-, Encounter- und Kampfrouten weiter. Readiness bleibt für lokale Betriebsprüfungen am API-Port erreichbar. [Caddy-Vorlage](../deploy/caddy/pathfinder.caddy)
 
 1. Die Vorlage als Site-Block in die vorhandene Caddy-Konfiguration übernehmen. `pathfinder.example.com` durch den vorgesehenen DNS-Namen ersetzen. Bei abweichendem `API_PORT` auch den Upstream-Port im Site-Block anpassen.
 2. Die DNS-Einträge auf den Server zeigen lassen. Caddy braucht für das hier vorgesehene automatische HTTPS erreichbare TCP-Ports 80 und 443 sowie ein persistentes, beschreibbares Datenverzeichnis für Zertifikate. [Caddy-Dokumentation zu HTTPS](https://caddyserver.com/docs/automatic-https)
@@ -213,6 +213,23 @@ Die Standardfarben sind Rot `#C8192F`, Blau `#0057D9`, Gelb `#FFC400`, Grün `#0
 
 Schreibzugriffe an einem gespeicherten Encounter verlangen den aktuellen `ETag` einschließlich Anführungszeichen als einzelnen `If-Match`-Wert. Ein fehlender Wert ergibt 428. Ein abweichender Wert oder eine konkurrierende Änderung ergibt 412. Änderungen an sichtbaren Bibliotheksdaten können den `ETag` beim nächsten Lesen ändern. Ungültige Eingaben ergeben 400. Bei einer fremden oder fehlenden Encounter- oder Teilnehmer-ID gilt 404. Eine fehlende, fremde oder archivierte Vorlage ergibt beim Hinzufügen 404 mit dem Fehlercode `templateUnavailable`.
 
+## HTTP-Vertrag des Kampfstarts
+
+Alle Routen verlangen HTTPS und die Cookie-Sitzung des Besitzers. `POST` und `PUT` verlangen `X-CSRF-TOKEN`.
+
+| Methode und Pfad | Verhalten |
+| --- | --- |
+| `GET /api/encounters/{id}/combats` | 200 mit `id`, `name`, `status`, `startedAt` und `closedAt` je Kampf des Encounters, neueste Starts zuerst. |
+| `POST /api/encounters/{id}/combats` | 201 mit Kampf, `ETag` und `Location`. Sendet `requestId` als UUID und optional `participants`. `If-Match` bezieht sich auf den vorbereiteten Encounter. |
+| `GET /api/combats/{id}` | 200 mit dem gespeicherten Kampf und einem `ETag`. Die Antwort ergänzt die Zusammenfassung um `sourceEncounterId` und `participants`. |
+| `PUT /api/combats/{id}/status` | 200 mit aktualisiertem Kampf und neuem `ETag`. Sendet `status` als `completed` oder `aborted`. `If-Match` bezieht sich auf den laufenden Kampf. |
+
+Ein Eintrag in `participants` beim Start enthält `participantId` sowie optional `currentHitPoints` und `temporaryHitPoints`. Fehlende oder auf `null` gesetzte Felder verwenden die wirksamen Maximal-TP beziehungsweise 0 temporäre TP. Start-TP akzeptieren Ganzzahlen bis zu den wirksamen Maximal-TP, einschließlich 0 und negativer Werte. Temporäre TP müssen ganzzahlig und mindestens 0 sein. Ungültige Eingaben, doppelte oder unbekannte Teilnehmer-IDs und leere Encounters ergeben 400.
+
+Der Server prüft die Version der Vorbereitung in derselben Transaktion, in der er den Kampf speichert. Eine neue Anfrage für einen Encounter ohne laufenden Kampf ergibt bei fehlendem `If-Match` 428 und bei einer veralteten Version 412. Eine bereits verarbeitete `requestId` gibt denselben Kampf auch nach dessen Ende mit 200 zurück. Wenn ein Kampf mit einer anderen Start-ID läuft, meldet der Server 409 mit `code: combatAlreadyStarted` und seiner `combatId`. Der Client öffnet diesen Kampf. Bei Änderungen des Kampfstatus ergibt ein veralteter `ETag` 412 und ein anderer Endstatus für einen schon beendeten Kampf 409. Ein bereits gesetzter Endstatus bleibt bei einer Wiederholung mit aktuellem `ETag` erhalten. Fehlende Sitzung ergibt 401. Fehlende oder fremde IDs ergeben 404.
+
+Der Snapshot enthält pro Teilnehmer `id`, `sourceParticipantId`, `sourceTemplateId`, `kind`, `number`, `color`, `name`, `statistics`, `currentHitPoints`, `temporaryHitPoints` und `attackSequences`. PostgreSQL speichert Snapshot und Metadaten des Kampfs in einer Zeile. Die Migration heißt `AddCombats`. [Datenmodell](../docs/DOMAIN_MODEL.md#gespeicherter-kampfstart-in-m3)
+
 ## Lokal bauen und testen
 
 Im Verzeichnis `backend/` mit dem .NET-10-SDK ausführen:
@@ -222,7 +239,7 @@ dotnet build PathfinderElements.slnx --configuration Release
 dotnet test PathfinderElements.slnx --configuration Release --no-build
 ```
 
-Die Integrationstests starten den Einstiegspunkt mit `WebApplicationFactory`. Der Standardlauf prüft Healthchecks, Anmeldung, Sitzungsablauf, Passwort-Reset, Validierung und den Abgleich des PostgreSQL-Modells mit dem Migrations-Snapshot. Der isolierte Compose-Test führt zusätzlich EF-Schreib-/Lesezugriffe und die authentifizierten Bibliotheks- und Encounter-Abläufe mit PostgreSQL aus.
+Die Integrationstests starten den Einstiegspunkt mit `WebApplicationFactory`. Der Standardlauf prüft Healthchecks, Anmeldung, Sitzungsablauf, Passwort-Reset, Validierung und den Abgleich des PostgreSQL-Modells mit dem Migrations-Snapshot. Der isolierte Compose-Test führt zusätzlich EF-Schreib-/Lesezugriffe und die authentifizierten Abläufe für Bibliothek, Encounter und Kampfstart mit PostgreSQL aus.
 
 ## API starten
 

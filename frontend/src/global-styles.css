@@ -23,7 +23,7 @@ body {
     outline-offset: 3px;
 }
 
-:is(app-library-page, app-encounter-page) button {
+:is(app-library-page, app-encounter-page, app-combat-page) button {
     min-height: 44px;
     padding: 8px 12px;
     border: 1px solid #afc1b5;
@@ -36,23 +36,32 @@ body {
     cursor: pointer;
 }
 
-:is(app-library-page, app-encounter-page) button:enabled:hover {
+:is(app-library-page, app-encounter-page, app-combat-page) button:enabled:hover {
     background: #e9f0ea;
 }
 
-:is(app-library-page, app-encounter-page) button:disabled {
+:is(app-library-page, app-encounter-page, app-combat-page) button:disabled {
     cursor: default;
     opacity: 0.56;
 }
 
-:is(app-library-page, app-encounter-page) button.primary-button {
+:is(app-library-page, app-encounter-page, app-combat-page) button.primary-button {
     border-color: var(--library-accent);
     background: var(--library-accent);
     color: #fff;
 }
 
-:is(app-library-page, app-encounter-page) button.primary-button:enabled:hover {
+:is(app-library-page, app-encounter-page, app-combat-page) button.primary-button:enabled:hover {
     background: #193e34;
+}
+
+.combat-color-swatch {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    border: 1px solid #59665d;
+    border-radius: 4px;
+    vertical-align: text-bottom;
 }
 
 app-library-page button.text-button {

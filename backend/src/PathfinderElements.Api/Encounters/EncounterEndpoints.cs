@@ -10,7 +10,7 @@ using PathfinderElements.Api.Persistence;
 
 namespace PathfinderElements.Api.Encounters;
 
-internal static class EncounterEndpoints
+internal static partial class EncounterEndpoints
 {
     private const string DetailRoute = "GetPreparedEncounter";
     private const int MaximumMonsterQuantity = 100;
@@ -25,6 +25,8 @@ internal static class EncounterEndpoints
         encounters.MapPost("", CreateAsync);
         encounters.MapPost("/{id:guid}/copy", CopyAsync);
         encounters.MapPut("/{id:guid}", RenameAsync);
+        encounters.MapGet("/{id:guid}/combats", ListCombatsAsync);
+        encounters.MapPost("/{id:guid}/combats", StartCombatAsync);
         encounters.MapPost("/{id:guid}/participants", AddParticipantsAsync);
         encounters.MapPut("/{id:guid}/participants/{participantId:guid}/color", ChangeParticipantColorAsync);
         encounters.MapPut("/{id:guid}/participants/{participantId:guid}/overrides", ChangeParticipantOverridesAsync);
@@ -315,13 +317,9 @@ internal static class EncounterEndpoints
             return (null, null, Results.NotFound());
         }
 
-        if (!context.Request.Headers.TryGetValue(HeaderNames.IfMatch, out var ifMatch))
+        if (CheckVersion(context, representation) is { } versionError)
         {
-            return (null, null, Results.StatusCode(StatusCodes.Status428PreconditionRequired));
-        }
-        if (ifMatch.Count != 1 || !string.Equals(ifMatch[0]?.Trim(), EntityTag(representation), StringComparison.Ordinal))
-        {
-            return (null, null, VersionConflict());
+            return (null, null, versionError);
         }
 
         var encounter = await OwnedEncounters(context, database).SingleOrDefaultAsync(
@@ -353,6 +351,17 @@ internal static class EncounterEndpoints
     {
         var contentHash = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(representation));
         return $"\"{representation.Version:N}-{Convert.ToHexString(contentHash)}\"";
+    }
+
+    private static IResult? CheckVersion(HttpContext context, EncounterResponse representation)
+    {
+        if (!context.Request.Headers.TryGetValue(HeaderNames.IfMatch, out var ifMatch))
+        {
+            return Results.StatusCode(StatusCodes.Status428PreconditionRequired);
+        }
+        return ifMatch.Count == 1 && string.Equals(ifMatch[0]?.Trim(), EntityTag(representation), StringComparison.Ordinal)
+            ? null
+            : VersionConflict();
     }
 
     private static IResult VersionConflict()

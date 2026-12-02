@@ -71,6 +71,12 @@ Der GM kann den Namen und die maximalen TP eines einzelnen Teilnehmers lokal än
 
 Der Auftraggeber hat die feldweise Vererbung mit sichtbarem Hinweis gewählt. Sie macht spätere Vorlagenänderungen sichtbar und lässt dem GM die Entscheidung, welche geplanten Werte er weiterverwendet.
 
+### D-033 · Kampfstart und erneutes Vorbereiten · 02.12.2026 · F
+
+Je Vorbereitung läuft höchstens ein Kampf gleichzeitig. Solange er läuft, führt dieselbe Vorbereitung zurück zu diesem Kampf. Der GM kann ihn ausdrücklich abschließen oder abbrechen. Beide Zustände bleiben mit dem gespeicherten Kampf und dem Zeitpunkt erhalten. Ein neuer Start nach Abschluss oder Abbruch erzeugt einen eigenen Kampf mit neuen Teilnehmer-IDs. Dafür gelten wieder die Vorbereitungsdaten und frisch eingegebene Startwerte.
+
+Der Auftraggeber hat das Wiederöffnen des laufenden Kampfs gewählt. So kann der GM zwischen Geräten wechseln und denselben Encounter später erneut verwenden, ohne einen laufenden oder früheren Kampf zu überschreiben.
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.

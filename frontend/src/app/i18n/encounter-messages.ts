@@ -42,6 +42,7 @@ const english = {
     templateHitPointsChanged: (value: number) => `Library max HP changed to ${value}.`,
     feedback: {
         saved: 'Changes saved.',
+        startFailed: 'Could not start the combat. Check the starting HP and try again.',
         loadFailed: 'Could not load encounter data. Try refreshing.',
         saveFailed: 'Could not save the change.',
         unavailableTemplate: 'This template is no longer available for selection. Refresh the list.',
@@ -95,6 +96,7 @@ export const encounterMessages: { en: typeof english; de: typeof english } = {
         templateHitPointsChanged: (value) => `Neue maximale TP in der Bibliothek (${value}).`,
         feedback: {
             saved: 'Änderungen gespeichert.',
+            startFailed: 'Der Kampf konnte nicht gestartet werden. Prüfe die Start-TP und versuche es erneut.',
             loadFailed: 'Die Encounter-Daten konnten nicht geladen werden. Versuche es erneut.',
             saveFailed: 'Die Änderung konnte nicht gespeichert werden.',
             unavailableTemplate: 'Diese Vorlage ist für die Auswahl nicht mehr verfügbar. Aktualisiere die Liste.',
