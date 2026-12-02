@@ -80,6 +80,25 @@ export interface VersionedCombat {
     etag: string;
 }
 
+export interface CombatLogEntry {
+    sequence: string;
+    action: CombatTurnChange['action'];
+    executedAt: string;
+    beforeRound: number;
+    beforeCombatantId: string;
+    afterRound: number;
+    afterCombatantId: string;
+    actionDescription: string | null;
+    trigger: string | null;
+    afterOrder: string[] | null;
+    initiative: number | null;
+}
+
+export interface CombatLogPage {
+    entries: CombatLogEntry[];
+    nextBefore: string | null;
+}
+
 export interface StartCombatRequest {
     requestId: string;
     participants: { participantId: string; currentHitPoints: number | null; temporaryHitPoints: number | null }[];
@@ -103,6 +122,14 @@ export class CombatApi {
 
     get(id: string): Observable<VersionedCombat> {
         return this.http.get<CombatDetail>(this.detailPath(id), { observe: 'response' }).pipe(map(versioned));
+    }
+
+    listActive(): Observable<CombatSummary[]> {
+        return this.http.get<CombatSummary[]>('/api/combats/active');
+    }
+
+    log(id: string, before?: string): Observable<CombatLogPage> {
+        return this.http.get<CombatLogPage>(`${this.detailPath(id)}/log`, { params: before ? { before } : {} });
     }
 
     start(saved: VersionedEncounter, request: StartCombatRequest): Observable<VersionedCombat> {

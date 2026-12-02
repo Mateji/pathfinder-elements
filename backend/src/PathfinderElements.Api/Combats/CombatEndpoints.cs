@@ -19,6 +19,8 @@ internal static partial class CombatEndpoints
             .RequireAuthorization(policy => policy.RequireAuthenticatedUser().RequireClaim(ClaimTypes.NameIdentifier))
             .ProtectCookieRequests();
         combats.MapGet("/{id:guid}", GetAsync).WithName(DetailRoute);
+        combats.MapGet("/active", ListActiveAsync);
+        combats.MapGet("/{id:guid}/log", ReadLogAsync);
         combats.MapPut("/{id:guid}/status", CloseAsync);
         combats.MapPut("/{id:guid}/initiative", ConfirmInitiativeAsync);
         combats.MapPost("/{id:guid}/turn-commands", ChangeTurnAsync);

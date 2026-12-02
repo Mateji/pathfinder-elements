@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 02.12.2026.** M1 bis M3 sind abgeschlossen. In M4 sind Initiative, Zugsteuerung, Überraschungsrunde, Abwarten und Bereithalten umgesetzt. Die [Roadmap](ROADMAP.md#m4--kampfablauf-und-zuverlässige-wiederaufnahme) enthält die weiteren Schritte.
+**Stand 02.12.2026.** M1 bis M4 sind abgeschlossen. Die [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) enthält die weiteren Schritte für Kampfaktionen, TP und Undo.
 
 ## Repository übernehmen
 
@@ -21,10 +21,10 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-Prüfe als Nächstes die dauerhafte Wiederaufnahme und das Kampfprotokoll in M4.
-Berücksichtige die bereits gespeicherten Zugbefehle und Unterbrechungen. Kläre
-OQ-16 mit mir, soweit die vorhandene Versions- und Konfliktbehandlung erweitert
-werden muss. Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
+Beginne mit den TP in M5. Prüfe den gespeicherten Kampf-Snapshot, die
+vorhandenen TP-Felder und das Protokoll der Zugbefehle. Wähle einen kleinen
+Umsetzungsschritt und kläre die jeweils betroffenen offenen Fragen.
+Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
 
 ## Umgesetzter Stand
@@ -40,6 +40,7 @@ werden muss. Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deut
 | M4 · Initiative | Beim neuen Kampf würfelt die API die NSC-Initiative. Der GM erfasst die gemeldeten SC-Gesamtergebnisse. Die Bestätigung speichert die Startreihenfolge samt Entscheidungswürfen. Wiederöffnen erhält Würfe und Reihenfolge. |
 | M4 · Zugsteuerung | Runde, aktive Figur und aktuelle Zugfolge sind gespeichert. Der GM kann vor- und zurückschalten, Figuren anspringen und frei umsortieren. Eine Überraschungsrunde lässt sich bei der Initiative mit teilnahmeberechtigten Figuren festlegen. Das Protokoll erfasst bestätigte Zugänderungen. |
 | M4 · Abwarten und Bereithalten | Der GM löst beide Aktionen manuell aus. Bereithalten speichert Aktion und Auslöser. Auslösen verschiebt die Initiative. Beim Wiederöffnen bleiben ausstehende Aktionen und unterbrochene Züge erhalten. |
+| M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt laufende Kämpfe. Die Kampfansicht zeigt die bestätigten Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -53,7 +54,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Als Nächstes folgen die weiteren M4-Arbeiten zum Wiederaufnehmen und Protokollieren von Kämpfen unter `/combats/:id`. OQ-16 betrifft die Konfliktbehandlung. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-03-initiative-runden-und-zugfolge) · [Roadmap](ROADMAP.md#m4--kampfablauf-und-zuverlässige-wiederaufnahme) · [Offene Fragen](OPEN_QUESTIONS.md)
+M5 beginnt mit aktuellen, maximalen, temporären und negativen TP sowie Heilung und direkter TP-Bearbeitung. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
@@ -73,7 +74,7 @@ Verwende für den wiederhergestellten Stack denselben Projektnamen bei den nachf
 
 ## Verifikation
 
-Bei Abwarten und Bereithalten liefen der Angular-Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten Compose-Lauf erfolgreich. Der Chromium-Test über HTTPS prüfte Auslöser, Unterbrechen, Neuladen und Fortsetzen auf Deutsch und Englisch bei 320, 768 und 1280 px.
+Zum Abschluss von M4 liefen der Angular-Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten Compose-Lauf erfolgreich. Der Chromium-Test über HTTPS prüfte Kampfprotokoll, Wiederaufnahme nach Schließen des Tabs und das manuelle Laden nach einem Konflikt auf Deutsch und Englisch bei 320, 768 und 1280 px.
 
 | Prüfung | Befehl |
 | --- | --- |

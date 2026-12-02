@@ -25,6 +25,9 @@
 
         @if (store.feedback(); as feedback) {
             <p class="library-feedback failure" role="alert">{{ m[feedback] }}</p>
+            @if (feedback === 'stale') {
+                <button type="button" class="primary-button" [disabled]="store.busy()" (click)="reload()">{{ m.loadCurrent }}</button>
+            }
         }
         @if (turn) {
             <div class="turn-panel">
@@ -177,6 +180,7 @@
             }
         </form>
 
+        <app-combat-log [combat]="combat" />
         @if (playing && !editingOrder && !preparingReady) {
             @if (confirmation) {
                 <p>{{ confirmation === 'completed' ? m.confirmFinish : m.confirmAbort }}</p>

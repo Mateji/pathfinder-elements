@@ -96,6 +96,8 @@ Jeder bestätigte Zugbefehl schreibt gemeinsam mit dem neuen Kampfstand einen Ei
 
 Der Zugstand enthält optional ausstehende Aktionen, geänderte Initiativewerte und unterbrochene Teilnehmer. Beim Auslösen wird die handelnde Figur an ihrem neuen Platz in die bestehende Reihenfolge eingefügt und ihr alter Platz entfernt. Unterbrechungen werden von innen nach außen fortgesetzt. Diese Felder erweitern die bestehenden JSONB-Daten. Alte Datensätze ohne diese Felder werden als leer gelesen. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f)
 
+Die Protokollansicht liest die vorhandenen Zugbefehle in absteigender Sequenz. Start, Initiativebestätigung und Endstatus werden aus den gespeicherten Zeitpunkten am Kampf ergänzt. Damit stehen auch gespeicherte M4-Kämpfe ohne Datenmigration in der Protokollansicht zur Verfügung. [HTTP-Vertrag](../backend/README.md#laufende-kämpfe-und-kampfprotokoll)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.

@@ -26,6 +26,16 @@ const english = {
     saveFailed: 'Could not update the combat.',
     initiativeSaveFailed: 'Could not save initiative. Check the results and try again.',
     turnSaveFailed: 'Could not save the turn change. Try again.',
+    activeCombats: 'Active combats',
+    loadCurrent: 'Load current combat',
+    log: {
+        title: 'Combat log', loading: 'Loading combat log…', failed: 'Could not load the combat log.',
+        older: 'Load older entries', confirmed: 'Initiative confirmed',
+        actions: {
+            next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
+            delay: 'Delayed', ready: 'Action readied', resumeDelay: 'Delay ended', triggerReady: 'Readied action triggered'
+        }
+    },
     waiting: {
         delay: 'Delay', ready: 'Ready an action', delayed: 'Delaying', readied: 'Readied',
         action: 'Readied action', trigger: 'Trigger',
@@ -96,6 +106,16 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         saveFailed: 'Der Kampf konnte nicht aktualisiert werden.',
         initiativeSaveFailed: 'Die Initiative konnte nicht gespeichert werden. Prüfe die Ergebnisse und versuche es erneut.',
         turnSaveFailed: 'Der Zugwechsel konnte nicht gespeichert werden. Versuche es erneut.',
+        activeCombats: 'Laufende Kämpfe',
+        loadCurrent: 'Aktuellen Kampfstand laden',
+        log: {
+            title: 'Kampfprotokoll', loading: 'Kampfprotokoll wird geladen…', failed: 'Das Kampfprotokoll konnte nicht geladen werden.',
+            older: 'Ältere Einträge laden', confirmed: 'Initiative bestätigt',
+            actions: {
+                next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
+                delay: 'Abgewartet', ready: 'Aktion bereitgehalten', resumeDelay: 'Abwarten beendet', triggerReady: 'Bereitgehaltene Aktion ausgelöst'
+            }
+        },
         waiting: {
             delay: 'Abwarten', ready: 'Aktion bereithalten', delayed: 'Wartet ab', readied: 'Hält Aktion bereit',
             action: 'Bereitgehaltene Aktion', trigger: 'Auslöser',

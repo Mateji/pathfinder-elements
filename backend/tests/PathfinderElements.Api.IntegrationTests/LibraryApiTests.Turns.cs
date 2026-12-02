@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,6 +52,10 @@ public sealed partial class LibraryApiTests
         var tag = GetTag(confirmed);
         using var foreign = await SendAsync(otherClient, HttpMethod.Post, url, next, otherCsrf, tag);
         Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        using var foreignLog = await otherClient.GetAsync($"{combatPath}/log");
+        Assert.Equal(HttpStatusCode.NotFound, foreignLog.StatusCode);
+        Assert.Empty((await otherClient.GetFromJsonAsync<CombatSummary[]>("/api/combats/active"))!);
+        Assert.Contains(new CombatSummary(initial.Id, "active"), (await client.GetFromJsonAsync<CombatSummary[]>("/api/combats/active"))!);
         using var noCsrf = await SendAsync(client, HttpMethod.Post, url, next, etag: tag);
         Assert.Equal(HttpStatusCode.BadRequest, noCsrf.StatusCode);
         using var missingVersion = await SendAsync(client, HttpMethod.Post, url, next, csrf);
@@ -109,6 +114,7 @@ public sealed partial class LibraryApiTests
         Assert.Equal(HttpStatusCode.Conflict, afterClose.StatusCode);
         using var replayAfterClose = await SendAsync(client, HttpMethod.Post, url, next, csrf, GetTag(first));
         Assert.Equal("completed", (await ReadCombatAsync(replayAfterClose)).Status);
+        Assert.DoesNotContain(new CombatSummary(initial.Id, "active"), (await client.GetFromJsonAsync<CombatSummary[]>("/api/combats/active"))!);
 
         await using var scope = factory.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<PathfinderDbContext>();
@@ -169,6 +175,20 @@ public sealed partial class LibraryApiTests
         using var replayed = await SendAsync(client, HttpMethod.Post, url, trigger, csrf, armedTag);
         Assert.Equal(resumedTag, GetTag(replayed));
         Assert.Equal(second, (await ReadCombatAsync(replayed)).Turn!.ActiveCombatantId);
+
+        for (var index = 0; index < 29; index++)
+        {
+            (_, resumedTag) = await ApplyTurnAsync(client, url, new { requestId = Guid.NewGuid(), action = "next" }, csrf, resumedTag);
+        }
+        var log = Assert.IsType<LogPage>(await client.GetFromJsonAsync<LogPage>($"{combatPath}/log"));
+        Assert.Equal(30, log.Entries.Length);
+        Assert.Equal(log.Entries[^1].Sequence, log.NextBefore);
+        var older = Assert.IsType<LogPage>(await client.GetFromJsonAsync<LogPage>($"{combatPath}/log?before={log.NextBefore}"));
+        Assert.Null(older.NextBefore);
+        Assert.Equal(new[] { "triggerReady", "ready" }, older.Entries.Select(entry => entry.Action));
+        Assert.Equal(-2, older.Entries[0].Initiative);
+        Assert.Equal("Door opens", older.Entries[1].Trigger);
+        Assert.Equal(32, log.Entries.Concat(older.Entries).Select(entry => entry.Sequence).Distinct().Count());
     }
 
     private static async Task<(SavedCombat Combat, string Tag)> ApplyTurnAsync(
@@ -178,4 +198,7 @@ public sealed partial class LibraryApiTests
         var combat = await ReadCombatAsync(response);
         return (combat, GetTag(response));
     }
+
+    private sealed record LogPage(LogEntry[] Entries, string? NextBefore);
+    private sealed record LogEntry(string Sequence, string Action, string? Trigger, long? Initiative);
 }

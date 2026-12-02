@@ -36,6 +36,7 @@ describe('EncounterStore', () => {
         const loaded = store.reload();
         await Promise.resolve();
         http.expectOne('/api/encounters').flush([{ id: source.id, name: source.name, participantCount: 1 }]);
+        http.expectOne('/api/combats/active').flush([]);
         expect(await loaded).toBe(true);
 
         const opened = store.open(source.id);

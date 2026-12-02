@@ -259,6 +259,12 @@ Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit
 
 Erfolg gibt den aktuellen Kampf mit 200 zurück. Die API schreibt den Zustandswechsel und seinen Protokolleintrag atomar. Eine bereits verarbeitete Request-ID liefert den aktuellen Kampf zurück. Eine neue Anfrage mit veraltetem `ETag` ergibt 412, bei fehlendem `If-Match` 428. Unzulässige Übergänge sowie Befehle vor der bestätigten Initiative oder nach Kampfende ergeben 409. [D-035](../docs/DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#surprise)
 
+### Laufende Kämpfe und Kampfprotokoll
+
+`GET /api/combats/active` liefert die laufenden Kämpfe des angemeldeten Besitzers, neueste Starts zuerst. Die Zusammenfassung enthält `id`, `name`, `status`, `startedAt` und `closedAt`. Zum Wiederöffnen lädt der Client den Kampf über `GET /api/combats/{id}`.
+
+`GET /api/combats/{id}/log` liefert dem Besitzer bis zu 30 bestätigte Zugbefehle in absteigender Ausführungsreihenfolge. Die Antwort enthält `entries` und `nextBefore`. Für die nächste Seite übergibt der Client den zurückgegebenen Cursor als `before`. Jede `sequence` und der Cursor sind Dezimalstrings. Einträge enthalten die Aktion, Zeit, Runde und aktive Figur vorher und nachher sowie ggf. Beschreibung, Auslöser, geänderte Reihenfolge und Initiative. Die Oberfläche ergänzt die gespeicherten Zeitpunkte für Start, Initiativebestätigung und Abschluss oder Abbruch. Beide Routen verlangen HTTPS und Sitzung. Für fremde oder fehlende Protokolle gilt 404.
+
 ## Lokal bauen und testen
 
 Im Verzeichnis `backend/` mit dem .NET-10-SDK ausführen:

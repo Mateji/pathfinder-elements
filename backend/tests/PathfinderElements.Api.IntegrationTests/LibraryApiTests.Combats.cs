@@ -22,6 +22,8 @@ public sealed partial class LibraryApiTests
             (HttpMethod.Get, encounters, null),
             (HttpMethod.Post, encounters, new { requestId = Guid.NewGuid() }),
             (HttpMethod.Get, combat, null),
+            (HttpMethod.Get, "/api/combats/active", null),
+            (HttpMethod.Get, $"{combat}/log", null),
             (HttpMethod.Put, $"{combat}/status", new { status = "completed" }),
             (HttpMethod.Put, $"{combat}/initiative", new { requestId = Guid.NewGuid(), characters = Array.Empty<object>() }),
             (HttpMethod.Post, $"{combat}/turn-commands", new { requestId = Guid.NewGuid(), action = "next" })

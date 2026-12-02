@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 02.12.2026 · **Status:** M1 bis M3 abgeschlossen. In M4 sind Initiative, Zugsteuerung, Abwarten und Bereithalten umgesetzt. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 02.12.2026 · **Status:** M1 bis M4 abgeschlossen. Als Nächstes folgt M5 mit Kampfaktionen, TP und Undo. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -81,8 +81,8 @@
 - [x] Automatische NSC-Initiative, manuelle SC-Ergebnisse und PF1E-Regel für Gleichstände. [D-034](DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f)
 - [x] Aktive Figur, Rundenzähler, Vor- und Zurückschalten, Anspringen, manuelle Zugfolge und Überraschungsrunde. [D-035](DECISIONS.md#d-035--manuelle-zugfolge--02122026--f)
 - [x] Abwarten und Bereithalten mit manuellem Auslösen, gespeicherten Unterbrechungen und dynamischer Initiativefolge. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f)
-- [ ] Dauerhafte, transaktionale Combat-State-Commands und Wiederaufnahme nach Neuladen. Für Initiative und Zugsteuerung umgesetzt.
-- [ ] Protokollgrundlage, Duplikatschutz und Konfliktbehandlung bei parallelen Tabs. Zugbefehle werden bereits protokolliert und gegen Wiederholungen und veraltete Versionen abgesichert.
+- [x] Initiative und Zugbefehle transaktional speichern. Laufende Kämpfe nach Schließen des Tabs aus der Encounter-Übersicht wieder öffnen.
+- [x] Kampfprotokoll der bestätigten Zugbefehle mit Zeit, Runde und Figur. Duplikatschutz und manuelles Nachladen bei Versionskonflikten. [D-037](DECISIONS.md#d-037--versionskonflikte-im-kampf--02122026--f)
 
 **Abnahme:** Kampfrunden inklusive Ready/Delay korrekt; Tab schließen/neu öffnen setzt am letzten bestätigten Stand fort.
 
@@ -91,6 +91,8 @@
 **Zugsteuerung, geprüft am 02.12.2026.** Chromium prüfte mit drei SCs und fünf NSCs den Übergang von der Überraschungsrunde in Runde 1, Vor- und Zurückschalten, Anspringen, manuelle Zugfolge und Wiederöffnen. Ein zweiter Tab zeigte einen Versionskonflikt und konnte den gespeicherten Stand nachladen. Beide Sprachen wurden bei 320, 768 und 1280 px geprüft. PostgreSQL bestätigte das Upgrade laufender und beendeter Bestandskämpfe sowie einen einzigen Zustandswechsel und Protokolleintrag bei wiederholtem Request. Der Angular-Produktionsbuild, 17 Frontend-Tests, 19 Backend-Tests im Standardlauf und 22 Tests im isolierten Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#zugbefehle)
 
 **Abwarten und Bereithalten, geprüft am 02.12.2026.** Regeltests prüften den neuen Platz in der Folgerunde, das Verfallen am nächsten regulären Zug und verschachtelte Unterbrechungen. PostgreSQL prüfte das gespeicherte Bereithalten, das Fortsetzen nach Neuladen und die Wiederholung desselben Auslösebefehls. Chromium prüfte Aktion, Auslöser, Auslösen und Fortsetzen auf Deutsch und Englisch bei 320, 768 und 1280 px. Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten PostgreSQL-Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#zugbefehle)
+
+**Wiederaufnahme und Protokoll, geprüft am 02.12.2026.** Chromium öffnete einen laufenden Kampf nach Schließen des Tabs aus der Encounter-Übersicht am zuletzt bestätigten Zug. Ein veralteter Befehl im zweiten Tab wurde abgelehnt. Der GM konnte den aktuellen Stand gezielt laden. Das Protokoll zeigte Initiative, Zugwechsel und Abschluss auf Deutsch und Englisch bei 320, 768 und 1280 px. PostgreSQL prüfte Besitzerisolation, die laufende Liste nach dem Abschluss und das lückenlose Nachladen über 32 Befehle. Der Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten PostgreSQL-Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#laufende-kämpfe-und-kampfprotokoll)
 
 ## M5 — Kampfaktionen, HP, Undo
 

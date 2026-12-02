@@ -26,6 +26,16 @@
     } @else if (session === 'ready') {
         <div class="encounter-layout" [attr.aria-busy]="store.busy()">
             <div class="encounter-sidebar">
+                @if (store.activeCombats().length > 0) {
+                    <section class="library-panel" aria-labelledby="active-combats-heading">
+                        <h2 id="active-combats-heading">{{ combatMessages.activeCombats }}</h2>
+                        <ul class="encounter-list">
+                            @for (fight of store.activeCombats(); track fight.id) {
+                                <li><a [routerLink]="['/combats', fight.id]">{{ fight.name }}</a></li>
+                            }
+                        </ul>
+                    </section>
+                }
                 <section class="library-panel" aria-labelledby="new-encounter-heading">
                     <h2 id="new-encounter-heading">{{ m.newEncounter }}</h2>
                     <form (ngSubmit)="create()" class="stacked-form">

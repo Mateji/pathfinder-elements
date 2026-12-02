@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { I18nService } from '../i18n/i18n.service';
 import type { ClosedCombatStatus, CombatTurnChange } from './combat-api';
+import { CombatLog } from './combat-log';
 import { CombatStore } from './combat-store';
 
 @Component({
     selector: 'app-combat-page',
-    imports: [FormsModule, RouterLink],
+    imports: [FormsModule, RouterLink, CombatLog],
     providers: [CombatStore],
     templateUrl: './combat-page.html',
     styleUrl: './combat-page.css',

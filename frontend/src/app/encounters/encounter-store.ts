@@ -20,11 +20,13 @@ export class EncounterStore {
     private readonly summaries = signal<EncounterSummary[]>([]);
     private readonly active = signal<VersionedEncounter | null>(null);
     private readonly combats = signal<CombatSummary[]>([]);
+    private readonly ongoing = signal<CombatSummary[]>([]);
     private readonly characters = signal<LibraryTemplate[]>([]);
     private readonly monsters = signal<LibraryTemplate[]>([]);
 
     readonly encounter = computed(() => this.active()?.encounter ?? null);
     readonly activeCombat = computed(() => this.combats().find((combat) => combat.status === 'active'));
+    readonly activeCombats = this.ongoing.asReadonly();
     readonly closedCombats = computed(() => this.combats().filter((combat) => combat.status !== 'active'));
     readonly savedEncounters = computed(() => [...this.summaries()].sort((left, right) => left.name.localeCompare(right.name)));
     readonly choices = computed(() => ({ characters: this.characters(), monsters: this.monsters() }));
@@ -40,14 +42,16 @@ export class EncounterStore {
                 this.status.set('ready');
             }
             const currentId = this.encounter()?.id;
-            const { summaries, characters, monsters } = await firstValueFrom(forkJoin({
+            const { summaries, characters, monsters, ongoing } = await firstValueFrom(forkJoin({
                 summaries: this.api.list(),
+                ongoing: this.combatApi.listActive(),
                 characters: this.library.list('characters', false),
                 monsters: this.library.list('monsters', false)
             }));
             const selection = currentId && summaries.some((summary) => summary.id === currentId)
                 ? await this.loadSelection(currentId) : null;
             this.summaries.set(summaries);
+            this.ongoing.set(ongoing);
             this.characters.set(characters);
             this.monsters.set(monsters);
             this.active.set(selection?.encounter ?? null);
@@ -159,6 +163,7 @@ export class EncounterStore {
         if (error instanceof HttpErrorResponse && error.status === 401) {
             this.active.set(null);
             this.combats.set([]);
+            this.ongoing.set([]);
             this.summaries.set([]);
             this.characters.set([]);
             this.monsters.set([]);

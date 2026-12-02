@@ -89,6 +89,10 @@ Der GM darf alle Figuren frei umsortieren. Die Anzeige kennzeichnet eine Zugfolg
 
 Der GM beendet Abwarten ausdrücklich nach dem aktuellen Zug. Er erfasst beim Bereithalten die Aktion und ihren Auslöser als Freitext und löst sie ausdrücklich vor dem aktuellen Zug aus. Der unterbrochene Zug wird danach fortgesetzt. Die App speichert die neue Initiativeposition und behält die ursprünglichen Würfe. [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#special-initiative-actions)
 
+### D-037 · Versionskonflikte im Kampf · 02.12.2026 · F
+
+Ein veralteter Kampfbefehl wird abgelehnt. Die Kampfansicht zeigt den Konflikt und lädt den aktuellen Stand auf Klick des GM. Ein bereits bestätigter Befehl mit derselben Request-ID verändert den Kampf bei einer Wiederholung kein zweites Mal.
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.

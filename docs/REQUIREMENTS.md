@@ -113,6 +113,8 @@
 
 **Akzeptanztests:** Schaden bestätigen -> Backend schreibt Aktion/HP/Protokoll zusammen; Browser neu laden -> gleicher Stand; denselben Request wiederholen -> Schaden nur einmal; Undo -> exakt wiederhergestellter Zustand samt nachvollziehbarem Log-Eintrag.
 
+**Akzeptanz für Wiederaufnahme und Protokoll in M4.** Nach dem Schließen des Kampf-Tabs kann der GM einen laufenden Kampf direkt aus der Encounter-Übersicht öffnen und sieht die letzte bestätigte Runde, aktive Figur und ausstehende Aktionen. Das Kampfprotokoll zeigt bestätigte Zugbefehle mit Zeit, Runde und Figur sowie die gespeicherten Zeitpunkte für Kampfstart, Initiativebestätigung und Kampfende. Ältere Befehle lassen sich nachladen. Eine Wiederholung derselben Request-ID erzeugt keinen weiteren Eintrag. Ein veralteter Befehl erzeugt einen Hinweis mit einem Knopf zum Laden des aktuellen Stands. [D-037](DECISIONS.md#d-037--versionskonflikte-im-kampf--02122026--f)
+
 ## FR-08: UI / Bedienung / Mehrsprachigkeit
 
 - **FR-08.1 MUSS:** Tablet als primäres Zielgerät; Smartphone voll bedienbar, kompaktes Listenlayout mit aufklappbaren Details; Laptop unterstützt.
