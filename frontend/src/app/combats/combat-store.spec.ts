@@ -13,6 +13,7 @@ describe('CombatStore', () => {
         const combat: CombatDetail = {
             id: 'combat-id', sourceEncounterId: 'preparation', name: 'At the gate', status: 'active',
             startedAt: '2026-12-02T10:00:00Z', closedAt: null, participants: [],
+            turn: null,
             initiative: {
                 npcRolls,
                 order: null, confirmedAt: null
@@ -48,6 +49,43 @@ describe('CombatStore', () => {
         expect(await confirmed).toBe(true);
         expect(store.combat()?.initiative?.order).toEqual(order);
         expect(await store.confirmInitiative(command)).toBe(false);
+        http.verify();
+    });
+
+    it('reuses the command ID when a turn retry still uses the same combat version', async () => {
+        TestBed.configureTestingModule({ providers: [CombatStore, provideHttpClient(), provideHttpClientTesting()] });
+        const store = TestBed.inject(CombatStore);
+        const http = TestBed.inject(HttpTestingController);
+        const combat: CombatDetail = {
+            id: 'combat-id', sourceEncounterId: 'preparation', name: 'At the gate', status: 'active',
+            startedAt: '2026-12-02T10:00:00Z', closedAt: null, participants: [], initiative: null,
+            turn: { round: 1, activeCombatantId: 'first', order: ['first', 'second'], eligibleCombatantIds: ['first', 'second'], canGoBack: false }
+        };
+        const opened = store.open(combat.id);
+        http.expectOne('/api/combats/combat-id').flush(combat, { headers: new HttpHeaders().set('ETag', '"first"') });
+        await opened;
+
+        const first = store.changeTurn({ action: 'next' });
+        http.expectOne('/api/auth/csrf').flush({ token: 'csrf-token' });
+        const command = http.expectOne({ method: 'POST', url: '/api/combats/combat-id/turn-commands' });
+        expect(command.request.headers.get('If-Match')).toBe('"first"');
+        expect(command.request.headers.get('X-CSRF-TOKEN')).toBe('csrf-token');
+        expect(command.request.body).toEqual({ requestId: expect.any(String), action: 'next' });
+        command.flush(null, { status: 503, statusText: 'Service Unavailable' });
+        expect(await first).toBe(false);
+        expect(store.combat()?.turn?.activeCombatantId).toBe('first');
+
+        const retried = store.changeTurn({ action: 'next' });
+        http.expectOne('/api/auth/csrf').flush({ token: 'csrf-token' });
+        const replay = http.expectOne({ method: 'POST', url: '/api/combats/combat-id/turn-commands' });
+        expect(replay.request.body).toEqual(command.request.body);
+        const updated = {
+            ...combat,
+            turn: { round: 1, activeCombatantId: 'second', order: ['first', 'second'], eligibleCombatantIds: ['first', 'second'], canGoBack: true }
+        };
+        replay.flush(updated, { headers: new HttpHeaders().set('ETag', '"second"') });
+        expect(await retried).toBe(true);
+        expect(store.combat()?.turn).toEqual(updated.turn);
         http.verify();
     });
 });

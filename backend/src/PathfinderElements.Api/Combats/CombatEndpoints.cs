@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +8,7 @@ using PathfinderElements.Api.Persistence;
 
 namespace PathfinderElements.Api.Combats;
 
-internal static class CombatEndpoints
+internal static partial class CombatEndpoints
 {
     private const string DetailRoute = "GetCombat";
     private const long MaximumSafeInitiativeResult = 9007199254740991;
@@ -20,6 +21,7 @@ internal static class CombatEndpoints
         combats.MapGet("/{id:guid}", GetAsync).WithName(DetailRoute);
         combats.MapPut("/{id:guid}/status", CloseAsync);
         combats.MapPut("/{id:guid}/initiative", ConfirmInitiativeAsync);
+        combats.MapPost("/{id:guid}/turn-commands", ChangeTurnAsync);
     }
 
     internal static IResult ToResult(HttpContext context, Combat combat, bool created = false)
@@ -29,8 +31,12 @@ internal static class CombatEndpoints
             ? new InitiativeResponse(state.NpcRolls, state.Confirmation?.ConfirmedAt,
                 state.Confirmation is { } confirmation ? confirmation.Order : null)
             : null;
+        var turn = combat.TurnState is { } stateOfTurns
+            ? new TurnResponse(stateOfTurns.Round, stateOfTurns.ActiveCombatantId, stateOfTurns.Order,
+                stateOfTurns.EligibleOrder(stateOfTurns.Round), stateOfTurns.CanGoBack())
+            : null;
         var detail = new CombatResponse(combat.Id, combat.SourceEncounterId, combat.Name, combat.Status,
-            combat.StartedAt, combat.ClosedAt, combat.Participants, initiative);
+            combat.StartedAt, combat.ClosedAt, combat.Participants, initiative, turn);
         return created
             ? Results.CreatedAtRoute(DetailRoute, new { id = combat.Id }, detail)
             : Results.Ok(detail);
@@ -139,7 +145,12 @@ internal static class CombatEndpoints
             return InvalidCharacterResults();
         }
 
-        combat.ConfirmInitiative(request.RequestId, UtcNow(), results);
+        var awareCombatants = (request.AwareCombatantIds ?? []).ToImmutableArray();
+        if (!combat.HasValidSurpriseSelection(awareCombatants))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["awareCombatantIds"] = ["invalidSurpriseSelection"] });
+        }
+        combat.ConfirmInitiative(request.RequestId, UtcNow(), results, awareCombatants);
         try
         {
             await database.SaveChangesAsync(context.RequestAborted);
@@ -185,15 +196,19 @@ internal static class CombatEndpoints
     internal sealed record CloseRequest(string? Status);
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-    internal sealed record ConfirmInitiativeRequest(Guid RequestId, CharacterInitiativeRequest?[]? Characters);
+    internal sealed record ConfirmInitiativeRequest(Guid RequestId, CharacterInitiativeRequest?[]? Characters, Guid[]? AwareCombatantIds);
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     [JsonNumberHandling(JsonNumberHandling.Strict)]
     internal sealed record CharacterInitiativeRequest(Guid CombatantId, [property: JsonRequired] long Result);
 
     private sealed record CombatResponse(Guid Id, Guid SourceEncounterId, string Name, CombatStatus Status,
-        DateTimeOffset StartedAt, DateTimeOffset? ClosedAt, IReadOnlyList<CombatantSnapshot> Participants, InitiativeResponse? Initiative);
+        DateTimeOffset StartedAt, DateTimeOffset? ClosedAt, IReadOnlyList<CombatantSnapshot> Participants, InitiativeResponse? Initiative,
+        TurnResponse? Turn);
 
     private sealed record InitiativeResponse(IReadOnlyList<InitiativeEntry> NpcRolls, DateTimeOffset? ConfirmedAt,
         IReadOnlyList<InitiativeEntry>? Order);
+
+    private sealed record TurnResponse(int Round, Guid ActiveCombatantId, IReadOnlyList<Guid> Order,
+        IReadOnlyList<Guid> EligibleCombatantIds, bool CanGoBack);
 }

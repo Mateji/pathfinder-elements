@@ -88,6 +88,12 @@ Beim Start entsteht je Teilnehmer ein `CombatantSnapshot` mit eigener UUID, Quel
 
 `CombatInitiative` enthält die NSC-Würfe des Kampfs und optional eine Bestätigung mit Zeit, Request-ID und expliziter Startreihenfolge von Kampfteilnehmer-IDs. Die NSC-Würfe entstehen atomar mit dem neuen Kampf. Ein Eintrag speichert Gesamtergebnis, Gesamtmodifikator, den NSC-W20 und gegebenenfalls Entscheidungswürfe. Für einen SC wird das gemeldete Gesamtergebnis gespeichert. Die Kampfversion schützt die Bestätigung vor konkurrierenden Änderungen. Die zusätzliche JSONB-Spalte `initiative` ist für vorhandene Kämpfe zunächst leer. Historische Kämpfe ohne erfasste Initiative behalten ihren gespeicherten Stand. Beim ersten Bestätigen eines vorhandenen laufenden Kampfs werden dessen fehlende NSC-Würfe erzeugt. [D-034](DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f) · [HTTP-Vertrag](../backend/README.md#initiative-bestätigen)
 
+### Aktuelle Zugfolge in M4
+
+`CombatTurnState` speichert Runde, aktive Kampfteilnehmer-ID, aktuelle Reihenfolge und die für die Überraschungsrunde ausgewählten IDs. Runde 0 bezeichnet die Überraschungsrunde. Die Initiative-Bestätigung erzeugt die Zugfolge und setzt die erste teilnahmeberechtigte Figur aktiv. Manuelles Umordnen speichert eine Permutation der aktuellen Reihenfolge. Die bestätigte Startreihenfolge und die Würfe stehen weiterhin in `CombatInitiative`.
+
+Jeder bestätigte Zugbefehl schreibt gemeinsam mit dem neuen Kampfstand einen Eintrag in `combat_turn_commands`. Der Eintrag enthält Aktion, Request-ID, Sequenz, Zeitpunkt sowie Runde und aktive Figur vor und nach dem Befehl. Beim Umordnen kommen die bisherigen und neuen Reihenfolgen hinzu. `AddCombatTurns` ergänzt die zugehörigen Tabellen und Felder und setzt für bereits laufende Kämpfe mit bestätigter Initiative Runde 1 aus der gespeicherten Startreihenfolge. [D-035](DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [HTTP-Vertrag](../backend/README.md#zugbefehle)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.

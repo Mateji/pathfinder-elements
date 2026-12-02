@@ -23,7 +23,8 @@ public sealed partial class LibraryApiTests
             (HttpMethod.Post, encounters, new { requestId = Guid.NewGuid() }),
             (HttpMethod.Get, combat, null),
             (HttpMethod.Put, $"{combat}/status", new { status = "completed" }),
-            (HttpMethod.Put, $"{combat}/initiative", new { requestId = Guid.NewGuid(), characters = Array.Empty<object>() })
+            (HttpMethod.Put, $"{combat}/initiative", new { requestId = Guid.NewGuid(), characters = Array.Empty<object>() }),
+            (HttpMethod.Post, $"{combat}/turn-commands", new { requestId = Guid.NewGuid(), action = "next" })
         })
         {
             using var response = await SendAsync(client, method, path, body);
@@ -205,7 +206,8 @@ public sealed partial class LibraryApiTests
     }
 
     private sealed record SavedCombat(Guid Id, Guid SourceEncounterId, string Name, string Status, DateTimeOffset StartedAt,
-        DateTimeOffset? ClosedAt, SavedCombatant[] Participants, SavedInitiative? Initiative);
+        DateTimeOffset? ClosedAt, SavedCombatant[] Participants, SavedInitiative? Initiative, SavedTurn? Turn);
+    private sealed record SavedTurn(int Round, Guid ActiveCombatantId, Guid[] Order, Guid[] EligibleCombatantIds, bool CanGoBack);
     private sealed record SavedInitiative(InitiativeEntry[] NpcRolls, DateTimeOffset? ConfirmedAt, InitiativeEntry[]? Order);
     private sealed record SavedCombatant(Guid Id, Guid SourceParticipantId, Guid SourceTemplateId, string Kind, int Number,
         string Color, string Name, CombatStatistics Statistics, int CurrentHitPoints, int TemporaryHitPoints, AttackSequence[] AttackSequences);

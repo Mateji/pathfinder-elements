@@ -15,6 +15,7 @@ public sealed class PathfinderDbContext(DbContextOptions<PathfinderDbContext> op
     internal DbSet<PreparedEncounter> PreparedEncounters => Set<PreparedEncounter>();
     internal DbSet<EncounterParticipant> EncounterParticipants => Set<EncounterParticipant>();
     internal DbSet<Combat> Combats => Set<Combat>();
+    internal DbSet<CombatTurnCommand> CombatTurnCommands => Set<CombatTurnCommand>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

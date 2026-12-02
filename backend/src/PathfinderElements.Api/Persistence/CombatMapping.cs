@@ -30,6 +30,9 @@ internal static class CombatMapping
             .HasConversion(
                 initiative => JsonSerializer.Serialize(initiative, SnapshotJson),
                 json => JsonSerializer.Deserialize<CombatInitiative>(json, SnapshotJson));
+        combats.Property(combat => combat.TurnState).HasColumnName("turn_state").HasColumnType("jsonb")
+            .HasConversion(state => JsonSerializer.Serialize(state, SnapshotJson),
+                json => JsonSerializer.Deserialize<CombatTurnState>(json, SnapshotJson));
         combats.HasOne<IdentityUser>().WithMany().HasForeignKey(combat => combat.OwnerUserId).OnDelete(DeleteBehavior.Restrict);
         combats.HasIndex(combat => new { combat.SourceEncounterId, combat.StartRequestId }).IsUnique();
         combats.HasIndex(combat => combat.SourceEncounterId).IsUnique().HasFilter("closed_at IS NULL");
@@ -39,5 +42,19 @@ internal static class CombatMapping
                 json => JsonSerializer.Deserialize<ImmutableArray<CombatantSnapshot>>(json, SnapshotJson));
         participants.Metadata.SetValueComparer(new ValueComparer<ImmutableArray<CombatantSnapshot>>(
             (left, right) => left.Equals(right), value => value.GetHashCode(), value => value));
+
+        var commands = modelBuilder.Entity<CombatTurnCommand>();
+        commands.ToTable("combat_turn_commands");
+        commands.HasKey(command => new { command.CombatId, command.RequestId });
+        commands.HasOne<Combat>().WithMany().HasForeignKey(command => command.CombatId).OnDelete(DeleteBehavior.Cascade);
+        commands.HasIndex(command => new { command.CombatId, command.Sequence });
+        commands.Property(command => command.CombatId).HasColumnName("combat_id");
+        commands.Property(command => command.RequestId).HasColumnName("request_id");
+        commands.Property(command => command.Sequence).HasColumnName("sequence").UseIdentityAlwaysColumn();
+        commands.Property(command => command.Action).HasColumnName("action").HasConversion<string>();
+        commands.Property(command => command.ExecutedAt).HasColumnName("executed_at");
+        commands.Property(command => command.Change).HasColumnName("change").HasColumnType("jsonb")
+            .HasConversion(change => JsonSerializer.Serialize(change, SnapshotJson),
+                json => JsonSerializer.Deserialize<CombatTurnChange>(json, SnapshotJson)!);
     }
 }

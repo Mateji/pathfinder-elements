@@ -201,6 +201,10 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("status");
 
+                    b.Property<string>("TurnState")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("turn_state");
+
                     b.Property<Guid>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("uuid")
@@ -221,6 +225,44 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_combats_status", "(status = 'Active' AND closed_at IS NULL) OR (status IN ('Completed', 'Aborted') AND closed_at IS NOT NULL)");
                         });
+                });
+
+            modelBuilder.Entity("PathfinderElements.Api.Combats.CombatTurnCommand", b =>
+                {
+                    b.Property<Guid>("CombatId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("combat_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+
+                    b.Property<string>("Change")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("change");
+
+                    b.Property<DateTimeOffset>("ExecutedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("executed_at");
+
+                    b.Property<long>("Sequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Sequence"));
+
+                    b.HasKey("CombatId", "RequestId");
+
+                    b.HasIndex("CombatId", "Sequence");
+
+                    b.ToTable("combat_turn_commands", (string)null);
                 });
 
             modelBuilder.Entity("PathfinderElements.Api.Encounters.EncounterParticipant", b =>
@@ -557,6 +599,15 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("OwnerUserId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PathfinderElements.Api.Combats.CombatTurnCommand", b =>
+                {
+                    b.HasOne("PathfinderElements.Api.Combats.Combat", null)
+                        .WithMany()
+                        .HasForeignKey("CombatId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

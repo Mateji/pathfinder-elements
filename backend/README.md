@@ -232,11 +232,26 @@ Der Snapshot enthält pro Teilnehmer `id`, `sourceParticipantId`, `sourceTemplat
 
 ### Initiative bestätigen
 
-`PUT /api/combats/{id}/initiative` nimmt `requestId` als UUID und `characters` als Liste entgegen. Für jeden SC muss genau ein Eintrag mit seiner `combatantId` und dem gemeldeten ganzzahligen Gesamtergebnis `result` übergeben werden. Für Kämpfe ohne SCs ist die Liste leer. Das Ergebnis muss als JavaScript-Ganzzahl exakt darstellbar sein. Ungültige, doppelte, fehlende oder nicht zum SC-Bestand gehörende Angaben ergeben 400.
+`PUT /api/combats/{id}/initiative` nimmt `requestId` als UUID und `characters` als Liste entgegen. Für jeden SC muss genau ein Eintrag mit seiner `combatantId` und dem gemeldeten ganzzahligen Gesamtergebnis `result` übergeben werden. Für Kämpfe ohne SCs ist die Liste leer. Das Ergebnis muss als JavaScript-Ganzzahl exakt darstellbar sein. Ungültige, doppelte, fehlende oder nicht zum SC-Bestand gehörende Angaben ergeben 400. Optional enthält `awareCombatantIds` die teilnahmeberechtigten Figuren der Überraschungsrunde. Doppelte und fremde IDs ergeben 400. Wenn alle oder keine gewählt sind, beginnt Runde 1.
 
 Die Bestätigung verlangt den aktuellen Kampf-`ETag` als `If-Match` sowie Sitzung und CSRF-Token. Sie speichert die Startreihenfolge atomar und gibt den Kampf mit einem neuen `ETag` zurück. Dieselbe bestätigte Request-ID gibt das gespeicherte Ergebnis zurück. Ein veralteter Stand ergibt 412, ein fehlender `If-Match` 428. Eine neue Bestätigung für einen beendeten Kampf oder eine bereits bestätigte Initiative ergibt 409.
 
 Das Detailfeld `initiative` enthält ab dem Start `npcRolls` sowie `confirmedAt` und `order` nach der Bestätigung. Bei Kämpfen aus älteren Versionen kann es zunächst `null` sein. Jeder Initiativeeintrag enthält `combatantId`, `result`, `modifier`, `dieRoll` und `decidingRolls`. `dieRoll` ist bei einem SC `null`. `order` enthält die Einträge in der gespeicherten Startreihenfolge. Ein späterer neuer Kampf erhält eigene NSC-Würfe. [D-034](../docs/DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#initiative)
+
+### Zugbefehle
+
+Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit `round`, `activeCombatantId`, `order`, `eligibleCombatantIds` und `canGoBack`. Runde 0 steht für die Überraschungsrunde. `order` enthält sämtliche Kampfteilnehmer in der aktuellen Zugfolge. `eligibleCombatantIds` nennt die in der aktuellen Runde teilnahmeberechtigten Figuren. Bei laufenden Kämpfen mit zuvor bestätigter Initiative setzt die Migration `AddCombatTurns` die Zugfolge aus der gespeicherten Startreihenfolge und beginnt in Runde 1. Für frühere beendete Kämpfe bleibt `turn` leer.
+
+`POST /api/combats/{id}/turn-commands` verlangt eine `requestId`, den aktuellen `ETag` als `If-Match`, Sitzung und CSRF-Token. `action` akzeptiert folgende Werte.
+
+| Aktion | Zusatzfeld | Wirkung |
+| --- | --- | --- |
+| `next` | | Wählt die nächste teilnahmeberechtigte Figur. Nach der letzten beginnt die nächste Runde. |
+| `previous` | | Wählt die vorherige Figur. Bei der ersten Figur kehrt der Befehl zur jeweils vorherigen Runde zurück, soweit diese existiert. |
+| `jump` | `combatantId` | Wählt einen teilnahmeberechtigten Teilnehmer in derselben Runde. |
+| `reorder` | `order` | Speichert eine neue Reihenfolge aus allen Kampfteilnehmer-IDs. Runde und aktive Figur bleiben erhalten. |
+
+Erfolg gibt den aktuellen Kampf mit 200 zurück. Die API schreibt den Zustandswechsel und seinen Protokolleintrag atomar. Eine bereits verarbeitete Request-ID liefert den aktuellen Kampf zurück. Eine neue Anfrage mit veraltetem `ETag` ergibt 412, bei fehlendem `If-Match` 428. Unzulässige Übergänge sowie Befehle vor der bestätigten Initiative oder nach Kampfende ergeben 409. [D-035](../docs/DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#surprise)
 
 ## Lokal bauen und testen
 

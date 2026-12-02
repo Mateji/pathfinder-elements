@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
-import { CombatApi, type ClosedCombatStatus, type ConfirmInitiativeRequest, type VersionedCombat } from './combat-api';
+import { CombatApi, type ClosedCombatStatus, type CombatTurnChange, type ConfirmInitiativeRequest, type VersionedCombat } from './combat-api';
 
 type State = 'loading' | 'ready' | 'missing' | 'signedOut' | 'loadFailed';
-type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'stale';
+type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'stale';
 
 @Injectable()
 export class CombatStore {
@@ -14,6 +14,7 @@ export class CombatStore {
     private readonly pending = signal(false);
     private readonly currentFeedback = signal<Feedback | null>(null);
     private loadNumber = 0;
+    private turnRetry: { key: string; requestId: string } | null = null;
 
     readonly combat = computed(() => this.active()?.combat ?? null);
     readonly status = this.state.asReadonly();
@@ -52,6 +53,22 @@ export class CombatStore {
             return false;
         }
         return this.save(saved, this.api.confirmInitiative(saved, request), 'initiativeSaveFailed');
+    }
+
+    async changeTurn(change: CombatTurnChange): Promise<boolean> {
+        const saved = this.active();
+        if (!saved || saved.combat.status !== 'active' || !saved.combat.turn || this.busy()) {
+            return false;
+        }
+
+        const key = JSON.stringify([saved.combat.id, saved.etag, change]);
+        const requestId = this.turnRetry?.key === key ? this.turnRetry.requestId : crypto.randomUUID();
+        this.turnRetry = { key, requestId };
+        const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change), 'turnSaveFailed');
+        if (applied) {
+            this.turnRetry = null;
+        }
+        return applied;
     }
 
     private async save(saved: VersionedCombat, request: Observable<VersionedCombat>, fallback: Feedback): Promise<boolean> {

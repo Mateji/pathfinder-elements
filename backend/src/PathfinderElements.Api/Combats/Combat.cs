@@ -37,6 +37,7 @@ internal sealed class Combat
     public Guid Version { get; private set; }
     public ImmutableArray<CombatantSnapshot> Participants { get; private set; }
     public CombatInitiative? Initiative { get; private set; }
+    public CombatTurnState? TurnState { get; private set; }
 
     internal static (Combat? Combat, string? Error) Start(PreparedEncounter encounter, Guid requestId,
         IReadOnlyDictionary<Guid, StartingHitPoints> requestedHitPoints, DateTimeOffset startedAt)
@@ -90,7 +91,8 @@ internal sealed class Combat
         Version = Guid.NewGuid();
     }
 
-    internal void ConfirmInitiative(Guid requestId, DateTimeOffset confirmedAt, IReadOnlyDictionary<Guid, long> playerResults)
+    internal void ConfirmInitiative(Guid requestId, DateTimeOffset confirmedAt, IReadOnlyDictionary<Guid, long> playerResults,
+        ImmutableArray<Guid> awareCombatants)
     {
         if (Status != CombatStatus.Active || Initiative?.Confirmation is not null)
         {
@@ -99,7 +101,31 @@ internal sealed class Combat
 
         var initiative = Initiative ?? CombatInitiative.RollNpcs(Participants, RollD20);
         Initiative = initiative.Confirm(Participants, playerResults, requestId, confirmedAt, RollD20);
+        TurnState = CombatTurnState.Start(Initiative.Confirmation!.Order.Select(entry => entry.CombatantId).ToImmutableArray(), awareCombatants);
         Version = Guid.NewGuid();
+    }
+
+    internal bool HasValidSurpriseSelection(ImmutableArray<Guid> awareCombatants)
+    {
+        var combatantIds = Participants.Select(combatant => combatant.Id).ToHashSet();
+        return awareCombatants.Distinct().Count() == awareCombatants.Length && awareCombatants.All(combatantIds.Contains);
+    }
+
+    internal CombatTurnCommand? ChangeTurn(Guid requestId, DateTimeOffset executedAt, CombatTurnAction action,
+        Guid? combatantId, ImmutableArray<Guid> order)
+    {
+        if (Status != CombatStatus.Active || TurnState is not { } before)
+        {
+            return null;
+        }
+        if (before.Apply(action, combatantId, order) is not { } after)
+        {
+            return null;
+        }
+
+        TurnState = after;
+        Version = Guid.NewGuid();
+        return new CombatTurnCommand(Id, requestId, action, executedAt, before, after);
     }
 
     private static int RollD20()

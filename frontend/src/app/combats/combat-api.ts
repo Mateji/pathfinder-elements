@@ -34,6 +34,15 @@ export interface CombatDetail extends CombatSummary {
     sourceEncounterId: string;
     participants: CombatantSnapshot[];
     initiative: CombatInitiative | null;
+    turn: CombatTurn | null;
+}
+
+export interface CombatTurn {
+    round: number;
+    activeCombatantId: string;
+    order: string[];
+    eligibleCombatantIds: string[];
+    canGoBack: boolean;
 }
 
 export interface CombatInitiative {
@@ -53,7 +62,13 @@ export interface InitiativeEntry {
 export interface ConfirmInitiativeRequest {
     requestId: string;
     characters: { combatantId: string; result: number }[];
+    awareCombatantIds?: string[];
 }
+
+export type CombatTurnChange =
+    | { action: 'next' | 'previous' }
+    | { action: 'jump'; combatantId: string }
+    | { action: 'reorder'; order: string[] };
 
 export interface VersionedCombat {
     combat: CombatDetail;
@@ -95,6 +110,10 @@ export class CombatApi {
 
     confirmInitiative(saved: VersionedCombat, request: ConfirmInitiativeRequest): Observable<VersionedCombat> {
         return this.write('PUT', `${this.detailPath(saved.combat.id)}/initiative`, request, saved.etag);
+    }
+
+    changeTurn(saved: VersionedCombat, requestId: string, change: CombatTurnChange): Observable<VersionedCombat> {
+        return this.write('POST', `${this.detailPath(saved.combat.id)}/turn-commands`, { requestId, ...change }, saved.etag);
     }
 
     private write(method: string, path: string, body: object, etag: string): Observable<VersionedCombat> {

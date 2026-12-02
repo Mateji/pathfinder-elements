@@ -1,8 +1,10 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
+using PathfinderElements.Api.Combats;
 using PathfinderElements.Api.Library;
 using PathfinderElements.Api.Persistence;
 using Xunit;
@@ -121,7 +123,42 @@ public sealed class LibraryTemplateTests
             VALUES ({monsterParticipantId}, {encounterId}, NULL, {monsterId}),
                 ({characterParticipantId}, {encounterId}, {characterId}, NULL);
             """);
+        await database.GetService<IMigrator>().MigrateAsync("AddCombatInitiative");
+        var oldActiveCombatId = Guid.NewGuid();
+        var oldCompletedCombatId = Guid.NewGuid();
+        var oldCombatVersion = Guid.NewGuid();
+        var earlierCharacterId = Guid.NewGuid();
+        var earlierMonsterId = Guid.NewGuid();
+        var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        CombatantSnapshot[] roster =
+        [
+            new(earlierCharacterId, characterParticipantId, characterId, "characters", 1, "#C8192F", "Vorhandener PC", statistics, 24, 0, []),
+            new(earlierMonsterId, monsterParticipantId, monsterId, "monsters", 2, "#0057D9", "Vorhandenes Monster", statistics, 24, 0, [])
+        ];
+        var monsterRoll = new InitiativeEntry(earlierMonsterId, 15, -1, 16, []);
+        var initiative = new CombatInitiative([monsterRoll], new InitiativeConfirmation(Guid.NewGuid(), DateTimeOffset.UtcNow,
+            [monsterRoll, new InitiativeEntry(earlierCharacterId, 9, -1, null, [])]));
+        var serializedRoster = JsonSerializer.Serialize(roster, json);
+        var serializedInitiative = JsonSerializer.Serialize(initiative, json);
+        await database.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO combats (id, owner_user_id, source_encounter_id, start_request_id, name, started_at, closed_at,
+                status, version, participants, initiative)
+            VALUES ({oldActiveCombatId}, {owner.Id}, {encounterId}, gen_random_uuid(), 'Laufender Kampf', now(), NULL,
+                'Active', {oldCombatVersion}, {serializedRoster}::jsonb, {serializedInitiative}::jsonb),
+                ({oldCompletedCombatId}, {owner.Id}, {encounterId}, gen_random_uuid(), 'Beendeter Kampf', now(), now(),
+                'Completed', {oldCombatVersion}, {serializedRoster}::jsonb, {serializedInitiative}::jsonb);
+            """);
         await database.Database.MigrateAsync();
+        var oldActiveCombat = await database.Combats.SingleAsync(combat => combat.Id == oldActiveCombatId);
+        var initialTurns = Assert.IsType<CombatTurnState>(oldActiveCombat.TurnState);
+        Assert.Equal((1, earlierMonsterId), (initialTurns.Round, initialTurns.ActiveCombatantId));
+        Assert.Equal(new[] { earlierMonsterId, earlierCharacterId }, initialTurns.Order);
+        Assert.Empty(initialTurns.SurpriseCombatantIds);
+        Assert.NotEqual(oldCombatVersion, oldActiveCombat.Version);
+        Assert.Equal(serializedInitiative, JsonSerializer.Serialize(oldActiveCombat.Initiative, json));
+        var oldCompletedCombat = await database.Combats.SingleAsync(combat => combat.Id == oldCompletedCombatId);
+        Assert.Null(oldCompletedCombat.TurnState);
+        Assert.Equal(oldCombatVersion, oldCompletedCombat.Version);
 
         var markers = await database.Database.SqlQuery<string>($"""
             SELECT concat_ws(':', id, COALESCE(character_template_id, monster_template_id), number, color)

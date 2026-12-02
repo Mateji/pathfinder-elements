@@ -81,6 +81,10 @@ Der Auftraggeber hat das Wiederöffnen des laufenden Kampfs gewählt. So kann de
 
 Jeder neue Kampf erhält beim Start je NSC einen frischen W20-Wurf mit dem gespeicherten Initiative-Modifikator. Das gilt auch beim erneuten Start aus derselben Vorbereitung. Beim Wiederöffnen eines Kampfs lädt die Anwendung dessen gespeicherte Würfe. Der Auftraggeber hat sich für einen frischen Wurf pro neuem Kampf und eine feste Initiative beim Wiederöffnen entschieden. [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#initiative)
 
+### D-035 · Manuelle Zugfolge · 02.12.2026 · F
+
+Der GM darf alle Figuren frei umsortieren. Die Anzeige kennzeichnet eine Zugfolge, die von der bestätigten Initiative-Reihenfolge abweicht. Initiativeergebnisse, Modifikatoren und Entscheidungswürfe bleiben sichtbar und behalten ihre Werte. Beim Speichern bleiben aktive Figur und Runde erhalten. Der Kampf speichert die Änderung mit der bisherigen und neuen Reihenfolge.
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.
