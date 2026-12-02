@@ -24,6 +24,8 @@ Neue UI-Texte in den DE/EN-Sprachkatalogen unter `frontend/src/app/i18n/` ergän
 
 ### Bibliothek mit Anmeldung
 
+Mit einer eingerichteten `.env` startet `./start.sh` PostgreSQL, die API und das HTTPS-Frontend. Das Skript verwendet standardmäßig das Compose-Gateway für den lokalen Proxy und erkennt den veröffentlichten API-Port. Für ein abweichendes Setup kannst du `AUTH_TRUSTED_PROXY` als Umgebungsvariable beim Aufruf setzen. Zusätzliche Argumente gehen an Angular, etwa `./start.sh --port 4201`. Das Frontend läuft im Vordergrund. Beende es mit Strg+C und beende bei Bedarf das Backend separat mit `docker compose down`.
+
 Starte zuerst API und PostgreSQL im Repository-Root. Bei einem frischen Stack legst du vorher `POSTGRES_PASSWORD` in der lokalen `.env` an. Anschließend lässt sich die Verbindungsquelle des HTTPS-Proxys für die API eintragen. Unter Linux mit Compose-Bridge ermittelst du das Gateway am laufenden API-Container. [Compose starten](backend/README.md#lokale-entwicklung-mit-compose)
 
 ```bash
