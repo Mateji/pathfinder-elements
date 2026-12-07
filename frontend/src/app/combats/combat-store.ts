@@ -1,0 +1,111 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom, type Observable } from 'rxjs';
+import { CombatApi, type ClosedCombatStatus, type CombatTurnChange, type ConfirmInitiativeRequest, type VersionedCombat } from './combat-api';
+
+type State = 'loading' | 'ready' | 'missing' | 'signedOut' | 'loadFailed';
+type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'stale';
+
+@Injectable()
+export class CombatStore {
+    private readonly api = inject(CombatApi);
+    private readonly active = signal<VersionedCombat | null>(null);
+    private readonly state = signal<State>('loading');
+    private readonly pending = signal(false);
+    private readonly currentFeedback = signal<Feedback | null>(null);
+    private loadNumber = 0;
+    private turnRetry: { key: string; requestId: string } | null = null;
+
+    readonly combat = computed(() => this.active()?.combat ?? null);
+    readonly status = this.state.asReadonly();
+    readonly busy = this.pending.asReadonly();
+    readonly feedback = this.currentFeedback.asReadonly();
+
+    async open(id: string): Promise<void> {
+        const requestNumber = ++this.loadNumber;
+        this.active.set(null);
+        this.state.set('loading');
+        this.currentFeedback.set(null);
+        try {
+            const saved = await firstValueFrom(this.api.get(id));
+            if (requestNumber === this.loadNumber) {
+                this.active.set(saved);
+                this.state.set('ready');
+            }
+        } catch (error) {
+            if (requestNumber === this.loadNumber) {
+                this.reportLoadFailure(error);
+            }
+        }
+    }
+
+    async close(status: ClosedCombatStatus): Promise<boolean> {
+        const saved = this.active();
+        if (!saved || saved.combat.status !== 'active' || this.busy()) {
+            return false;
+        }
+        return this.save(saved, this.api.close(saved, status), 'saveFailed');
+    }
+
+    async confirmInitiative(request: ConfirmInitiativeRequest): Promise<boolean> {
+        const saved = this.active();
+        if (!saved || saved.combat.status !== 'active' || saved.combat.initiative?.order || this.busy()) {
+            return false;
+        }
+        return this.save(saved, this.api.confirmInitiative(saved, request), 'initiativeSaveFailed');
+    }
+
+    async changeTurn(change: CombatTurnChange): Promise<boolean> {
+        const saved = this.active();
+        if (!saved || saved.combat.status !== 'active' || !saved.combat.turn || this.busy()) {
+            return false;
+        }
+
+        const key = JSON.stringify([saved.combat.id, saved.etag, change]);
+        const requestId = this.turnRetry?.key === key ? this.turnRetry.requestId : crypto.randomUUID();
+        this.turnRetry = { key, requestId };
+        const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change), 'turnSaveFailed');
+        if (applied) {
+            this.turnRetry = null;
+        }
+        return applied;
+    }
+
+    private async save(saved: VersionedCombat, request: Observable<VersionedCombat>, fallback: Feedback): Promise<boolean> {
+        this.pending.set(true);
+        this.currentFeedback.set(null);
+        try {
+            const updated = await firstValueFrom(request);
+            if (this.active() === saved) {
+                this.active.set(updated);
+            }
+            return true;
+        } catch (error) {
+            if (this.active() === saved) {
+                this.reportSaveFailure(error, fallback);
+            }
+            return false;
+        } finally {
+            this.pending.set(false);
+        }
+    }
+
+    private reportLoadFailure(error: unknown): void {
+        if (error instanceof HttpErrorResponse && error.status === 401) {
+            this.state.set('signedOut');
+        } else if (error instanceof HttpErrorResponse && error.status === 404) {
+            this.state.set('missing');
+        } else {
+            this.state.set('loadFailed');
+        }
+    }
+
+    private reportSaveFailure(error: unknown, fallback: Feedback): void {
+        if (error instanceof HttpErrorResponse && [401, 404].includes(error.status)) {
+            this.active.set(null);
+            this.reportLoadFailure(error);
+            return;
+        }
+        this.currentFeedback.set(error instanceof HttpErrorResponse && [409, 412].includes(error.status) ? 'stale' : fallback);
+    }
+}

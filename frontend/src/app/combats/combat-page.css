@@ -1,0 +1,128 @@
+h1, h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    font: 700 clamp(2.05rem, 5vw, 3.1rem)/1.1 Georgia, serif;
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    margin-top: 20px;
+    font-size: 1.25rem;
+}
+
+a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--library-accent);
+    font-weight: 600;
+}
+
+.heading, .combat-dates, .combat-actions, .combat-hp {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
+.heading {
+    justify-content: space-between;
+}
+
+.combat-dates, .combat-hp, .initiative-entry span, .initiative-help {
+    color: var(--library-muted);
+}
+
+.combat-roster {
+    margin: 8px 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.combat-roster li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    padding-block: 10px;
+    padding-inline: 8px;
+    border-block-start: 1px solid var(--library-border);
+    overflow-wrap: anywhere;
+}
+
+.combatant {
+    flex: 1 1 170px;
+    min-width: 0;
+}
+
+.initiative-entry, .initiative-input {
+    flex: 0 1 11rem;
+    min-width: 0;
+}
+
+.initiative-entry {
+    display: grid;
+}
+
+.initiative-error {
+    color: #722c24;
+}
+
+.initiative-submit {
+    margin-bottom: 16px;
+}
+
+.waiting-label {
+    display: grid;
+    margin-block: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+.turn-panel {
+    display: grid;
+    gap: 8px;
+    border-block-start: 1px solid var(--library-border);
+    padding-block: 12px;
+}
+
+.turn-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.active-combatant {
+    background: #e9f1e8;
+    box-shadow: inset 4px 0 var(--library-accent);
+}
+
+.manual-order, .surprise-label {
+    color: #82420b;
+}
+
+.row-actions:empty {
+    display: none;
+}
+
+.surprise-setup {
+    margin-block: 8px 16px;
+}
+
+.surprise-setup summary {
+    min-height: 44px;
+    padding-block: 11px;
+    cursor: pointer;
+    color: var(--library-accent);
+    font-weight: 600;
+}
+
+.aware-combatants {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 4px 8px;
+}

@@ -1,25 +1,25 @@
 # OPEN QUESTIONS — Vor fachlicher Umsetzung zu klären
 
-**Stand:** 19.11.2026. Diese Liste ist **kein Auftrag, alles vor dem ersten Commit zu entscheiden**. Fragen werden vor dem jeweils betroffenen Meilenstein geklärt; bis dahin keine vermeintlich endgültige Implementierung erfinden.
+**Stand:** 02.12.2026. Diese Liste ist **kein Auftrag, alles vor dem ersten Commit zu entscheiden**. Fragen werden vor dem jeweils betroffenen Meilenstein geklärt; bis dahin keine vermeintlich endgültige Implementierung erfinden.
 
 | ID | Priorität | Frage / Entscheidung | Betroffener Meilenstein |
 | --- | --- | --- | --- |
-| OQ-01 | entschieden | Bei einer Änderung desselben Feldes gewinnt der neue Vorlagenwert in allen noch vorbereiteten Encountern. [D-032](DECISIONS.md#d-032--vorrang-geänderter-vorlagenfelder--26112026--f) | M2/M3 |
+| OQ-01 | entschieden | Name und maximale TP können je Teilnehmer lokal gesetzt werden. Feldweise Vererbung und Anzeige späterer Änderungen am betroffenen Feld. [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f) | M2/M3 |
 | OQ-02 | entschieden | Archivierte Vorlagen bleiben in vorbereiteten Encountern nutzbar. Endgültiges Löschen setzt voraus, dass keine Verweise aus vorbereiteten Encountern bestehen. [D-028](DECISIONS.md#d-028--archivieren-und-löschen-von-bibliotheksvorlagen--25112026--f) | M2/M3 |
 | OQ-03 | hoch | Welche Angriffstypen/Volle Angriffe müssen für v1 mit welchen PF1E-Ausnahmen automatisiert werden (z. B. Angriffe mehrerer Ziele, Iterative, Secondary Natural Attacks, Touch, AOOs, Concealment, Resistenz)? | M5 |
 | OQ-04 | hoch | Welche Zustände bilden den ersten Katalog? Was sind konkrete Start-/Ablaufzeitpunkte und erlaubte Sondermodifikatoren? | M6 |
 | OQ-05 | hoch | Welche Basiseinzelwerte und Bonustypen braucht der erste Zustandskatalog aus OQ-04? Für M2 genügen die vorhandenen Gesamtwerte. [D-029](DECISIONS.md#d-029--pflichtfelder-für-bibliotheksvorlagen--25112026--f) | M6 |
 | OQ-06 | hoch | Welche Undo-Semantik: nur letzter Schritt oder beliebige frühere Aktion? Wie mit abhängigen Folgeschritten umgehen? | M4/M5 |
-| OQ-07 | hoch | Ready/Delay: Welche Bedienung/Trigger müssen automatisiert sein? Was bleibt manueller GM-Trigger? | M4 |
+| OQ-07 | entschieden | Der GM löst Abwarten und Bereithalten manuell aus. Bereithalten hält Aktion und Auslöser als Freitext fest. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f) | M4 |
 | OQ-08 | mittel | Was ist eine „Position“: Freitext, Raum/Zonen oder nur farbliche Battlemap-Markerzuordnung? | M3/M7 |
-| OQ-09 | mittel | Wie wird Initiativgleichstand bei manueller Reihenfolgenänderung dargestellt, ohne Rollwerte zu verfälschen? | M4 |
-| OQ-10 | mittel | Soll NPC-Initiative bei erneutem Start einer Vorlage neu gewürfelt werden? Welche Reroll-Bedienung? | M4 |
-| OQ-11 | mittel | Wie verhält sich Kampfende/Abbruch/Neustart bei demselben vorbereiteten Encounter? | M3/M4 |
+| OQ-09 | entschieden | Der GM kann alle Figuren frei umsortieren. Die abweichende Zugfolge ist gekennzeichnet und die Würfe bleiben sichtbar. [D-035](DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) | M4 |
+| OQ-10 | entschieden | Jeder neue Kampf erhält frische NSC-Würfe. Beim Wiederöffnen bleiben die gespeicherten Würfe erhalten. [D-034](DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f) | M4 |
+| OQ-11 | entschieden | Je Vorbereitung höchstens ein laufender Kampf. Abschluss und Abbruch bleiben gespeichert. Ein späterer Start erzeugt einen neuen Kampf. [D-033](DECISIONS.md#d-033--kampfstart-und-erneutes-vorbereiten--02122026--f) | M3/M4 |
 | OQ-12 | entschieden | Fortlaufende, feste Teilnehmernummer je Encounter. Die Standardfarben folgen einer kräftigen Palette und können einzeln geändert werden. [D-031](DECISIONS.md#d-031--nummern-und-farben-für-encounter-teilnehmer--25112026--f) | M3/M7 |
 | OQ-13 | entschieden | ASP.NET Core Identity, zwölf Stunden absolute Sitzungsdauer, Kontoanlage und Passwort-Reset per Server-CLI. [D-026](DECISIONS.md#d-026--login-und-wiederherstellung-für-release-1--24112026--f) | M1 |
 | OQ-14 | mittel | Die Bibliotheksoberfläche übersetzt Feldnamen, Status- und Validierungstexte. Namen, Schadensarten als Freitext und andere eingegebene Inhalte bleiben im Original. Wie werden kuratierte Inhalte und künftige PF1E-Regelbegriffe lokalisiert? [D-027](DECISIONS.md#d-027--ui-sprache-zur-laufzeit--25112026--v) | Bei kuratierten Inhalten und weiteren Regelfunktionen |
 | OQ-15 | mittel | API-Betrieb: Caddy bereits auf Host? Welche Domain/Netzwerke/Containergrenzen/Backup-Retention? | M1 |
-| OQ-16 | hoch | Konfliktverhalten bei zwei Browser-Tabs oder wiederholten Mobilfunk-Requests: Fehlermeldung, Neu laden, Konfliktlösung? | M1/M4 |
+| OQ-16 | entschieden | Veraltete Befehle werden abgelehnt. Der GM lädt den aktuellen Stand ausdrücklich. Dieselbe bestätigte Request-ID wird nur einmal angewendet. [D-037](DECISIONS.md#d-037--versionskonflikte-im-kampf--02122026--f) | M1/M4 |
 | OQ-17 | entschieden | Versionierter, atomarer JSON-Import. Identische Importdaten werden pro Konto einmal angelegt. Der JSON-Export folgt später. [D-030](DECISIONS.md#d-030--versionierter-bibliotheksimport--25112026--f) | M2 |
 | OQ-18 | mittel | PC-Schadenseingabe: nur Schaden/Zustand oder auch Heilung/mehrere Ziele im selben Dialog? | M5 |
 | OQ-19 | mittel | Welche GM-Overrides erscheinen im Protokoll und wie schützt man vertrauliche Abweichungen vor späteren Spieleransichten? | M5 |

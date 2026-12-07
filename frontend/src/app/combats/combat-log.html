@@ -1,0 +1,53 @@
+@let m = i18n.messages().combats;
+@let fight = combat();
+<details #panel (toggle)="opened.set(panel.open)">
+    <summary>{{ m.log.title }}</summary>
+    @if (loading()) {
+        <p role="status">{{ m.log.loading }}</p>
+    }
+    @if (failed()) {
+        <p role="alert">{{ m.log.failed }}</p>
+        <button type="button" (click)="reload()">{{ i18n.messages().encounters.reload }}</button>
+    }
+    @if (loaded()) {
+        <ul>
+            @if (fight.closedAt; as closedAt) {
+                <li><strong>{{ m.status[fight.status] }}</strong> · <time [attr.datetime]="closedAt">{{ i18n.formatDateTime(closedAt) }}</time></li>
+            }
+            @for (entry of entries(); track entry.sequence) {
+                <li>
+                    <strong>{{ m.log.actions[entry.action] }}</strong> ·
+                    <time [attr.datetime]="entry.executedAt">{{ i18n.formatDateTime(entry.executedAt) }}</time>
+                    <p>
+                        {{ entry.beforeRound === 0 ? m.turn.surprise : m.turn.round(entry.beforeRound) }}
+                        {{ names().get(entry.beforeCombatantId) }}
+                        → {{ entry.afterRound === 0 ? m.turn.surprise : m.turn.round(entry.afterRound) }}
+                        {{ names().get(entry.afterCombatantId) }}
+                    </p>
+                    @if (entry.actionDescription) {
+                        <p>{{ entry.actionDescription }} · {{ m.waiting.trigger }} {{ entry.trigger }}</p>
+                    }
+                    @if (entry.initiative !== null) {
+                        <p>{{ m.waiting.currentInitiative(entry.initiative) }}</p>
+                    }
+                    @if (entry.afterOrder && entry.action === 'reorder') {
+                        <p>
+                            @for (combatantId of entry.afterOrder; track combatantId; let last = $last) {
+                                {{ names().get(combatantId) }}{{ last ? '' : ', ' }}
+                            }
+                        </p>
+                    }
+                </li>
+            }
+            @if (!nextBefore()) {
+                @if (fight.initiative?.confirmedAt; as confirmedAt) {
+                    <li><strong>{{ m.log.confirmed }}</strong> · <time [attr.datetime]="confirmedAt">{{ i18n.formatDateTime(confirmedAt) }}</time></li>
+                }
+                <li><strong>{{ m.started }}</strong> · <time [attr.datetime]="fight.startedAt">{{ i18n.formatDateTime(fight.startedAt) }}</time></li>
+            }
+        </ul>
+        @if (nextBefore()) {
+            <button type="button" [disabled]="loading()" (click)="older()">{{ m.log.older }}</button>
+        }
+    }
+</details>

@@ -1,0 +1,78 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { I18nService } from '../i18n/i18n.service';
+import { CombatApi, type CombatDetail, type CombatLogEntry } from './combat-api';
+
+@Component({
+    selector: 'app-combat-log',
+    templateUrl: './combat-log.html',
+    styles: [`
+        details { margin-block: 16px; }
+        summary { cursor: pointer; min-height: 44px; padding-block: 12px; font-weight: 650; }
+        ul { list-style: none; padding: 0; }
+        li { padding-block: 8px; border-block-start: 1px solid var(--library-border); overflow-wrap: anywhere; }
+        p { margin-block: 4px; }
+        time { color: var(--library-muted); }
+    `],
+    changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class CombatLog {
+    private readonly api = inject(CombatApi);
+    private requestNumber = 0;
+    readonly combat = input.required<CombatDetail>();
+    readonly i18n = inject(I18nService);
+    readonly opened = signal(false);
+    readonly entries = signal<CombatLogEntry[]>([]);
+    readonly nextBefore = signal<string | null>(null);
+    readonly loading = signal(false);
+    readonly failed = signal(false);
+    readonly loaded = signal(false);
+    readonly names = computed(() => new Map(this.combat().participants.map((participant) => [
+        participant.id, `#${participant.number} ${participant.name}`
+    ])));
+
+    constructor() {
+        effect(() => {
+            const combatId = this.combat().id;
+            if (this.opened()) {
+                untracked(() => this.reload(combatId));
+            }
+        });
+    }
+
+    reload(combatId = this.combat().id): void {
+        this.entries.set([]);
+        this.nextBefore.set(null);
+        this.loaded.set(false);
+        void this.load(combatId);
+    }
+
+    older(): void {
+        const before = this.nextBefore();
+        if (before && !this.loading()) {
+            void this.load(this.combat().id, before);
+        }
+    }
+
+    private async load(combatId: string, before?: string): Promise<void> {
+        const current = ++this.requestNumber;
+        this.loading.set(true);
+        this.failed.set(false);
+        try {
+            const page = await firstValueFrom(this.api.log(combatId, before));
+            if (current === this.requestNumber) {
+                this.entries.update((entries) => [...entries, ...page.entries]);
+                this.nextBefore.set(page.nextBefore);
+                this.loaded.set(true);
+            }
+        } catch {
+            if (current === this.requestNumber) {
+                this.failed.set(true);
+            }
+        } finally {
+            if (current === this.requestNumber) {
+                this.loading.set(false);
+            }
+        }
+    }
+}

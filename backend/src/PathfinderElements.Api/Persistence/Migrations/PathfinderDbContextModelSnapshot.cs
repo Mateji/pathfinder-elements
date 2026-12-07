@@ -153,6 +153,118 @@ namespace PathfinderElements.Api.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("PathfinderElements.Api.Combats.Combat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<string>("Initiative")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("initiative");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("OwnerUserId")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("owner_user_id");
+
+                    b.Property<string>("Participants")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("participants");
+
+                    b.Property<Guid>("SourceEncounterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_encounter_id");
+
+                    b.Property<Guid>("StartRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("start_request_id");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TurnState")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("turn_state");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId");
+
+                    b.HasIndex("SourceEncounterId")
+                        .IsUnique()
+                        .HasFilter("closed_at IS NULL");
+
+                    b.HasIndex("SourceEncounterId", "StartRequestId")
+                        .IsUnique();
+
+                    b.ToTable("combats", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_combats_status", "(status = 'Active' AND closed_at IS NULL) OR (status IN ('Completed', 'Aborted') AND closed_at IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("PathfinderElements.Api.Combats.CombatTurnCommand", b =>
+                {
+                    b.Property<Guid>("CombatId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("combat_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+
+                    b.Property<string>("Change")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("change");
+
+                    b.Property<DateTimeOffset>("ExecutedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("executed_at");
+
+                    b.Property<long>("Sequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Sequence"));
+
+                    b.HasKey("CombatId", "RequestId");
+
+                    b.HasIndex("CombatId", "Sequence");
+
+                    b.ToTable("combat_turn_commands", (string)null);
+                });
+
             modelBuilder.Entity("PathfinderElements.Api.Encounters.EncounterParticipant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -173,17 +285,27 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("encounter_id");
 
-                    b.Property<int?>("LocalMaxHitPoints")
+                    b.Property<int?>("MaxHitPointsBaseline")
                         .HasColumnType("integer")
-                        .HasColumnName("local_max_hit_points");
+                        .HasColumnName("max_hit_points_baseline");
 
-                    b.Property<Guid?>("LocalMaxHitPointsRevision")
-                        .HasColumnType("uuid")
-                        .HasColumnName("local_max_hit_points_revision");
+                    b.Property<int?>("MaxHitPointsOverride")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_hit_points_override");
 
                     b.Property<Guid?>("MonsterTemplateId")
                         .HasColumnType("uuid")
                         .HasColumnName("monster_template_id");
+
+                    b.Property<string>("NameBaseline")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("name_baseline");
+
+                    b.Property<string>("NameOverride")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("name_override");
 
                     b.Property<int>("Number")
                         .HasColumnType("integer")
@@ -201,6 +323,10 @@ namespace PathfinderElements.Api.Persistence.Migrations
                     b.ToTable("encounter_participants", null, t =>
                         {
                             t.HasCheckConstraint("ck_encounter_participants_color", "color ~ '^#[0-9A-F]{6}$'");
+
+                            t.HasCheckConstraint("ck_encounter_participants_hp_override", "(max_hit_points_override IS NULL) = (max_hit_points_baseline IS NULL) AND max_hit_points_override > 0 AND max_hit_points_baseline > 0");
+
+                            t.HasCheckConstraint("ck_encounter_participants_name_override", "(name_override IS NULL) = (name_baseline IS NULL)");
 
                             t.HasCheckConstraint("ck_encounter_participants_number", "number > 0");
 
@@ -256,12 +382,6 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_archived");
-
-                    b.Property<Guid>("MaxHitPointsRevision")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("max_hit_points_revision")
-                        .HasDefaultValueSql("gen_random_uuid()");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -363,12 +483,6 @@ namespace PathfinderElements.Api.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_archived");
-
-                    b.Property<Guid>("MaxHitPointsRevision")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("max_hit_points_revision")
-                        .HasDefaultValueSql("gen_random_uuid()");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -475,6 +589,24 @@ namespace PathfinderElements.Api.Persistence.Migrations
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PathfinderElements.Api.Combats.Combat", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PathfinderElements.Api.Combats.CombatTurnCommand", b =>
+                {
+                    b.HasOne("PathfinderElements.Api.Combats.Combat", null)
+                        .WithMany()
+                        .HasForeignKey("CombatId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

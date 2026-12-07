@@ -28,7 +28,7 @@ Die EF-Migration `AddLibraryTemplates` legt die Tabellen für PC- und Monstervor
 
 ## HTTPS mit Caddy auf dem Linux-Host
 
-Die Caddy-Vorlage setzt voraus, dass Caddy und Docker Compose auf demselben Linux-Host laufen und Caddy den Host-Loopback erreicht. Die Vorlage leitet `/health/live`, `/api/auth/*`, die Bibliotheksrouten und die Encounter-Routen unter `/api/encounters` weiter. Readiness bleibt für lokale Betriebsprüfungen am API-Port erreichbar. [Caddy-Vorlage](../deploy/caddy/pathfinder.caddy)
+Die Caddy-Vorlage setzt voraus, dass Caddy und Docker Compose auf demselben Linux-Host laufen und Caddy den Host-Loopback erreicht. Die Vorlage leitet `/health/live`, `/api/auth/*`, Bibliotheks-, Encounter- und Kampfrouten weiter. Readiness bleibt für lokale Betriebsprüfungen am API-Port erreichbar. [Caddy-Vorlage](../deploy/caddy/pathfinder.caddy)
 
 1. Die Vorlage als Site-Block in die vorhandene Caddy-Konfiguration übernehmen. `pathfinder.example.com` durch den vorgesehenen DNS-Namen ersetzen. Bei abweichendem `API_PORT` auch den Upstream-Port im Site-Block anpassen.
 2. Die DNS-Einträge auf den Server zeigen lassen. Caddy braucht für das hier vorgesehene automatische HTTPS erreichbare TCP-Ports 80 und 443 sowie ein persistentes, beschreibbares Datenverzeichnis für Zertifikate. [Caddy-Dokumentation zu HTTPS](https://caddyserver.com/docs/automatic-https)
@@ -196,20 +196,74 @@ Die Basisroute `/api/encounters` benötigt HTTPS und die Sitzung des Besitzers. 
 | `GET` | 200 mit `id`, `name` und `participantCount` je Encounter des Kontos. |
 | `GET /{id}` | 200 mit `id`, `name` und `participants` sowie dem aktuellen `ETag`. |
 | `POST` | 201 mit leerem Encounter, `ETag` und `Location`. Der Body enthält `name`. |
+| `POST /{id}/copy` | 201 mit eigenständiger Kopie, `ETag` und `Location`. Der Body enthält den Namen der Kopie als `name`. `If-Match` bezieht sich auf den Quell-Encounter. |
 | `PUT /{id}` | 200 mit umbenanntem Encounter und neuem `ETag`. Der Body enthält `name`. |
-| `POST /{id}/copies` | 201 mit Kopie, eigenem `ETag` und `Location`. Der Body enthält den Namen der Kopie. `If-Match` bezieht sich auf den Quell-Encounter. |
-| `PUT /{id}/participants/{participantId}/max-hit-points` | 200 mit aktualisiertem Encounter. Der Body enthält `value` als positive Ganzzahl für lokale Max-TP oder `null` für den Vorlagenwert. |
 | `POST /{id}/participants` | 200 mit erweitertem Encounter und neuem `ETag`. Der Body enthält `kind`, `templateId` und optional `quantity`. |
 | `PUT /{id}/participants/{participantId}/color` | 200 mit aktualisiertem Encounter und neuem `ETag`. Der Body enthält `color` im Format `#RRGGBB`. |
+| `PUT /{id}/participants/{participantId}/overrides` | 200 mit aktualisiertem Encounter und neuem `ETag`. Der Body enthält `name` und `maxHitPoints`. Beide Eigenschaften sind erforderlich und akzeptieren `null` für Vererbung. |
 | `DELETE /{id}/participants/{participantId}` | 200 mit aktualisiertem Encounter und neuem `ETag`. |
 
-Encounter-Namen werden getrimmt und unterstützen bis zu 256 Zeichen. Für `kind` gilt `characters` oder `monsters`. PC-Vorlagen werden je Aufruf einmal hinzugefügt. Monster akzeptieren eine ganzzahlige Menge zwischen 1 und 100 mit Standardwert 1. Jede Kopie erhält eine eigene Teilnehmer-ID. Detailantworten enthalten je Teilnehmer `id`, `number`, `color`, `kind`, `templateId`, `name`, `maxHitPoints` und `isArchived` und sind aufsteigend nach `number` sortiert. Name und Archivstatus stammen aus der Bibliothek. `templateMaxHitPoints` enthält den aktuellen Vorlagenwert, `localMaxHitPoints` die gültige lokale Abweichung oder `null`. `maxHitPoints` ist der wirksame Wert.
+Encounter-Namen werden getrimmt und unterstützen bis zu 256 Zeichen. Für `kind` gilt `characters` oder `monsters`. PC-Vorlagen werden je Aufruf einmal hinzugefügt. Monster akzeptieren eine ganzzahlige Menge zwischen 1 und 100 mit Standardwert 1. Jeder Teilnehmer erhält eine eigene ID. Detailantworten enthalten je Teilnehmer `id`, `number`, `color`, `kind`, `templateId`, `name`, `maxHitPoints`, `isArchived`, `nameOverride` und `maxHitPointsOverride` und sind aufsteigend nach `number` sortiert.
 
-Die Kopie erhält neue IDs für Encounter und Teilnehmer. Sie übernimmt die Referenzen einschließlich bereits archivierter Vorlagen, Nummern samt Lücken, Farben und wirksame lokale Max-TP. Quelle und Kopie lassen sich unabhängig bearbeiten. Eine spätere Änderung der Vorlagen-Max-TP gilt in beiden.
+`name` und `maxHitPoints` enthalten die wirksamen Werte einschließlich lokaler Änderungen. Ein lokaler Name wird getrimmt und muss 1 bis 256 Zeichen lang sein. Lokale maximale TP müssen eine ganze Zahl ab 1 sein. `nameOverride` und `maxHitPointsOverride` sind bei Vererbung `null`. Andernfalls enthalten sie `templateValue` mit dem aktuellen Bibliothekswert und `templateChanged` als Hinweis auf eine Abweichung vom Bibliothekswert zum Zeitpunkt der letzten lokalen Änderung dieses Felds. Das erneute Speichern desselben lokalen Werts erhält seinen Ausgangswert. Der Archivstatus kommt direkt aus der Bibliothek. Die Migration `AddEncounterParticipantOverrides` ergänzt die Felder und setzt sie für bestehende Teilnehmer auf Vererbung. [D-032](../docs/DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f)
+
+Kopien übernehmen Teilnehmernummern und die nächste freie Nummer der Quelle, Farben, Bibliotheksverweise und lokale Werte samt Ausgangswerten. Verweise auf archivierte Vorlagen bleiben dabei erhalten. Encounter-Version und IDs des Encounters und seiner Teilnehmer werden neu vergeben. Die API speichert die Kopie samt Teilnehmern atomar und lässt die Quelle unverändert.
 
 Die Standardfarben sind Rot `#C8192F`, Blau `#0057D9`, Gelb `#FFC400`, Grün `#007A3D`, Violett `#7231B8`, Orange `#E86000`, Türkis `#008EA1` und Magenta `#C20876`. Die Reihenfolge wiederholt sich ab Teilnehmer 9. Die API normalisiert sechsstellige RGB-Hexwerte in Großbuchstaben. `AddEncounterParticipantMarkers` ergänzt die Kennzeichnung für vorhandene Teilnehmer. Da für Bestandsdaten keine Hinzufügereihenfolge gespeichert war, nummeriert die Migration sie nach Typ, Vorlagenname und ID.
 
 Schreibzugriffe an einem gespeicherten Encounter verlangen den aktuellen `ETag` einschließlich Anführungszeichen als einzelnen `If-Match`-Wert. Ein fehlender Wert ergibt 428. Ein abweichender Wert oder eine konkurrierende Änderung ergibt 412. Änderungen an sichtbaren Bibliotheksdaten können den `ETag` beim nächsten Lesen ändern. Ungültige Eingaben ergeben 400. Bei einer fremden oder fehlenden Encounter- oder Teilnehmer-ID gilt 404. Eine fehlende, fremde oder archivierte Vorlage ergibt beim Hinzufügen 404 mit dem Fehlercode `templateUnavailable`.
+
+## HTTP-Vertrag des Kampfstarts
+
+Alle Routen verlangen HTTPS und die Cookie-Sitzung des Besitzers. `POST` und `PUT` verlangen `X-CSRF-TOKEN`.
+
+| Methode und Pfad | Verhalten |
+| --- | --- |
+| `GET /api/encounters/{id}/combats` | 200 mit `id`, `name`, `status`, `startedAt` und `closedAt` je Kampf des Encounters, neueste Starts zuerst. |
+| `POST /api/encounters/{id}/combats` | 201 mit Kampf, `ETag` und `Location`. Sendet `requestId` als UUID und optional `participants`. `If-Match` bezieht sich auf den vorbereiteten Encounter. |
+| `GET /api/combats/{id}` | 200 mit dem gespeicherten Kampf und einem `ETag`. Die Antwort ergänzt die Zusammenfassung um `sourceEncounterId` und `participants`. |
+| `PUT /api/combats/{id}/status` | 200 mit aktualisiertem Kampf und neuem `ETag`. Sendet `status` als `completed` oder `aborted`. `If-Match` bezieht sich auf den laufenden Kampf. |
+
+Ein Eintrag in `participants` beim Start enthält `participantId` sowie optional `currentHitPoints` und `temporaryHitPoints`. Fehlende oder auf `null` gesetzte Felder verwenden die wirksamen Maximal-TP beziehungsweise 0 temporäre TP. Start-TP akzeptieren Ganzzahlen bis zu den wirksamen Maximal-TP, einschließlich 0 und negativer Werte. Temporäre TP müssen ganzzahlig und mindestens 0 sein. Ungültige Eingaben, doppelte oder unbekannte Teilnehmer-IDs und leere Encounters ergeben 400.
+
+Der Server prüft die Version der Vorbereitung in derselben Transaktion, in der er den Kampf speichert. Eine neue Anfrage für einen Encounter ohne laufenden Kampf ergibt bei fehlendem `If-Match` 428 und bei einer veralteten Version 412. Eine bereits verarbeitete `requestId` gibt denselben Kampf auch nach dessen Ende mit 200 zurück. Wenn ein Kampf mit einer anderen Start-ID läuft, meldet der Server 409 mit `code: combatAlreadyStarted` und seiner `combatId`. Der Client öffnet diesen Kampf. Bei Änderungen des Kampfstatus ergibt ein veralteter `ETag` 412 und ein anderer Endstatus für einen schon beendeten Kampf 409. Ein bereits gesetzter Endstatus bleibt bei einer Wiederholung mit aktuellem `ETag` erhalten. Fehlende Sitzung ergibt 401. Fehlende oder fremde IDs ergeben 404.
+
+Der Snapshot enthält pro Teilnehmer `id`, `sourceParticipantId`, `sourceTemplateId`, `kind`, `number`, `color`, `name`, `statistics`, `currentHitPoints`, `temporaryHitPoints` und `attackSequences`. PostgreSQL speichert Snapshot und Metadaten des Kampfs in einer Zeile. Die Migration heißt `AddCombats`. [Datenmodell](../docs/DOMAIN_MODEL.md#gespeicherter-kampfstart-in-m3)
+
+### Initiative bestätigen
+
+`PUT /api/combats/{id}/initiative` nimmt `requestId` als UUID und `characters` als Liste entgegen. Für jeden SC muss genau ein Eintrag mit seiner `combatantId` und dem gemeldeten ganzzahligen Gesamtergebnis `result` übergeben werden. Für Kämpfe ohne SCs ist die Liste leer. Das Ergebnis muss als JavaScript-Ganzzahl exakt darstellbar sein. Ungültige, doppelte, fehlende oder nicht zum SC-Bestand gehörende Angaben ergeben 400. Optional enthält `awareCombatantIds` die teilnahmeberechtigten Figuren der Überraschungsrunde. Doppelte und fremde IDs ergeben 400. Wenn alle oder keine gewählt sind, beginnt Runde 1.
+
+Die Bestätigung verlangt den aktuellen Kampf-`ETag` als `If-Match` sowie Sitzung und CSRF-Token. Sie speichert die Startreihenfolge atomar und gibt den Kampf mit einem neuen `ETag` zurück. Dieselbe bestätigte Request-ID gibt das gespeicherte Ergebnis zurück. Ein veralteter Stand ergibt 412, ein fehlender `If-Match` 428. Eine neue Bestätigung für einen beendeten Kampf oder eine bereits bestätigte Initiative ergibt 409.
+
+Das Detailfeld `initiative` enthält ab dem Start `npcRolls` sowie `confirmedAt` und `order` nach der Bestätigung. Bei Kämpfen aus älteren Versionen kann es zunächst `null` sein. Jeder Initiativeeintrag enthält `combatantId`, `result`, `modifier`, `dieRoll` und `decidingRolls`. `dieRoll` ist bei einem SC `null`. `order` enthält die Einträge in der gespeicherten Startreihenfolge. Ein späterer neuer Kampf erhält eigene NSC-Würfe. [D-034](../docs/DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#initiative)
+
+### Zugbefehle
+
+Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit `round`, `activeCombatantId`, `order`, `eligibleCombatantIds` und `canGoBack`. Runde 0 steht für die Überraschungsrunde. `order` enthält sämtliche Kampfteilnehmer in der aktuellen Zugfolge. `eligibleCombatantIds` nennt die in der aktuellen Runde teilnahmeberechtigten Figuren. Bei laufenden Kämpfen mit zuvor bestätigter Initiative setzt die Migration `AddCombatTurns` die Zugfolge aus der gespeicherten Startreihenfolge und beginnt in Runde 1. Für frühere beendete Kämpfe bleibt `turn` leer.
+
+`POST /api/combats/{id}/turn-commands` verlangt eine `requestId`, den aktuellen `ETag` als `If-Match`, Sitzung und CSRF-Token. `action` akzeptiert folgende Werte.
+
+| Aktion | Zusatzfeld | Wirkung |
+| --- | --- | --- |
+| `next` | | Wählt die nächste teilnahmeberechtigte Figur. Nach der letzten beginnt die nächste Runde. |
+| `previous` | | Wählt die vorherige Figur. Bei der ersten Figur kehrt der Befehl zur jeweils vorherigen Runde zurück, soweit diese existiert. |
+| `jump` | `combatantId` | Wählt einen teilnahmeberechtigten Teilnehmer in derselben Runde. |
+| `reorder` | `order` | Speichert eine neue Reihenfolge aus allen Kampfteilnehmer-IDs. Runde und aktive Figur bleiben erhalten. |
+| `delay` | | Markiert den aktiven Teilnehmer als abwartend und wählt den nächsten Zug. |
+| `ready` | `actionDescription`, `trigger` | Speichert die Beschreibungen der bereitgehaltenen Aktion und des Auslösers und wählt den nächsten Zug. Beide Felder sind Pflicht und auf je 256 Zeichen begrenzt. |
+| `resumeDelay` | `combatantId` | Beendet den aktuellen Zug. Die abwartende Figur handelt jetzt und übernimmt den aktuellen Initiativewert. |
+| `triggerReady` | `combatantId` | Unterbricht den aktuellen Zug. Die bereitgehaltene Aktion wird vor diesem Zug ausgeführt. Der nächste `next`-Befehl setzt den unterbrochenen Zug fort. |
+
+`turn.waiting` und `turn.changedInitiative` sind nach Kampfteilnehmer-ID indiziert. `turn.isInterrupting` zeigt eine laufende Unterbrechung an. Währenddessen stehen `next` und gegebenenfalls weitere `triggerReady`-Befehle zur Verfügung. Beim regulären Zugbeginn verfällt ausstehendes Abwarten oder Bereithalten der eintretenden Figur.
+
+Erfolg gibt den aktuellen Kampf mit 200 zurück. Die API schreibt den Zustandswechsel und seinen Protokolleintrag atomar. Eine bereits verarbeitete Request-ID liefert den aktuellen Kampf zurück. Eine neue Anfrage mit veraltetem `ETag` ergibt 412, bei fehlendem `If-Match` 428. Unzulässige Übergänge sowie Befehle vor der bestätigten Initiative oder nach Kampfende ergeben 409. [D-035](../docs/DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#surprise)
+
+### Laufende Kämpfe und Kampfprotokoll
+
+`GET /api/combats/active` liefert die laufenden Kämpfe des angemeldeten Besitzers, neueste Starts zuerst. Die Zusammenfassung enthält `id`, `name`, `status`, `startedAt` und `closedAt`. Zum Wiederöffnen lädt der Client den Kampf über `GET /api/combats/{id}`.
+
+`GET /api/combats/{id}/log` liefert dem Besitzer bis zu 30 bestätigte Zugbefehle in absteigender Ausführungsreihenfolge. Die Antwort enthält `entries` und `nextBefore`. Für die nächste Seite übergibt der Client den zurückgegebenen Cursor als `before`. Jede `sequence` und der Cursor sind Dezimalstrings. Einträge enthalten die Aktion, Zeit, Runde und aktive Figur vorher und nachher sowie ggf. Beschreibung, Auslöser, geänderte Reihenfolge und Initiative. Die Oberfläche ergänzt die gespeicherten Zeitpunkte für Start, Initiativebestätigung und Abschluss oder Abbruch. Beide Routen verlangen HTTPS und Sitzung. Für fremde oder fehlende Protokolle gilt 404.
 
 ## Lokal bauen und testen
 
@@ -220,7 +274,7 @@ dotnet build PathfinderElements.slnx --configuration Release
 dotnet test PathfinderElements.slnx --configuration Release --no-build
 ```
 
-Die Integrationstests starten den Einstiegspunkt mit `WebApplicationFactory`. Der Standardlauf prüft Healthchecks, Anmeldung, Sitzungsablauf, Passwort-Reset, Validierung und den Abgleich des PostgreSQL-Modells mit dem Migrations-Snapshot. Der isolierte Compose-Test führt zusätzlich EF-Schreib-/Lesezugriffe und die authentifizierten Bibliotheks- und Encounter-Abläufe mit PostgreSQL aus.
+Die Integrationstests starten den Einstiegspunkt mit `WebApplicationFactory`. Der Standardlauf prüft Healthchecks, Anmeldung, Sitzungsablauf, Passwort-Reset, Validierung und den Abgleich des PostgreSQL-Modells mit dem Migrations-Snapshot. Der isolierte Compose-Test führt zusätzlich EF-Schreib-/Lesezugriffe und die authentifizierten Abläufe für Bibliothek, Encounter und Kampfstart mit PostgreSQL aus.
 
 ## API starten
 

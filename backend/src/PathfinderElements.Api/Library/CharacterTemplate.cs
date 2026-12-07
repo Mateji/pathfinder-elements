@@ -18,7 +18,6 @@ public sealed class CharacterTemplate : ILibraryTemplate
     public string OwnerUserId { get; private set; } = null!;
     public string Name { get; private set; } = null!;
     public CombatStatistics Statistics { get; private set; } = null!;
-    public Guid MaxHitPointsRevision { get; private set; }
     public bool IsArchived { get; private set; }
     public Guid Version { get; private set; }
 
@@ -28,10 +27,6 @@ public sealed class CharacterTemplate : ILibraryTemplate
         ArgumentNullException.ThrowIfNull(statistics);
 
         Name = name;
-        if (Statistics?.MaxHitPoints != statistics.MaxHitPoints)
-        {
-            MaxHitPointsRevision = Guid.NewGuid();
-        }
         Statistics = statistics;
         Version = Guid.NewGuid();
     }

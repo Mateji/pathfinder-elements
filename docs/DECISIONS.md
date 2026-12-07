@@ -1,6 +1,6 @@
 # DECISIONS — Entscheidungsprotokoll
 
-**Stand:** 19.11.2026 · `F` = vom Auftraggeber festgelegt; `V` = vorgeschlagene, noch zu validierende technische Umsetzung.
+**Stand:** 02.12.2026 · `F` = vom Auftraggeber festgelegt; `V` = vorgeschlagene, noch zu validierende technische Umsetzung.
 
 | ID | Status | Entscheidung | Begründung / Konsequenz |
 | --- | --- | --- | --- |
@@ -65,9 +65,33 @@ Jeder Teilnehmer erhält beim Hinzufügen eine fortlaufende Nummer je Encounter.
 
 Die Standardfarben folgen einer kräftigen Palette in fester Reihenfolge. Nach dem achten Eintrag wiederholt sich die Palette. Der GM kann jede Farbe einzeln frei ändern. Das gibt sofort sichtbare Kennzeichen und erlaubt die Zuordnung zu vorhandenen Markern am Tisch. [Farben und HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
-### D-032 · Vorrang geänderter Vorlagenfelder · 26.11.2026 · F
+### D-032 · Lokale Teilnehmerwerte in vorbereiteten Encountern · 02.12.2026 · F
 
-Ändert der GM ein Feld einer PC- oder Monstervorlage, gilt dessen neuer Wert in allen vorbereiteten Encountern mit dieser Vorlage. Das gilt auch bei einer früheren lokalen Änderung desselben Feldes. Die Bibliothek bleibt damit die zentrale Stelle für Korrekturen. Eigene Teilnehmermerkmale wie Nummer und Farbe gehören zum Encounter. Laufende und abgeschlossene Kämpfe behalten ihren Snapshot.
+Der GM kann den Namen und die maximalen TP eines einzelnen Teilnehmers lokal ändern. Die übrigen Werte folgen der Bibliotheksvorlage. Für jedes gesetzte Feld speichert der Encounter den Vorlagenwert zum Zeitpunkt der letzten lokalen Änderung. Wenn der aktuelle Vorlagenwert davon abweicht, zeigt die Teilnehmerliste den aktuellen Bibliothekswert am betroffenen Feld. Der lokale Wert bleibt wirksam. Wenn der GM ein Feld leert, übernimmt es wieder den aktuellen Bibliothekswert und der Hinweis entfällt.
+
+Der Auftraggeber hat die feldweise Vererbung mit sichtbarem Hinweis gewählt. Sie macht spätere Vorlagenänderungen sichtbar und lässt dem GM die Entscheidung, welche geplanten Werte er weiterverwendet.
+
+### D-033 · Kampfstart und erneutes Vorbereiten · 02.12.2026 · F
+
+Je Vorbereitung läuft höchstens ein Kampf gleichzeitig. Solange er läuft, führt dieselbe Vorbereitung zurück zu diesem Kampf. Der GM kann ihn ausdrücklich abschließen oder abbrechen. Beide Zustände bleiben mit dem gespeicherten Kampf und dem Zeitpunkt erhalten. Ein neuer Start nach Abschluss oder Abbruch erzeugt einen eigenen Kampf mit neuen Teilnehmer-IDs. Dafür gelten wieder die Vorbereitungsdaten und frisch eingegebene Startwerte.
+
+Der Auftraggeber hat das Wiederöffnen des laufenden Kampfs gewählt. So kann der GM zwischen Geräten wechseln und denselben Encounter später erneut verwenden, ohne einen laufenden oder früheren Kampf zu überschreiben.
+
+### D-034 · NSC-Initiative beim Kampfstart · 02.12.2026 · F
+
+Jeder neue Kampf erhält beim Start je NSC einen frischen W20-Wurf mit dem gespeicherten Initiative-Modifikator. Das gilt auch beim erneuten Start aus derselben Vorbereitung. Beim Wiederöffnen eines Kampfs lädt die Anwendung dessen gespeicherte Würfe. Der Auftraggeber hat sich für einen frischen Wurf pro neuem Kampf und eine feste Initiative beim Wiederöffnen entschieden. [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#initiative)
+
+### D-035 · Manuelle Zugfolge · 02.12.2026 · F
+
+Der GM darf alle Figuren frei umsortieren. Die Anzeige kennzeichnet eine Zugfolge, die von der bestätigten Initiative-Reihenfolge abweicht. Initiativeergebnisse, Modifikatoren und Entscheidungswürfe bleiben sichtbar und behalten ihre Werte. Beim Speichern bleiben aktive Figur und Runde erhalten. Der Kampf speichert die Änderung mit der bisherigen und neuen Reihenfolge.
+
+### D-036 · Abwarten und Bereithalten auslösen · 02.12.2026 · F
+
+Der GM beendet Abwarten ausdrücklich nach dem aktuellen Zug. Er erfasst beim Bereithalten die Aktion und ihren Auslöser als Freitext und löst sie ausdrücklich vor dem aktuellen Zug aus. Der unterbrochene Zug wird danach fortgesetzt. Die App speichert die neue Initiativeposition und behält die ursprünglichen Würfe. [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#special-initiative-actions)
+
+### D-037 · Versionskonflikte im Kampf · 02.12.2026 · F
+
+Ein veralteter Kampfbefehl wird abgelehnt. Die Kampfansicht zeigt den Konflikt und lädt den aktuellen Stand auf Klick des GM. Ein bereits bestätigter Befehl mit derselben Request-ID verändert den Kampf bei einer Wiederholung kein zweites Mal.
 
 ## Regeln für neue Entscheidungen
 

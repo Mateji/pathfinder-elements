@@ -24,6 +24,8 @@ Neue UI-Texte in den DE/EN-Sprachkatalogen unter `frontend/src/app/i18n/` ergän
 
 ### Bibliothek mit Anmeldung
 
+Mit einer eingerichteten `.env` startet `./start.sh` PostgreSQL, die API und das HTTPS-Frontend. Das Skript verwendet standardmäßig das Compose-Gateway für den lokalen Proxy und erkennt den veröffentlichten API-Port. Für ein abweichendes Setup kannst du `AUTH_TRUSTED_PROXY` als Umgebungsvariable beim Aufruf setzen. Zusätzliche Argumente gehen an Angular, etwa `./start.sh --port 4201`. Das Frontend läuft im Vordergrund. Beende es mit Strg+C und beende bei Bedarf das Backend separat mit `docker compose down`.
+
 Starte zuerst API und PostgreSQL im Repository-Root. Bei einem frischen Stack legst du vorher `POSTGRES_PASSWORD` in der lokalen `.env` an. Anschließend lässt sich die Verbindungsquelle des HTTPS-Proxys für die API eintragen. Unter Linux mit Compose-Bridge ermittelst du das Gateway am laufenden API-Container. [Compose starten](backend/README.md#lokale-entwicklung-mit-compose)
 
 ```bash
@@ -52,7 +54,7 @@ Liegt dein lokal vertrauenswürdiges Zertifikat unter `~/.config/pathfinder-elem
 
 Öffne [https://localhost:4200/library](https://localhost:4200/library) und melde dich mit dem administrativ angelegten Konto an. Im Menü erreichst du auch den Tracker. Wenn Port 4200 belegt ist, startet `npm start -- --port 4201` den Server mit deinem lokalen Zertifikat auf Port 4201.
 
-Unter **Encounters** kannst du mit derselben Anmeldung PCs und Monster aus der Bibliothek zu einem vorbereiteten Encounter hinzufügen. Unter „Encounter kopieren“ erstellst du eine eigenständige Vorbereitung. „Max-TP ändern“ passt den Wert für einen Teilnehmer an. Für ein vorhandenes Compose-Projekt baut `docker compose up --build -d api` die API neu. Beim Start ergänzt die Migration die Encounter-Tabellen im vorhandenen Datenbank-Volume. [Encounter-Vorbereitung öffnen](https://localhost:4200/encounters)
+Unter **Encounters** kannst du mit derselben Anmeldung PCs und Monster hinzufügen und den Kampf starten. Im Startformular sind die Start-TP und temporären TP pro Teilnehmer einstellbar. Die Vorbereitung führt zum laufenden Kampf und zur Historie der abgeschlossenen oder abgebrochenen Kämpfe. Für ein vorhandenes Compose-Projekt baut `docker compose up --build -d api` die API neu und wendet beim Start die ausstehenden Migrationen an. [Encounter-Vorbereitung öffnen](https://localhost:4200/encounters)
 
 In der Bibliothek kannst du PC- und Monstervorlagen anlegen, bearbeiten, archivieren, wiederherstellen, löschen und aus einer JSON-Datei importieren. Die Angriffssequenzen gehören zum Monsterformular. [JSON-Beispiel](backend/README.md#versionierter-json-import)
 

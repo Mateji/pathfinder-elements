@@ -1,0 +1,213 @@
+@let messages = i18n.messages();
+@let m = messages.combats;
+@let encounterMessages = messages.encounters;
+@let combat = store.combat();
+@let confirmation = closeConfirmation();
+@let enteringInitiative = collectingInitiative();
+<section class="library-panel" [attr.aria-busy]="store.busy()">
+    @if (combat) {
+        @let turn = combat.turn;
+        @let playing = combat.status === 'active';
+        @let editingOrder = playing && orderDraft() !== null;
+        @let preparingReady = readyDraft();
+        <div class="heading">
+            <h1>{{ combat.name }}</h1>
+            <button type="button" [disabled]="store.busy()" (click)="reload()">{{ encounterMessages.reload }}</button>
+        </div>
+        <p class="combat-dates">
+            <strong>{{ m.status[combat.status] }}</strong>
+            <span>{{ m.started }} <time [attr.datetime]="combat.startedAt">{{ i18n.formatDateTime(combat.startedAt) }}</time></span>
+            @if (combat.closedAt) {
+                <span>{{ m.closed }} <time [attr.datetime]="combat.closedAt">{{ i18n.formatDateTime(combat.closedAt) }}</time></span>
+            }
+        </p>
+        <a [routerLink]="['/encounters']" [queryParams]="{ encounter: combat.sourceEncounterId }">{{ m.back }}</a>
+
+        @if (store.feedback(); as feedback) {
+            <p class="library-feedback failure" role="alert">{{ m[feedback] }}</p>
+            @if (feedback === 'stale') {
+                <button type="button" class="primary-button" [disabled]="store.busy()" (click)="reload()">{{ m.loadCurrent }}</button>
+            }
+        }
+        @if (turn) {
+            <div class="turn-panel">
+                <p class="turn-summary" role="status">
+                    <strong>{{ turn.round === 0 ? m.turn.surprise : m.turn.round(turn.round) }}</strong>
+                    @if (activeCombatant(); as active) {
+                        <span>{{ playing ? m.turn.active : m.turn.lastActive }} · #{{ active.number }} {{ active.name }}</span>
+                    }
+                </p>
+                @if (playing && preparingReady) {
+                    <form class="combat-actions" (ngSubmit)="saveReady()">
+                        <label class="form-field">
+                            {{ m.waiting.action }}
+                            <input name="readiedAction" maxlength="256" required [ngModel]="preparingReady.actionDescription"
+                                (ngModelChange)="editReady('actionDescription', $event)" [disabled]="store.busy()" />
+                        </label>
+                        <label class="form-field">
+                            {{ m.waiting.trigger }}
+                            <input name="readyTrigger" maxlength="256" required [ngModel]="preparingReady.trigger"
+                                (ngModelChange)="editReady('trigger', $event)" [disabled]="store.busy()" />
+                        </label>
+                        <button type="submit" class="primary-button"
+                            [disabled]="store.busy() || !preparingReady.actionDescription.trim() || !preparingReady.trigger.trim()">{{ m.waiting.ready }}</button>
+                        <button type="button" [disabled]="store.busy()" (click)="readyDraft.set(null)">{{ encounterMessages.cancel }}</button>
+                    </form>
+                } @else if (playing) {
+                    <div class="combat-actions">
+                        @if (editingOrder) {
+                            <button type="button" class="primary-button" [disabled]="store.busy() || !orderChanged()" (click)="saveOrder()">{{ m.turn.save }}</button>
+                            <button type="button" [disabled]="store.busy()" (click)="orderDraft.set(null)">{{ encounterMessages.cancel }}</button>
+                        } @else {
+                            <button type="button" [disabled]="store.busy() || !turn.canGoBack" (click)="changeTurn({ action: 'previous' })">{{ messages.previousTurn }}</button>
+                            <button type="button" class="primary-button" [disabled]="store.busy()" (click)="changeTurn({ action: 'next' })">{{ messages.nextTurn }}</button>
+                            @if (!turn.isInterrupting && (turn.eligibleCombatantIds.length > 1 || turn.round === 0)) {
+                                <button type="button" [disabled]="store.busy()" (click)="changeTurn({ action: 'delay' })">{{ m.waiting.delay }}</button>
+                                <button type="button" [disabled]="store.busy()" (click)="readyDraft.set({ actionDescription: '', trigger: '' })">{{ m.waiting.ready }}</button>
+                            }
+                            @if (!turn.isInterrupting && turn.order.length > 1) {
+                                <button type="button" [disabled]="store.busy()" (click)="editOrder()">{{ m.turn.edit }}</button>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        }
+        <form (ngSubmit)="confirmInitiative()" aria-labelledby="combat-roster-title">
+            <h2 id="combat-roster-title">{{ turn ? m.turn.order : (combat.initiative?.order ? m.initiative.order : encounterMessages.roster) }}</h2>
+            @if (manuallyOrdered()) {
+                <p class="manual-order">{{ m.turn.manual }}</p>
+            }
+            @if (enteringInitiative && playerRows().length > 0) {
+                <p class="initiative-help">{{ m.initiative.playerHelp }}</p>
+            }
+            @if (enteringInitiative && !combat.initiative && playerRows().length !== combat.participants.length) {
+                <p class="initiative-help">{{ m.initiative.legacyHelp }}</p>
+            }
+            <ul class="combat-roster">
+                @for (row of roster(); track row.participant.id; let index = $index, first = $first, last = $last) {
+                    @let participant = row.participant;
+                    @let isActive = turn?.activeCombatantId === participant.id;
+                    <li [class.active-combatant]="isActive" [attr.aria-current]="isActive ? 'true' : null">
+                        <div class="combatant">
+                            <strong>
+                                <span class="combat-color-swatch" [style.background-color]="participant.color" aria-hidden="true"></span>
+                                #{{ participant.number }} {{ participant.name }}
+                            </strong>
+                            <div class="combat-hp">
+                                <span>{{ m.hitPoints(participant.currentHitPoints, participant.statistics.maxHitPoints) }}</span>
+                                <span>{{ m.temporaryHitPointsValue(participant.temporaryHitPoints) }}</span>
+                            </div>
+                            @if (turn?.round === 0 && !row.eligible) {
+                                <span class="surprise-label">{{ m.turn.surprised }}</span>
+                            }
+                            @if (row.waiting; as waiting) {
+                                <p class="waiting-label">
+                                    <strong>{{ waiting.isReady ? m.waiting.readied : m.waiting.delayed }}</strong>
+                                    @if (waiting.isReady) {
+                                        <span>{{ waiting.actionDescription }} · {{ m.waiting.trigger }}: {{ waiting.trigger }}</span>
+                                    }
+                                </p>
+                            }
+                        </div>
+                        @if (row.entry; as entry) {
+                            <div class="initiative-entry">
+                                <strong>{{ m.initiative.result(entry.result) }}</strong>
+                                @if (row.changedInitiative !== undefined) {
+                                    <strong>{{ m.waiting.currentInitiative(row.changedInitiative) }}</strong>
+                                }
+                                <span>
+                                    @if (entry.dieRoll !== null) {
+                                        {{ m.initiative.die(entry.dieRoll) }} ·
+                                    }
+                                    {{ m.initiative.modifier(entry.modifier) }}
+                                </span>
+                                @if (entry.decidingRolls.length > 0) {
+                                    <span>{{ m.initiative.decidingRolls(entry.decidingRolls.join(', ')) }}</span>
+                                }
+                            </div>
+                        } @else if (enteringInitiative && participant.kind === 'characters') {
+                            <label class="form-field initiative-input">
+                                {{ m.initiative.input }}
+                                <input [name]="participant.id" [ngModel]="row.draft" (ngModelChange)="editInitiative(participant.id, $event)"
+                                    [attr.aria-label]="m.initiative.inputName(participant.name, participant.number)"
+                                    [attr.aria-invalid]="row.draft !== '' && !row.valid" maxlength="17" required [disabled]="store.busy()" />
+                                @if (row.draft !== '' && !row.valid) {
+                                    <span class="initiative-error">{{ m.initiative.invalid }}</span>
+                                }
+                            </label>
+                        }
+                        @if (turn && playing && !preparingReady) {
+                            <div class="combat-actions row-actions">
+                                @if (editingOrder) {
+                                    <button type="button" [attr.aria-label]="m.turn.moveUp(participant.name, participant.number)"
+                                        [disabled]="store.busy() || first" (click)="moveInOrder(index, -1)">{{ m.turn.up }}</button>
+                                    <button type="button" [attr.aria-label]="m.turn.moveDown(participant.name, participant.number)"
+                                        [disabled]="store.busy() || last" (click)="moveInOrder(index, 1)">{{ m.turn.down }}</button>
+                                } @else if (row.eligible && !isActive && row.waiting && (!turn.isInterrupting || row.waiting.isReady)) {
+                                    <button type="button" [disabled]="store.busy()"
+                                        (click)="changeTurn({ action: row.waiting.isReady ? 'triggerReady' : 'resumeDelay', combatantId: participant.id })">
+                                        {{ row.waiting.isReady ? m.waiting.activate : m.waiting.resume }}
+                                    </button>
+                                } @else if (!turn.isInterrupting && row.eligible && !isActive && !row.waiting) {
+                                    <button type="button" [attr.aria-label]="m.turn.jumpTo(participant.name, participant.number)"
+                                        [disabled]="store.busy()" (click)="changeTurn({ action: 'jump', combatantId: participant.id })">{{ m.turn.jump }}</button>
+                                }
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (enteringInitiative) {
+                @if (combat.participants.length > 1) {
+                    <details class="surprise-setup">
+                        <summary>{{ m.turn.surprise }}</summary>
+                        <p>{{ m.turn.surpriseHelp }}</p>
+                        <div class="aware-combatants">
+                            @for (participant of combat.participants; track participant.id) {
+                                <label class="checkbox-field">
+                                    <input type="checkbox" #awareCheckbox [checked]="isAware(participant.id)" [disabled]="store.busy()"
+                                        (change)="setAware(participant.id, awareCheckbox.checked)" />
+                                    #{{ participant.number }} {{ participant.name }}
+                                </label>
+                            }
+                        </div>
+                    </details>
+                }
+                <button class="primary-button initiative-submit" type="submit" [disabled]="store.busy() || !validInitiative()">
+                    {{ m.initiative.confirm }}
+                </button>
+            }
+        </form>
+
+        <app-combat-log [combat]="combat" />
+        @if (playing && !editingOrder && !preparingReady) {
+            @if (confirmation) {
+                <p>{{ confirmation === 'completed' ? m.confirmFinish : m.confirmAbort }}</p>
+                <div class="combat-actions">
+                    <button class="primary-button" type="button" [disabled]="store.busy()" (click)="close()">
+                        {{ confirmation === 'completed' ? m.finish : m.abort }}
+                    </button>
+                    <button type="button" [disabled]="store.busy()" (click)="closeConfirmation.set(null)">{{ encounterMessages.cancel }}</button>
+                </div>
+            } @else {
+                <div class="combat-actions">
+                    <button type="button" [disabled]="store.busy()" (click)="closeConfirmation.set('completed')">{{ m.finish }}</button>
+                    <button type="button" [disabled]="store.busy()" (click)="closeConfirmation.set('aborted')">{{ m.abort }}</button>
+                </div>
+            }
+        }
+    } @else if (!secureOrigin) {
+        <p>{{ i18n.messages().library.httpsRequired }}</p>
+    } @else if (store.status() === 'signedOut') {
+        <a routerLink="/library">{{ encounterMessages.signIn }}</a>
+    } @else if (store.status() === 'missing') {
+        <p role="alert">{{ m.missing }}</p>
+        <a routerLink="/encounters">{{ m.back }}</a>
+    } @else if (store.status() === 'loadFailed') {
+        <p role="alert">{{ m.loadFailed }}</p>
+        <button type="button" (click)="reload()">{{ encounterMessages.reload }}</button>
+    } @else {
+        <p role="status">{{ m.loading }}</p>
+    }
+</section>

@@ -1,0 +1,179 @@
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, inject, type OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { I18nService } from '../i18n/i18n.service';
+import type { ClosedCombatStatus, CombatTurnChange } from './combat-api';
+import { CombatLog } from './combat-log';
+import { CombatStore } from './combat-store';
+
+@Component({
+    selector: 'app-combat-page',
+    imports: [FormsModule, RouterLink, CombatLog],
+    providers: [CombatStore],
+    templateUrl: './combat-page.html',
+    styleUrl: './combat-page.css',
+    changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class CombatPage implements OnInit {
+    private readonly route = inject(ActivatedRoute);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly initiativeResults = signal<Record<string, string>>({});
+    private readonly awareCombatants = signal<ReadonlySet<string>>(new Set());
+    private initiativeRequestId: string | null = null;
+    private combatId: string | null = null;
+
+    readonly i18n = inject(I18nService);
+    readonly store = inject(CombatStore);
+    readonly secureOrigin = inject(DOCUMENT).location?.protocol === 'https:';
+    readonly closeConfirmation = signal<ClosedCombatStatus | null>(null);
+    readonly orderDraft = signal<string[] | null>(null);
+    readonly readyDraft = signal<{ actionDescription: string; trigger: string } | null>(null);
+    readonly collectingInitiative = computed(() => {
+        const combat = this.store.combat();
+        return combat?.status === 'active' && !combat.initiative?.order;
+    });
+    readonly roster = computed(() => {
+        const combat = this.store.combat();
+        if (!combat) {
+            return [];
+        }
+
+        const order = combat.initiative?.order;
+        const draftOrder = combat.status === 'active' ? this.orderDraft() : null;
+        const combatantOrder = draftOrder ?? combat.turn?.order ?? order?.map((entry) => entry.combatantId);
+        const participantsById = new Map(combat.participants.map((participant) => [participant.id, participant]));
+        const participants = combatantOrder?.map((combatantId) => participantsById.get(combatantId))
+            .filter((participant) => participant !== undefined) ?? combat.participants;
+        const entries = new Map((order ?? combat.initiative?.npcRolls ?? []).map((entry) => [entry.combatantId, entry]));
+        const eligible = new Set(combat.turn?.eligibleCombatantIds);
+        const drafts = this.initiativeResults();
+        return participants.map((participant) => {
+            const draft = drafts[participant.id] ?? '';
+            return {
+                participant, entry: entries.get(participant.id), draft,
+                valid: /^-?\d+$/.test(draft) && Number.isSafeInteger(Number(draft)),
+                eligible: eligible.has(participant.id),
+                waiting: combat.turn?.waiting?.[participant.id],
+                changedInitiative: combat.turn?.changedInitiative?.[participant.id]
+            };
+        });
+    });
+    readonly playerRows = computed(() => this.roster().filter((row) => row.participant.kind === 'characters'));
+    readonly validInitiative = computed(() => this.collectingInitiative() && this.playerRows().every((row) => row.valid));
+    readonly activeCombatant = computed(() => {
+        const combat = this.store.combat();
+        return combat?.participants.find((participant) => participant.id === combat.turn?.activeCombatantId);
+    });
+    readonly manuallyOrdered = computed(() => {
+        const combat = this.store.combat();
+        return combat?.turn?.manualOrder
+            ?? !!combat?.turn?.order.some((combatantId, index) => combat.initiative?.order?.[index]?.combatantId !== combatantId);
+    });
+    readonly orderChanged = computed(() => {
+        const order = this.store.combat()?.turn?.order;
+        return !!this.orderDraft()?.some((combatantId, index) => order?.[index] !== combatantId);
+    });
+
+    ngOnInit(): void {
+        if (this.secureOrigin) {
+            this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.reload());
+        }
+    }
+
+    reload(): void {
+        const id = this.route.snapshot.paramMap.get('id');
+        if (id) {
+            if (id !== this.combatId) {
+                this.combatId = id;
+                this.initiativeResults.set({});
+                this.awareCombatants.set(new Set());
+                this.initiativeRequestId = null;
+                this.orderDraft.set(null);
+            }
+            this.closeConfirmation.set(null);
+            this.readyDraft.set(null);
+            void this.store.open(id);
+        }
+    }
+
+    editInitiative(combatantId: string, value: string): void {
+        this.initiativeResults.update((drafts) => ({ ...drafts, [combatantId]: value }));
+    }
+
+    isAware(combatantId: string): boolean {
+        return this.awareCombatants().has(combatantId);
+    }
+
+    setAware(combatantId: string, aware: boolean): void {
+        const selected = new Set(this.awareCombatants());
+        if (aware) {
+            selected.add(combatantId);
+        } else {
+            selected.delete(combatantId);
+        }
+        this.awareCombatants.set(selected);
+    }
+
+    async confirmInitiative(): Promise<void> {
+        if (this.store.busy() || !this.validInitiative()) {
+            return;
+        }
+
+        this.initiativeRequestId ??= crypto.randomUUID();
+        await this.store.confirmInitiative({
+            requestId: this.initiativeRequestId,
+            characters: this.playerRows().map((row) => ({ combatantId: row.participant.id, result: Number(row.draft) })),
+            awareCombatantIds: [...this.awareCombatants()]
+        });
+    }
+
+    async changeTurn(change: CombatTurnChange): Promise<void> {
+        await this.store.changeTurn(change);
+    }
+
+    editReady(field: 'actionDescription' | 'trigger', value: string): void {
+        this.readyDraft.update((draft) => draft ? { ...draft, [field]: value } : null);
+    }
+
+    async saveReady(): Promise<void> {
+        const draft = this.readyDraft();
+        if (draft?.actionDescription.trim() && draft.trigger.trim() &&
+            await this.store.changeTurn({ action: 'ready', actionDescription: draft.actionDescription.trim(), trigger: draft.trigger.trim() })) {
+            this.readyDraft.set(null);
+        }
+    }
+
+    editOrder(): void {
+        const order = this.store.combat()?.turn?.order;
+        if (order) {
+            this.orderDraft.set([...order]);
+        }
+    }
+
+    moveInOrder(index: number, offset: -1 | 1): void {
+        const order = this.orderDraft();
+        const target = index + offset;
+        if (!order || target < 0 || target >= order.length) {
+            return;
+        }
+
+        const revised = [...order];
+        [revised[index], revised[target]] = [revised[target], revised[index]];
+        this.orderDraft.set(revised);
+    }
+
+    async saveOrder(): Promise<void> {
+        const order = this.orderDraft();
+        if (order && this.orderChanged() && await this.store.changeTurn({ action: 'reorder', order })) {
+            this.orderDraft.set(null);
+        }
+    }
+
+    async close(): Promise<void> {
+        const status = this.closeConfirmation();
+        if (status && await this.store.close(status)) {
+            this.closeConfirmation.set(null);
+        }
+    }
+}

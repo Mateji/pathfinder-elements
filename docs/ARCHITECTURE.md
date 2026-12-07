@@ -63,12 +63,13 @@ Keine eigenständigen Deployments pro Modul. Fachlogik sitzt weder im Controller
 
 ## API-Verträge und Konsistenz
 
-- Vorhandene REST-Ressourcen sind `/api/characters`, `/api/monsters` und `/api/encounters`. Die HTTP-Verträge dokumentieren Felder, Besitzprüfung und Versionsschutz. Die Zielarchitektur sieht zusätzlich eine OpenAPI-Spezifikation vor. Endpunkte für laufende Kämpfe folgen mit der Kampf-Domäne. [HTTP-Verträge](../backend/README.md#http-vertrag-der-bibliothek)
+- Die HTTP-Verträge für `/api/characters`, `/api/monsters`, `/api/encounters` und `/api/combats` dokumentieren Felder, Besitzprüfung und Versionsschutz. Die Zielarchitektur sieht zusätzlich eine OpenAPI-Spezifikation vor. Die Kampfressource unterstützt Start, Lesen und Abschluss oder Abbruch. [HTTP-Verträge](../backend/README.md#http-vertrag-der-bibliothek) · [Kampfstart](../backend/README.md#http-vertrag-des-kampfstarts)
 - Der Bibliotheksimport verwendet eine explizite Schemaversion. PostgreSQL speichert importierte Vorlagen und den eindeutigen Importbeleg des Besitzers atomar. [HTTP-Vertrag des Imports](../backend/README.md#versionierter-json-import)
 - Autorisierung bei jeder ID-Ressource anhand eingeloggtem Owner prüfen.
 - Mutationen am Combat über explizite serverseitige Commands (z. B. `ApplyDamage`, `ConfirmAttack`, `EndTurn`, `UndoAction`), nicht unkontrollierte freie Patches auf alle Felder.
 - Jede Command-Anfrage besitzt Idempotency-/Action-ID und Combat-Version/Concurrency-Schutz. Backend schreibt Zustand und Log in **einer** Datenbanktransaktion.
 - Nicht gestartete Entwürfe, laufender Combat und abgeschlossene Aufzeichnung werden getrennt modelliert.
+- Beim Kampfstart sperrt die Datenbank die Vorbereitung und ihre referenzierten Vorlagen während Versionsprüfung und Snapshot-Erstellung. Die Start-ID schützt auch nach Abschluss vor doppelter Ausführung. Ein Datenbankindex sichert die Beschränkung auf einen laufenden Kampf je Vorbereitung ab.
 - Migrationsprozess, Healthchecks und Log-Ausgabe für Docker dokumentieren.
 - PostgreSQL-Backups und Restore in ein separates Compose-Projekt sind dokumentiert. [Runbook](../backend/BACKUP_RESTORE.md)
 

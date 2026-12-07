@@ -109,6 +109,10 @@ button.encounter-row[aria-pressed='true'] {
     margin-bottom: 12px;
 }
 
+.copy-button {
+    margin-bottom: 12px;
+}
+
 .add-form {
     padding-block: 12px;
     border-top: 1px solid var(--library-border);
@@ -137,7 +141,7 @@ button.encounter-row[aria-pressed='true'] {
     overflow-wrap: anywhere;
 }
 
-.participant-marker, .participant-actions, .color-form {
+.participant-marker, .participant-actions, .participant-form {
     display: flex;
     gap: 8px;
 }
@@ -160,7 +164,7 @@ button.encounter-row[aria-pressed='true'] {
     flex-wrap: wrap;
 }
 
-.color-form {
+.participant-form {
     grid-column: 2 / -1;
     align-items: end;
     flex-wrap: wrap;
@@ -172,8 +176,19 @@ button.encounter-row[aria-pressed='true'] {
     cursor: pointer;
 }
 
-.hp-editor {
-    grid-column: 1 / -1;
+.override-form label {
+    flex: 1 1 135px;
+}
+
+.override-help {
+    flex: 1 0 100%;
+    margin: 0;
+}
+
+.override-notice {
+    color: #82420b;
+    font-size: 0.86rem;
+    margin-block: 4px 0;
 }
 
 .participant-meta {
@@ -183,18 +198,56 @@ button.encounter-row[aria-pressed='true'] {
     font-size: 0.86rem;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 900px) {
     .roster li {
         grid-template-columns: auto minmax(0, 1fr);
     }
 
-    .participant-actions, .color-form {
+    .participant-actions, .participant-form {
         grid-column: 1 / -1;
     }
 }
 
 .empty-detail {
     margin: 0;
+}
+
+.encounter-combat {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    padding-block: 12px;
+    border-block-start: 1px solid var(--library-border);
+}
+
+.encounter-combat app-combat-start-form, .encounter-combat details {
+    width: 100%;
+}
+
+.encounter-combat p, .combat-history {
+    margin: 0;
+}
+
+.combat-history {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.combat-history li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    border-block-start: 1px solid var(--library-border);
+    overflow-wrap: anywhere;
+}
+
+.combat-history a {
+    display: grid;
+    min-height: 44px;
+    padding-block: 4px;
 }
 
 @media (max-width: 680px) {

@@ -24,7 +24,6 @@ internal static class LibraryMapping
         characters.Property(template => template.OwnerUserId).HasColumnName("owner_user_id").IsRequired().IsConcurrencyToken();
         characters.Property(template => template.Name).HasColumnName("name").IsRequired();
         characters.Property(template => template.IsArchived).HasColumnName("is_archived").HasDefaultValue(false);
-        characters.Property(template => template.MaxHitPointsRevision).HasColumnName("max_hit_points_revision").HasDefaultValueSql("gen_random_uuid()");
         characters.Property(template => template.Version).HasColumnName("version").HasDefaultValueSql("gen_random_uuid()").IsConcurrencyToken();
         characters.HasOne<IdentityUser>().WithMany()
             .HasForeignKey(template => template.OwnerUserId).OnDelete(DeleteBehavior.Restrict);
@@ -40,7 +39,6 @@ internal static class LibraryMapping
         monsters.Property(template => template.OwnerUserId).HasColumnName("owner_user_id").IsRequired().IsConcurrencyToken();
         monsters.Property(template => template.Name).HasColumnName("name").IsRequired();
         monsters.Property(template => template.IsArchived).HasColumnName("is_archived").HasDefaultValue(false);
-        monsters.Property(template => template.MaxHitPointsRevision).HasColumnName("max_hit_points_revision").HasDefaultValueSql("gen_random_uuid()");
         monsters.Property(template => template.Version).HasColumnName("version").HasDefaultValueSql("gen_random_uuid()").IsConcurrencyToken();
         monsters.HasOne<IdentityUser>().WithMany()
             .HasForeignKey(template => template.OwnerUserId).OnDelete(DeleteBehavior.Restrict);

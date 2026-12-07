@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 26.11.2026.** M1 und M2 sind abgeschlossen. M3 umfasst das Kopieren vorbereiteter Encounters und lokale Max-TP nach D-032. Die [Roadmap](ROADMAP.md#m3--encounter-vorbereitung) enthält den jeweils aktuellen Stand und die Abnahmekriterien.
+**Stand 02.12.2026.** M1 bis M4 sind abgeschlossen. Die [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) enthält die weiteren Schritte für Kampfaktionen, TP und Undo.
 
 ## Repository übernehmen
 
@@ -21,8 +21,10 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-Plane M3-Schritt 4 für individuelle Start-HP und den Kampfstart als Snapshot.
-Kläre betroffene offene Fragen, insbesondere OQ-11, vor der Umsetzung. Arbeite auf Deutsch.
+Beginne mit den TP in M5. Prüfe den gespeicherten Kampf-Snapshot, die
+vorhandenen TP-Felder und das Protokoll der Zugbefehle. Wähle einen kleinen
+Umsetzungsschritt und kläre die jeweils betroffenen offenen Fragen.
+Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
 
 ## Umgesetzter Stand
@@ -33,22 +35,26 @@ Kläre betroffene offene Fragen, insbesondere OQ-11, vor der Umsetzung. Arbeite 
 | M2 · Bibliothek | Unter `/library` verwaltet ein angemeldeter GM PC- und Monstervorlagen samt Kampfwerten und geordneten Monsterangriffen. Unterstützt werden Bearbeiten, Archivieren, Wiederherstellen, Löschen und atomarer JSON-Import der Version 1. Besitzerprüfung und Versionsprüfung greifen serverseitig. |
 | M3 · Zusammenstellung | Unter `/encounters` lassen sich Vorbereitungen anlegen, umbenennen und wieder öffnen. PCs werden einzeln hinzugefügt, Monster standardmäßig mit Menge 1. Jede Figur hat eine eigene Teilnehmer-ID und lässt sich einzeln entfernen. Namen, Maximal-TP und Archivstatus werden beim Lesen aus der Vorlage übernommen. |
 | M3 · Kennzeichnung | Teilnehmer erhalten feste Nummern je Encounter und eine kräftige Standardfarbe. Die Palette wiederholt sich nach acht Einträgen. Jede Farbe lässt sich einzeln ändern und speichern. Entfernen hinterlässt eine Nummernlücke. Die Migration `AddEncounterParticipantMarkers` vergibt Nummern und Farben auch für Bestandsdaten. |
+| M3 · Lokale Werte und Kopien | Name und maximale TP lassen sich pro Teilnehmer überschreiben und einzeln auf den Vorlagenwert zurücksetzen. Ändert sich ein lokal überschriebenes Feld in der Bibliothek, zeigt die Teilnehmerliste den aktuellen Vorlagenwert. Vorbereitete Encounter lassen sich mit neuen IDs unter einem eigenen Namen kopieren. Kennzeichnung, lokale Werte und Bibliotheksverweise werden übernommen. |
+| M3 · Kampfstart | Start-TP und temporäre TP sind pro Teilnehmer einstellbar. Der Start speichert einen unabhängigen Snapshot. Ein laufender Kampf kann wieder geöffnet werden. Abschluss und Abbruch bleiben in der Historie und erlauben einen neuen Start aus derselben Vorbereitung. |
+| M4 · Initiative | Beim neuen Kampf würfelt die API die NSC-Initiative. Der GM erfasst die gemeldeten SC-Gesamtergebnisse. Die Bestätigung speichert die Startreihenfolge samt Entscheidungswürfen. Wiederöffnen erhält Würfe und Reihenfolge. |
+| M4 · Zugsteuerung | Runde, aktive Figur und aktuelle Zugfolge sind gespeichert. Der GM kann vor- und zurückschalten, Figuren anspringen und frei umsortieren. Eine Überraschungsrunde lässt sich bei der Initiative mit teilnahmeberechtigten Figuren festlegen. Das Protokoll erfasst bestätigte Zugänderungen. |
+| M4 · Abwarten und Bereithalten | Der GM löst beide Aktionen manuell aus. Bereithalten speichert Aktion und Auslöser. Auslösen verschiebt die Initiative. Beim Wiederöffnen bleiben ausstehende Aktionen und unterbrochene Züge erhalten. |
+| M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt laufende Kämpfe. Die Kampfansicht zeigt die bestätigten Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
 
-Eine benannte Kopie erhält eigene Teilnehmer-IDs und behält Kennzeichnung und Vorlagenbezüge. Lokale Max-TP gelten bis zur nächsten Änderung der Vorlagen-Max-TP.
-
-Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
+Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
 | Stelle im Code | Einstieg |
 | --- | --- |
-| Backend | [`Encounters/`](../backend/src/PathfinderElements.Api/Encounters), [`Library/`](../backend/src/PathfinderElements.Api/Library), [`Access/`](../backend/src/PathfinderElements.Api/Access), [`Persistence/Migrations/`](../backend/src/PathfinderElements.Api/Persistence/Migrations) |
-| Frontend | [`encounters/`](../frontend/src/app/encounters), [`library/`](../frontend/src/app/library), [`i18n/`](../frontend/src/app/i18n) |
+| Backend | [`Combats/`](../backend/src/PathfinderElements.Api/Combats), [`Encounters/`](../backend/src/PathfinderElements.Api/Encounters), [`Library/`](../backend/src/PathfinderElements.Api/Library), [`Access/`](../backend/src/PathfinderElements.Api/Access), [`Persistence/Migrations/`](../backend/src/PathfinderElements.Api/Persistence/Migrations) |
+| Frontend | [`combats/`](../frontend/src/app/combats), [`encounters/`](../frontend/src/app/encounters), [`library/`](../frontend/src/app/library), [`i18n/`](../frontend/src/app/i18n) |
 | Tests | [`LibraryApiTests.Encounters.cs`](../backend/tests/PathfinderElements.Api.IntegrationTests/LibraryApiTests.Encounters.cs), [`LibraryTemplateTests.cs`](../backend/tests/PathfinderElements.Api.IntegrationTests/LibraryTemplateTests.cs), [Compose-Persistenztest](../backend/scripts/test-persistence.sh) |
 
-Die Code-Commits für die bisherigen M3-Schritte sind `e69a72e` für die Zusammenstellung und die Fremdschlüssel, `e611dae` für den Test stabiler Teilnehmer-IDs und `ebef34c` für Farben, Nummern und das Upgrade vorhandener Encounters. Die fachlichen Entscheidungen sind unter [D-028 bis D-031](DECISIONS.md#d-028--archivieren-und-löschen-von-bibliotheksvorlagen--25112026--f) festgehalten.
+Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschlüssel, `e611dae` für den Test stabiler Teilnehmer-IDs, `ebef34c` für die Kennzeichnung und `68a2880` für lokale Werte und Kopien. Die fachlichen Entscheidungen sind unter [D-028 bis D-033](DECISIONS.md#d-028--archivieren-und-löschen-von-bibliotheksvorlagen--25112026--f) festgehalten.
 
 ## Nächste Arbeit
 
-Start-HP, Kampfstart und erneutes Vorbereiten folgen in M3-Schritt 4. OQ-11 betrifft dabei Kampfende, Abbruch und Neustart. Der Tracker unter `/` dient derzeit als Demo. [Anforderungen](REQUIREMENTS.md#fr-02-encounter-vorbereitung-und-wiederverwendung) · [Roadmap](ROADMAP.md#m3--encounter-vorbereitung) · [Offene Fragen](OPEN_QUESTIONS.md)
+M5 beginnt mit aktuellen, maximalen, temporären und negativen TP sowie Heilung und direkter TP-Bearbeitung. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
@@ -68,7 +74,7 @@ Verwende für den wiederhergestellten Stack denselben Projektnamen bei den nachf
 
 ## Verifikation
 
-Am 26.11.2026 liefen der Angular-Produktionsbuild, 13 Frontend-Tests, 15 Backend-Tests im Standardlauf und 16 Tests im isolierten Compose-Lauf erfolgreich. Die HTTPS-Browserprüfung umfasste Max-TP, Kopieren, Rücksetzen sowie DE/EN bei 320, 768 und 1280 px.
+Zum Abschluss von M4 liefen der Angular-Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten Compose-Lauf erfolgreich. Der Chromium-Test über HTTPS prüfte Kampfprotokoll, Wiederaufnahme nach Schließen des Tabs und das manuelle Laden nach einem Konflikt auf Deutsch und Englisch bei 320, 768 und 1280 px.
 
 | Prüfung | Befehl |
 | --- | --- |

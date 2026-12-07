@@ -25,7 +25,7 @@
 - **Bibliotheksvorlage:** kanonische kampfrelevante Daten. Anpassungen sind in noch nicht gestarteten Encountern sichtbar.
 - **EncounterEntry:** referenziert Bibliotheksvorlage über stabile ID, ist einzeln identifizierbar (auch bei mehrfachen gleichen Monstern) und speichert nur geplante Abweichungen; Anzahl im Editor standardmäßig 1.
 - **Combatant:** bei Kampfstart aus Vorlage/EncounterEntry erzeugter Snapshot, damit laufende und abgeschlossene Kämpfe durch spätere Bibliotheksänderungen nicht nachträglich mutieren.
-- **Overrides:** Bei späterer Änderung eines Vorlagenfeldes übernimmt die Vorbereitung für dieses Feld den neuen Vorlagenwert (D-032).
+- **Overrides:** Ein Teilnehmer kann Name und maximale TP lokal festlegen. Alle übrigen Werte erbt er aus der Bibliotheksvorlage. [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f)
 
 ## Bibliotheksvorlagen in M2
 
@@ -60,13 +60,19 @@ Ein gültiges Importdokument legt eigene PC- und Monstervorlagen an. Die API erm
 
 ## Vorbereitete Encounter in M3
 
-`PreparedEncounter` entspricht dem konzeptionellen `EncounterTemplate`. Er hat eine UUID, einen Besitzer, einen Namen und eine Version. `EncounterParticipant` entspricht `EncounterEntry`. Jede Kopie hat ihre eigene UUID und genau einen Fremdschlüssel zu einer PC- oder Monstervorlage. Die API prüft bei neuen Teilnehmern unter einer Datenbanksperre, dass die Vorlage aktiv ist und demselben Konto gehört. Sie liest Anzeigename, Maximal-TP und Archivstatus beim Öffnen aus der aktuellen Vorlage. Kampfdaten wie aktuelle TP entstehen beim späteren Kampfstart. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
+`PreparedEncounter` entspricht dem konzeptionellen `EncounterTemplate`. Er hat eine UUID, einen Besitzer, einen Namen und eine Version. `EncounterParticipant` entspricht `EncounterEntry`. Jeder Teilnehmer hat seine eigene UUID und genau einen Fremdschlüssel zu einer PC- oder Monstervorlage. Die API prüft beim Hinzufügen aus der Bibliothek unter einer Datenbanksperre, dass die Vorlage aktiv ist und demselben Konto gehört. Beim Öffnen liest sie den Archivstatus aus der aktuellen Vorlage und ermittelt den wirksamen Namen und die maximalen TP feldweise. Aktuelle und temporäre TP gehören zum gespeicherten Kampf. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
 Jeder Teilnehmer speichert eine feste `Number` und eine änderbare `Color` als RGB-Hexwert. Die Teilnehmernummer ergänzt die UUID als sichtbares Kurzlabel. Sie ist innerhalb eines Encounters eindeutig. `NextParticipantNumber` wird beim Hinzufügen unter derselben Versionsprüfung und in derselben Transaktion wie die Teilnehmer fortgeschrieben. [D-031](DECISIONS.md#d-031--nummern-und-farben-für-encounter-teilnehmer--25112026--f)
 
-Die Bibliotheksvorlage führt eine eigene Revision für Max-TP. Eine lokale Max-TP-Anpassung am Teilnehmer gilt für die beim Speichern gelesene Revision. Eine Änderung der Vorlagen-Max-TP vergibt eine neue Revision, auch wenn der Wert später wieder auf eine frühere Zahl gesetzt wird. Andere Vorlagenänderungen erhalten die Revision. Die Migration `AddPreparedMaxHitPointsOverrides` initialisiert Bestandsvorlagen und lässt bestehende Teilnehmer ihre Werte weiter erben.
+Für `NameOverride` und `MaxHitPointsOverride` speichert der Teilnehmer je einen optionalen lokalen Wert und den zugehörigen Vorlagenwert bei der letzten lokalen Änderung. Der Vergleich mit diesem Ausgangswert steuert den Hinweis. Ein leeres Wertepaar steht für Vererbung. Bestandsdaten erhalten durch `AddEncounterParticipantOverrides` leere Wertepaare. [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f)
 
-Beim Kopieren bleiben Vorlagenverweise, Nummern, nächster Nummernzähler und Farben erhalten. Neue UUIDs trennen die lokale Bearbeitung beider Vorbereitungen. [API-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
+Eine Encounter-Kopie erhält eine neue UUID und Version für denselben Besitzer. Ihre Teilnehmer erhalten neue UUIDs und behalten Nummern, Farben, Bibliotheksverweise und lokale Werte samt Ausgangswerten. `NextParticipantNumber` wird übernommen. Die restriktiven Fremdschlüssel schützen auch die Verweise der Kopie.
+
+## Gespeicherter Kampfstart in M3
+
+`Combat` speichert Besitzer, UUID, Quell-Encounter-ID, den übernommenen Namen, Startzeit, Status, gegebenenfalls Endzeit und eine Version. Die Start-Request-ID ist je Quell-Encounter eindeutig. Ein partieller Datenbankindex begrenzt laufende Kämpfe pro Vorbereitung auf einen. Der Status wechselt von `active` zu `completed` oder `aborted`. Beides ist endgültig für diese Kampf-ID. Die Vorbereitung kann danach einen neuen Kampf starten. [D-033](DECISIONS.md#d-033--kampfstart-und-erneutes-vorbereiten--02122026--f)
+
+Beim Start entsteht je Teilnehmer ein `CombatantSnapshot` mit eigener UUID, Quellteilnehmer- und Vorlagen-ID, Kennzeichnung, Teilnehmerart, wirksamem Namen, wirksamen Maximal-TP und den übrigen Kampfwerten samt Angriffssequenzen. Die Quell-IDs dienen der Zuordnung. Der Kampf speichert diese Werte selbst und liest sie beim Wiederöffnen aus seinem JSONB-Snapshot. Die Start-TP und temporären TP werden pro Teilnehmer erfasst und bleiben im Snapshot getrennt. [HTTP-Vertrag](../backend/README.md#http-vertrag-des-kampfstarts)
 
 ## Combatant-Kerndaten
 
@@ -77,6 +83,20 @@ Beim Kopieren bleiben Vorlagenverweise, Nummern, nächster Nummernzähler und Fa
 - Angriffe: eine oder mehrere Definitionen; volle Sequenzen mit individuellen Angriffsschritten, Schadenstypen, Critical Threat/Multiplier.
 - Aktive Zustände mit Anfangs-/Ablaufpunkt und ggf. manuelle Overrides.
 - `location`/Positionsnotiz optional reservieren, semantische Ausgestaltung **OFFEN**.
+
+## Initiative zu Kampfbeginn in M4
+
+`CombatInitiative` enthält die NSC-Würfe des Kampfs und optional eine Bestätigung mit Zeit, Request-ID und expliziter Startreihenfolge von Kampfteilnehmer-IDs. Die NSC-Würfe entstehen atomar mit dem neuen Kampf. Ein Eintrag speichert Gesamtergebnis, Gesamtmodifikator, den NSC-W20 und gegebenenfalls Entscheidungswürfe. Für einen SC wird das gemeldete Gesamtergebnis gespeichert. Die Kampfversion schützt die Bestätigung vor konkurrierenden Änderungen. Die zusätzliche JSONB-Spalte `initiative` ist für vorhandene Kämpfe zunächst leer. Historische Kämpfe ohne erfasste Initiative behalten ihren gespeicherten Stand. Beim ersten Bestätigen eines vorhandenen laufenden Kampfs werden dessen fehlende NSC-Würfe erzeugt. [D-034](DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f) · [HTTP-Vertrag](../backend/README.md#initiative-bestätigen)
+
+### Aktuelle Zugfolge in M4
+
+`CombatTurnState` speichert Runde, aktive Kampfteilnehmer-ID, aktuelle Reihenfolge und die für die Überraschungsrunde ausgewählten IDs. Runde 0 bezeichnet die Überraschungsrunde. Die Initiative-Bestätigung erzeugt die Zugfolge und setzt die erste teilnahmeberechtigte Figur aktiv. Manuelles Umordnen speichert eine Permutation der aktuellen Reihenfolge. Die bestätigte Startreihenfolge und die Würfe stehen weiterhin in `CombatInitiative`.
+
+Jeder bestätigte Zugbefehl schreibt gemeinsam mit dem neuen Kampfstand einen Eintrag in `combat_turn_commands`. Der Eintrag enthält Aktion, Request-ID, Sequenz, Zeitpunkt sowie Runde und aktive Figur vor und nach dem Befehl. Beim Umordnen kommen die bisherigen und neuen Reihenfolgen hinzu. `AddCombatTurns` ergänzt die zugehörigen Tabellen und Felder und setzt für bereits laufende Kämpfe mit bestätigter Initiative Runde 1 aus der gespeicherten Startreihenfolge. [D-035](DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [HTTP-Vertrag](../backend/README.md#zugbefehle)
+
+Der Zugstand enthält optional ausstehende Aktionen, geänderte Initiativewerte und unterbrochene Teilnehmer. Beim Auslösen wird die handelnde Figur an ihrem neuen Platz in die bestehende Reihenfolge eingefügt und ihr alter Platz entfernt. Unterbrechungen werden von innen nach außen fortgesetzt. Diese Felder erweitern die bestehenden JSONB-Daten. Alte Datensätze ohne diese Felder werden als leer gelesen. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f)
+
+Die Protokollansicht liest die vorhandenen Zugbefehle in absteigender Sequenz. Start, Initiativebestätigung und Endstatus werden aus den gespeicherten Zeitpunkten am Kampf ergänzt. Damit stehen auch gespeicherte M4-Kämpfe ohne Datenmigration in der Protokollansicht zur Verfügung. [HTTP-Vertrag](../backend/README.md#laufende-kämpfe-und-kampfprotokoll)
 
 ## Domain-Invarianten
 
@@ -99,4 +119,4 @@ Beim Kopieren bleiben Vorlagenverweise, Nummern, nächster Nummernzähler und Fa
 
 ## Offene fachliche Grenzfälle
 
-Mehrere Ziele für volle Angriffe; Angriff auf sich selbst; AOOs und freie Aktionen außerhalb regulärer Züge; Zustandsbeginn zum Zeitpunkt der Aktion statt Rundenende; Stack-Regeln für gleiche Bonusarten; zwei gleichzeitige Tabs; Undo nach nachfolgenden abhängigen Aktionen; Feldkonflikte bei Vorlagenupdates. Diese Themen vor dem jeweiligen Implementierungspaket entscheiden und mit Tests dokumentieren.
+Mehrere Ziele bei vollen Angriffen, Angriff auf sich selbst, Gelegenheitsangriffe und freie Aktionen außerhalb regulärer Züge, Zustandsbeginn zum Zeitpunkt der Aktion, Stack-Regeln für gleiche Bonusarten, gleichzeitige Tabs und Undo bei abhängigen Folgeaktionen. Diese Themen vor dem jeweiligen Implementierungspaket entscheiden und mit Tests dokumentieren.

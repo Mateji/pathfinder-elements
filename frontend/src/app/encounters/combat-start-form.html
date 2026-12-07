@@ -1,0 +1,37 @@
+@let m = i18n.messages().combats;
+<form (ngSubmit)="submit()" aria-labelledby="prepare-combat-heading" class="combat-start-form">
+    <h3 id="prepare-combat-heading">{{ m.startTitle }}</h3>
+    <p>{{ m.startHelp }}</p>
+    @for (row of rows(); track row.participant.id) {
+        <fieldset>
+            <legend>
+                <span class="combat-color-swatch" [style.background-color]="row.participant.color" aria-hidden="true"></span>
+                #{{ row.participant.number }} {{ row.participant.name }}
+            </legend>
+            <div class="hit-point-fields">
+                <label class="form-field">
+                    {{ m.currentHitPoints }}
+                    <input [name]="row.participant.id + '-current'" [ngModel]="row.draft.current"
+                        (ngModelChange)="update(row.participant.id, 'current', $event)" [placeholder]="row.participant.maxHitPoints"
+                        maxlength="11" [attr.aria-invalid]="!row.validCurrent" [disabled]="busy()" />
+                    @if (!row.validCurrent) {
+                        <span class="field-error">{{ m.invalidCurrent(row.participant.maxHitPoints) }}</span>
+                    }
+                </label>
+                <label class="form-field">
+                    {{ m.temporaryHitPoints }}
+                    <input [name]="row.participant.id + '-temporary'" [ngModel]="row.draft.temporary"
+                        (ngModelChange)="update(row.participant.id, 'temporary', $event)" placeholder="0"
+                        inputmode="numeric" maxlength="10" [attr.aria-invalid]="!row.validTemporary" [disabled]="busy()" />
+                    @if (!row.validTemporary) {
+                        <span class="field-error">{{ m.invalidTemporary }}</span>
+                    }
+                </label>
+            </div>
+        </fieldset>
+    }
+    <div class="start-actions">
+        <button type="submit" class="primary-button" [disabled]="busy() || !valid()">{{ m.confirmStart }}</button>
+        <button type="button" [disabled]="busy()" (click)="cancel.emit()">{{ i18n.messages().encounters.cancel }}</button>
+    </div>
+</form>

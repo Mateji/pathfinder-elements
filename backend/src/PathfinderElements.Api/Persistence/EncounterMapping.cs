@@ -29,14 +29,20 @@ internal static class EncounterMapping
                 "(character_template_id IS NULL) <> (monster_template_id IS NULL)");
             table.HasCheckConstraint("ck_encounter_participants_number", "number > 0");
             table.HasCheckConstraint("ck_encounter_participants_color", "color ~ '^#[0-9A-F]{6}$'");
+            table.HasCheckConstraint("ck_encounter_participants_name_override",
+                "(name_override IS NULL) = (name_baseline IS NULL)");
+            table.HasCheckConstraint("ck_encounter_participants_hp_override",
+                "(max_hit_points_override IS NULL) = (max_hit_points_baseline IS NULL) AND max_hit_points_override > 0 AND max_hit_points_baseline > 0");
         });
         participants.HasKey(participant => participant.Id);
         participants.Property(participant => participant.Id).HasColumnName("id").ValueGeneratedNever();
         participants.Property(participant => participant.EncounterId).HasColumnName("encounter_id");
         participants.Property(participant => participant.Number).HasColumnName("number");
         participants.Property(participant => participant.Color).HasColumnName("color").HasMaxLength(7);
-        participants.Property(entry => entry.LocalMaxHitPoints).HasColumnName("local_max_hit_points");
-        participants.Property(entry => entry.LocalMaxHitPointsRevision).HasColumnName("local_max_hit_points_revision");
+        participants.Property(participant => participant.NameOverride).HasColumnName("name_override").HasMaxLength(256);
+        participants.Property(participant => participant.NameBaseline).HasColumnName("name_baseline").HasMaxLength(256);
+        participants.Property(participant => participant.MaxHitPointsOverride).HasColumnName("max_hit_points_override");
+        participants.Property(participant => participant.MaxHitPointsBaseline).HasColumnName("max_hit_points_baseline");
         participants.HasIndex(participant => new { participant.EncounterId, participant.Number }).IsUnique();
         participants.Property(participant => participant.CharacterTemplateId).HasColumnName("character_template_id");
         participants.Property(participant => participant.MonsterTemplateId).HasColumnName("monster_template_id");

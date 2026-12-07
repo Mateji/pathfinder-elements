@@ -18,9 +18,19 @@ export interface EncounterParticipant {
     templateId: string;
     name: string;
     maxHitPoints: number;
-    templateMaxHitPoints: number;
-    localMaxHitPoints: number | null;
     isArchived: boolean;
+    nameOverride: FieldOverride<string> | null;
+    maxHitPointsOverride: FieldOverride<number> | null;
+}
+
+interface FieldOverride<T> {
+    templateValue: T;
+    templateChanged: boolean;
+}
+
+export interface ParticipantOverrides {
+    name: string | null;
+    maxHitPoints: number | null;
 }
 
 export interface PreparedEncounter {
@@ -67,11 +77,7 @@ export class EncounterApi {
     }
 
     copy(saved: VersionedEncounter, name: string): Observable<VersionedEncounter> {
-        return this.write('POST', `${this.encounterPath(saved.encounter.id)}/copies`, { name }, saved.etag);
-    }
-
-    setMaxHitPoints(saved: VersionedEncounter, participantId: string, value: number | null): Observable<VersionedEncounter> {
-        return this.write('PUT', `${this.participantPath(saved, participantId)}/max-hit-points`, { value }, saved.etag);
+        return this.write('POST', `${this.encounterPath(saved.encounter.id)}/copy`, { name }, saved.etag);
     }
 
     rename(saved: VersionedEncounter, name: string): Observable<VersionedEncounter> {
@@ -84,6 +90,10 @@ export class EncounterApi {
 
     changeColor(saved: VersionedEncounter, participantId: string, color: string): Observable<VersionedEncounter> {
         return this.write('PUT', `${this.participantPath(saved, participantId)}/color`, { color }, saved.etag);
+    }
+
+    changeOverrides(saved: VersionedEncounter, participantId: string, overrides: ParticipantOverrides): Observable<VersionedEncounter> {
+        return this.write('PUT', `${this.participantPath(saved, participantId)}/overrides`, overrides, saved.etag);
     }
 
     remove(saved: VersionedEncounter, participantId: string): Observable<VersionedEncounter> {

@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 26.11.2026 · **Status:** M1 und M2 abgeschlossen, M3 bis einschließlich Schritt 3 umgesetzt. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 02.12.2026 · **Status:** M1 bis M4 abgeschlossen. Als Nächstes folgt M5 mit Kampfaktionen, TP und Undo. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -63,8 +63,8 @@
 
 - [x] Encounter aus PCs/Monstern zusammenstellen; Mengenfunktion Default 1.
 - [x] Stabile einzelne Teilnehmerinstanzen mit Farbkennzeichnung und festen Nummern. [D-031](DECISIONS.md#d-031--nummern-und-farben-für-encounter-teilnehmer--25112026--f)
-- [x] Bibliotheksreferenzen, feldbezogene Konfliktregel für lokale Max-TP nach D-032 und Kopieren vorbereiteter Encounters.
-- [ ] Start-HP je Teilnehmer mit Max-HP als Default; Starten und erneut vorbereiten.
+- [x] Bibliotheksreferenzen, feldweise Konfliktregel und Kopieren vorbereiteter Encounter zur Wiederverwendung. [D-028](DECISIONS.md#d-028--archivieren-und-löschen-von-bibliotheksvorlagen--25112026--f) · [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f)
+- [x] Start-TP und temporäre TP je Teilnehmer, persistenter Kampfstart und erneutes Vorbereiten. [D-033](DECISIONS.md#d-033--kampfstart-und-erneutes-vorbereiten--02122026--f)
 
 **Abnahme:** 3 PCs + 4 Goblins + 1 Ork; alle Goblins einzeln identifizierbar; Änderung einer Vorlage aktualisiert den vorbereiteten Encounter kontrolliert.
 
@@ -72,17 +72,27 @@
 
 **Teilnehmerkennzeichnung, geprüft am 25.11.2026.** Chrome zeigte acht verschiedene Standardfarben und die Nummern 1 bis 8. Eine frei gewählte Farbe blieb nach dem Wiederöffnen gespeichert. Beim Entfernen eines Goblins blieben IDs, Nummern und Farben der übrigen Figuren erhalten. Teilnehmer 9 erhielt wieder die erste Farbe. Der Farbeditor war bei 320, 768 und 1280 px auf Deutsch und Englisch bedienbar. PostgreSQL prüfte das Upgrade leerer und befüllter Encounters, die Validierung der Farbe, Besitzerisolation, CSRF und Versionskonflikte. 13 Frontend-Tests, Angular-Produktionsbuild, 15 Backend-Tests im Standardlauf und 15 Tests im Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
-**Wiederverwendung und Max-TP, geprüft am 26.11.2026.** Die PostgreSQL-Tests prüften unabhängige Kopien, neue Teilnehmer-IDs, Besitzerprüfung, veraltete Quellversionen und D-032 für PCs und Monster. Der HTTPS-Browsertest prüfte lokale Max-TP, Kopieren und Zurücksetzen auf den Vorlagenwert sowie die Darstellung in DE/EN bei 320, 768 und 1280 px. Angular-Produktionsbuild, 13 Frontend-Tests, 15 Backend-Tests im Standardlauf und 16 Tests im Compose-Lauf waren erfolgreich. Persistenz- und Restore-Test bestanden.
+**Lokale Werte und Kopien, geprüft am 02.12.2026.** Chromium prüfte über HTTPS mit PostgreSQL zwei Goblins, lokale Werte und Hinweise nach Vorlagenänderungen, Kopieren, Rücksetzen in der Kopie und Wiederöffnen. Die Oberfläche wurde auf Deutsch und Englisch bei 320, 768 und 1280 px auf horizontales Überlaufen geprüft. PostgreSQL bestätigte das Upgrade vorhandener Teilnehmer, neue IDs in Kopien, erhaltene Archivverweise, Besitzerisolation, CSRF und die Ablehnung veralteter Versionen. Der Angular-Produktionsbuild, 14 Frontend-Tests, 15 Backend-Tests im Standardlauf und 17 Tests im isolierten Compose-Lauf einschließlich Backup und Restore waren erfolgreich. [HTTP-Vertrag](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
+
+**Kampfstart, geprüft am 02.12.2026.** Chromium startete über HTTPS und PostgreSQL einen Encounter mit drei SCs, vier Goblins und einem Ork. Ein Goblin startete bei −2 TP und 4 temporären TP, ein anderer bei 0 TP. Der Test prüfte Neuladen, Wiederöffnen, Abschluss, Abbruch, Historie und frische Standardwerte beim erneuten Start. Startformular und Kampfansicht wurden auf Deutsch und Englisch bei 320, 768 und 1280 px geprüft. PostgreSQL bestätigte stabile Snapshots nach Änderungen an Vorlagen und Teilnehmerliste, Besitzer- und CSRF-Schutz sowie Duplikatschutz bei parallelen Starts und wiederholten Requests. Der Angular-Produktionsbuild, 15 Frontend-Tests, 16 Backend-Tests im Standardlauf, 20 Tests im isolierten Compose-Lauf und die Caddy-Validierung waren erfolgreich. [HTTP-Vertrag](../backend/README.md#http-vertrag-des-kampfstarts)
 
 ## M4 — Kampfablauf und zuverlässige Wiederaufnahme
 
-- [ ] Automatische NPC-Initiative und manuelle PC-Würfe; PF1E-Tiebreak.
-- [ ] Aktiver Combatant, Rundenzähler, Jump, manuelle Ausnahmeordnung, Surprise.
-- [ ] Delay/Ready inkl. Regel-Testfällen und dynamischer Initiativefolge.
-- [ ] Dauerhafte, transaktionale Combat-State-Commands; Wiederaufnahme nach Reload.
-- [ ] Protokollgrundlage, Duplikatschutz und Konfliktbehandlung bei parallelen Tabs.
+- [x] Automatische NSC-Initiative, manuelle SC-Ergebnisse und PF1E-Regel für Gleichstände. [D-034](DECISIONS.md#d-034--nsc-initiative-beim-kampfstart--02122026--f)
+- [x] Aktive Figur, Rundenzähler, Vor- und Zurückschalten, Anspringen, manuelle Zugfolge und Überraschungsrunde. [D-035](DECISIONS.md#d-035--manuelle-zugfolge--02122026--f)
+- [x] Abwarten und Bereithalten mit manuellem Auslösen, gespeicherten Unterbrechungen und dynamischer Initiativefolge. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f)
+- [x] Initiative und Zugbefehle transaktional speichern. Laufende Kämpfe nach Schließen des Tabs aus der Encounter-Übersicht wieder öffnen.
+- [x] Kampfprotokoll der bestätigten Zugbefehle mit Zeit, Runde und Figur. Duplikatschutz und manuelles Nachladen bei Versionskonflikten. [D-037](DECISIONS.md#d-037--versionskonflikte-im-kampf--02122026--f)
 
 **Abnahme:** Kampfrunden inklusive Ready/Delay korrekt; Tab schließen/neu öffnen setzt am letzten bestätigten Stand fort.
+
+**Initiative, geprüft am 02.12.2026.** Der deterministische Regeltest prüfte einen Dreiergleichstand mit erneutem Wurf nur für die verbliebenen Gleichstehenden. Im Browser erfasste der GM die Gesamtergebnisse für drei SCs und bestätigte die Initiative mit fünf automatisch gewürfelten NSCs. Ein zweiter Tab zeigte einen Versionskonflikt und übernahm nach dem Aktualisieren die gespeicherte Reihenfolge. Neuladen erhielt die Würfe. Ein neuer Kampf aus derselben Vorbereitung erhielt eigene Würfe. Die Oberfläche wurde auf Deutsch und Englisch bei 320, 768 und 1280 px geprüft. Der Angular-Produktionsbuild, 16 Frontend-Tests, 17 Backend-Tests im Standardlauf und 21 Tests im isolierten PostgreSQL-Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#initiative-bestätigen)
+
+**Zugsteuerung, geprüft am 02.12.2026.** Chromium prüfte mit drei SCs und fünf NSCs den Übergang von der Überraschungsrunde in Runde 1, Vor- und Zurückschalten, Anspringen, manuelle Zugfolge und Wiederöffnen. Ein zweiter Tab zeigte einen Versionskonflikt und konnte den gespeicherten Stand nachladen. Beide Sprachen wurden bei 320, 768 und 1280 px geprüft. PostgreSQL bestätigte das Upgrade laufender und beendeter Bestandskämpfe sowie einen einzigen Zustandswechsel und Protokolleintrag bei wiederholtem Request. Der Angular-Produktionsbuild, 17 Frontend-Tests, 19 Backend-Tests im Standardlauf und 22 Tests im isolierten Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#zugbefehle)
+
+**Abwarten und Bereithalten, geprüft am 02.12.2026.** Regeltests prüften den neuen Platz in der Folgerunde, das Verfallen am nächsten regulären Zug und verschachtelte Unterbrechungen. PostgreSQL prüfte das gespeicherte Bereithalten, das Fortsetzen nach Neuladen und die Wiederholung desselben Auslösebefehls. Chromium prüfte Aktion, Auslöser, Auslösen und Fortsetzen auf Deutsch und Englisch bei 320, 768 und 1280 px. Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten PostgreSQL-Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#zugbefehle)
+
+**Wiederaufnahme und Protokoll, geprüft am 02.12.2026.** Chromium öffnete einen laufenden Kampf nach Schließen des Tabs aus der Encounter-Übersicht am zuletzt bestätigten Zug. Ein veralteter Befehl im zweiten Tab wurde abgelehnt. Der GM konnte den aktuellen Stand gezielt laden. Das Protokoll zeigte Initiative, Zugwechsel und Abschluss auf Deutsch und Englisch bei 320, 768 und 1280 px. PostgreSQL prüfte Besitzerisolation, die laufende Liste nach dem Abschluss und das lückenlose Nachladen über 32 Befehle. Der Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten PostgreSQL-Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#laufende-kämpfe-und-kampfprotokoll)
 
 ## M5 — Kampfaktionen, HP, Undo
 

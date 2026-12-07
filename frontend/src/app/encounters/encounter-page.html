@@ -1,7 +1,9 @@
 @let m = i18n.messages().encounters;
+@let combatMessages = i18n.messages().combats;
 @let session = store.session();
 @let encounter = store.encounter();
 @let editing = colorEdit();
+@let editingOverrides = overrideEdit();
 <section aria-labelledby="encounter-heading">
     <header class="page-heading">
         <h1 id="encounter-heading">{{ m.title }}</h1>
@@ -24,6 +26,16 @@
     } @else if (session === 'ready') {
         <div class="encounter-layout" [attr.aria-busy]="store.busy()">
             <div class="encounter-sidebar">
+                @if (store.activeCombats().length > 0) {
+                    <section class="library-panel" aria-labelledby="active-combats-heading">
+                        <h2 id="active-combats-heading">{{ combatMessages.activeCombats }}</h2>
+                        <ul class="encounter-list">
+                            @for (fight of store.activeCombats(); track fight.id) {
+                                <li><a [routerLink]="['/combats', fight.id]">{{ fight.name }}</a></li>
+                            }
+                        </ul>
+                    </section>
+                }
                 <section class="library-panel" aria-labelledby="new-encounter-heading">
                     <h2 id="new-encounter-heading">{{ m.newEncounter }}</h2>
                     <form (ngSubmit)="create()" class="stacked-form">
@@ -70,16 +82,50 @@
                                 </button>
                             </form>
                         </details>
-                        <details>
-                            <summary>{{ m.copy }}</summary>
-                            <form class="inline-form" #copyForm (submit)="$event.preventDefault(); copy(copyName.value, copyForm)" ngNoForm>
-                                <label class="form-field">{{ m.copyName }}
-                                    <input #copyName required maxlength="256" [disabled]="store.busy()" />
+                        @if (copyName() !== null) {
+                            <form class="inline-form" (ngSubmit)="copy()">
+                                <label class="form-field">
+                                    {{ m.copyName }}
+                                    <input name="copyName" [(ngModel)]="copyName" required maxlength="256" [disabled]="store.busy()" />
                                 </label>
-                                <button type="submit" [disabled]="store.busy()">{{ m.copy }}</button>
+                                <button type="submit" class="primary-button" [disabled]="store.busy() || !copyName()?.trim()">{{ m.saveCopy }}</button>
+                                <button type="button" [disabled]="store.busy()" (click)="copyName.set(null)">{{ m.cancel }}</button>
                             </form>
-                        </details>
+                        } @else {
+                            <button class="copy-button" type="button" [disabled]="store.busy()" (click)="copyName.set('')">{{ m.copy }}</button>
+                        }
                     </header>
+
+                    <section class="encounter-combat" [attr.aria-label]="combatMessages.startTitle">
+                        @if (store.activeCombat(); as activeCombat) {
+                            <a class="combat-link" [routerLink]="['/combats', activeCombat.id]">{{ combatMessages.openActive }}</a>
+                        } @else if (startOpen()) {
+                            <app-combat-start-form [participants]="encounter.participants" [busy]="store.busy()"
+                                (confirm)="startCombat($event)" (cancel)="startOpen.set(false)" />
+                        } @else if (encounter.participants.length > 0) {
+                            <button type="button" class="primary-button" [disabled]="store.busy()" (click)="startOpen.set(true)">
+                                {{ combatMessages.start }}
+                            </button>
+                        } @else {
+                            <p class="muted">{{ combatMessages.startUnavailable }}</p>
+                        }
+
+                        @if (store.closedCombats().length > 0) {
+                            <details>
+                                <summary>{{ combatMessages.history }}</summary>
+                                <ul class="combat-history">
+                                    @for (combat of store.closedCombats(); track combat.id) {
+                                        <li>
+                                            <a [routerLink]="['/combats', combat.id]">{{ combat.name }}
+                                                <time [attr.datetime]="combat.startedAt">{{ i18n.formatDateTime(combat.startedAt) }}</time>
+                                            </a>
+                                            <span>{{ combatMessages.status[combat.status] }}</span>
+                                        </li>
+                                    }
+                                </ul>
+                            </details>
+                        }
+                    </section>
 
                     <form class="add-form" (ngSubmit)="add()">
                         <label class="form-field">
@@ -130,38 +176,33 @@
                                         <div class="muted participant-meta">
                                             <span>{{ m.types[participant.kind] }}</span>
                                             <span>{{ m.maxHitPoints(participant.maxHitPoints) }}</span>
-                                            @if (participant.localMaxHitPoints !== null) {
-                                                <span>{{ m.local }}</span>
-                                            }
                                             @if (participant.isArchived) {
                                                 <span>{{ m.archived }}</span>
                                             }
                                         </div>
+                                        @if (participant.nameOverride; as nameOverride) {
+                                            @if (nameOverride.templateChanged) {
+                                                <p class="override-notice">{{ m.templateNameChanged(nameOverride.templateValue) }}</p>
+                                            }
+                                        }
+                                        @if (participant.maxHitPointsOverride; as hitPointsOverride) {
+                                            @if (hitPointsOverride.templateChanged) {
+                                                <p class="override-notice">{{ m.templateHitPointsChanged(hitPointsOverride.templateValue) }}</p>
+                                            }
+                                        }
                                     </div>
                                     <div class="participant-actions">
+                                        <button type="button" [attr.aria-label]="m.editOverrides(participant.name, participant.number)"
+                                            [attr.aria-expanded]="editingOverrides?.participantId === participant.id" [disabled]="store.busy()"
+                                            (click)="toggleOverrideEditor(participant)">{{ m.overrides }}</button>
                                         <button type="button" [attr.aria-label]="m.changeColor(participant.name, participant.number)"
                                             [attr.aria-expanded]="editing?.participantId === participant.id" [disabled]="store.busy()"
                                             (click)="toggleColorEditor(participant)">{{ m.color }}</button>
                                         <button type="button" [attr.aria-label]="m.removeParticipant(participant.name, participant.number)"
                                             [disabled]="store.busy()" (click)="remove(participant.id)">{{ m.remove }}</button>
                                     </div>
-                                    <details class="hp-editor">
-                                        <summary>{{ m.editHp }}</summary>
-                                        <form class="inline-form" ngNoForm
-                                            (submit)="$event.preventDefault(); store.setMaxHitPoints(participant.id, hp.valueAsNumber)">
-                                            <label class="form-field">{{ m.templateHp(participant.templateMaxHitPoints) }}
-                                                <input #hp required type="number" min="1" max="2147483647" step="1"
-                                                    [value]="participant.maxHitPoints" [disabled]="store.busy()" />
-                                            </label>
-                                            <button type="submit" [disabled]="store.busy()">{{ m.saveHp }}</button>
-                                            @if (participant.localMaxHitPoints !== null) {
-                                                <button type="button" [disabled]="store.busy()"
-                                                    (click)="store.setMaxHitPoints(participant.id, null)">{{ m.useTemplate }}</button>
-                                            }
-                                        </form>
-                                    </details>
                                     @if (editing && editing.participantId === participant.id) {
-                                        <form class="color-form" (ngSubmit)="saveColor()">
+                                        <form class="participant-form color-form" (ngSubmit)="saveColor()">
                                             <label class="form-field">
                                                 {{ m.color }}
                                                 <input type="color" name="participantColor" [ngModel]="editing.color" (ngModelChange)="setColorDraft($event)"
@@ -170,6 +211,28 @@
                                             <button type="submit" class="primary-button" [disabled]="store.busy() || editing.color === participant.color.toLowerCase()">
                                                 {{ m.saveColor }}
                                             </button>
+                                        </form>
+                                    }
+                                    @if (editingOverrides && editingOverrides.participantId === participant.id) {
+                                        <form class="participant-form override-form" (ngSubmit)="saveOverrides()">
+                                            <p class="muted override-help">{{ m.overrideHelp }}</p>
+                                            <label class="form-field">
+                                                {{ m.localName }}
+                                                <input name="localName" [ngModel]="editingOverrides.name" (ngModelChange)="editOverrides('name', $event)"
+                                                    [placeholder]="participant.nameOverride?.templateValue ?? participant.name" maxlength="256" [disabled]="store.busy()" />
+                                            </label>
+                                            <label class="form-field">
+                                                {{ m.localHitPoints }}
+                                                <input name="localHitPoints" inputmode="numeric" maxlength="10" [ngModel]="editingOverrides.maxHitPoints"
+                                                    (ngModelChange)="editOverrides('maxHitPoints', $event)"
+                                                    [placeholder]="participant.maxHitPointsOverride?.templateValue ?? participant.maxHitPoints"
+                                                    [attr.aria-invalid]="!validOverrideHitPoints()" [disabled]="store.busy()" />
+                                            </label>
+                                            @if (!validOverrideHitPoints()) {
+                                                <p class="override-notice override-help" role="status">{{ m.invalidLocalHitPoints }}</p>
+                                            }
+                                            <button type="submit" class="primary-button" [disabled]="store.busy() || !validOverrideHitPoints()">{{ m.saveOverrides }}</button>
+                                            <button type="button" [disabled]="store.busy()" (click)="overrideEdit.set(null)">{{ m.cancel }}</button>
                                         </form>
                                     }
                                 </li>

@@ -22,7 +22,6 @@ public sealed class MonsterTemplate : ILibraryTemplate
     public string Name { get; private set; } = null!;
     public CombatStatistics Statistics { get; private set; } = null!;
     public ImmutableArray<AttackSequence> AttackSequences { get; private set; } = [];
-    public Guid MaxHitPointsRevision { get; private set; }
     public bool IsArchived { get; private set; }
     public Guid Version { get; private set; }
 
@@ -37,10 +36,6 @@ public sealed class MonsterTemplate : ILibraryTemplate
         ArgumentNullException.ThrowIfNull(statistics);
 
         Name = name;
-        if (Statistics?.MaxHitPoints != statistics.MaxHitPoints)
-        {
-            MaxHitPointsRevision = Guid.NewGuid();
-        }
         Statistics = statistics;
         if (attackSequences.HasValue)
         {
