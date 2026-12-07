@@ -24,6 +24,11 @@
                         → {{ entry.afterRound === 0 ? m.turn.surprise : m.turn.round(entry.afterRound) }}
                         {{ names().get(entry.afterCombatantId) }}
                     </p>
+                    @if (entry.hitPoints; as hp) {
+                        <p>{{ names().get(entry.target ?? '') }} · {{ m.hp.operations[hp.operation] }} ({{ hp.amount }})</p>
+                        <p>{{ m.hp.current }} {{ hp.beforeCurrent }} → {{ hp.afterCurrent }} ·
+                            {{ m.temporaryHitPoints }} {{ hp.beforeTemporary }} → {{ hp.afterTemporary }}</p>
+                    }
                     @if (entry.actionDescription) {
                         <p>{{ entry.actionDescription }} · {{ m.waiting.trigger }} {{ entry.trigger }}</p>
                     }

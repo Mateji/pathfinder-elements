@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 02.12.2026 · **Status:** M1 bis M4 abgeschlossen. Als Nächstes folgt M5 mit Kampfaktionen, TP und Undo. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 02.12.2026 · **Status:** M1 bis M4 abgeschlossen. M5 läuft, der manuelle TP-Editor ist umgesetzt. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -96,11 +96,13 @@
 
 ## M5 — Kampfaktionen, HP, Undo
 
-- [ ] Aktuelle/maximale/temporäre/negative HP, Heilung und direkter HP-Editor.
+- [x] Aktuelle/maximale/temporäre/negative HP, Heilung und direkter HP-Editor.
 - [ ] PC-Aktion: Zielwahl, Schadens-/Zustandseingabe.
 - [ ] NPC-Aktion: Angriff/Sequenz wählen, Wurf, Treffer-/Kritberechnung, Schadenswurf, GM-Bestätigung mit Override.
 - [ ] Undo konsistent mit Aktionslog und abhängigen Zustandsänderungen.
 - [ ] Regeltests für Angriff, Krits, Schaden und Undo; mobile Bedienung.
+
+**TP-Editor (07.12.2026).** Nach der Initiativebestätigung öffnet ein Klick auf die TP einer Figur den Editor. Schaden, Heilung und manuelle Korrekturen werden mit Ziel und beiden TP-Ständen protokolliert. Nächster Punkt ist die PC-Aktion mit Zielwahl (OQ-18). [Akzeptanzfälle](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit)
 
 **Abnahme:** Gesamter Beispielkampf spielbar, beliebiger NPC-Schadenswert vor Bestätigung korrigierbar; Abbruch ohne Zustandsänderung; Undo stellt konsistent wieder her.
 

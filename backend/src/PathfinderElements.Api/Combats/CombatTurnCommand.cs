@@ -9,7 +9,8 @@ internal sealed class CombatTurnCommand
     }
 
     internal CombatTurnCommand(Guid combatId, Guid requestId, CombatTurnAction action, DateTimeOffset executedAt,
-        CombatTurnState before, CombatTurnState after, Guid? target, string? actionDescription, string? trigger)
+        CombatTurnState before, CombatTurnState after, Guid? target, string? actionDescription, string? trigger,
+        HitPointChange? hitPoints = null)
     {
         CombatId = combatId;
         RequestId = requestId;
@@ -19,7 +20,7 @@ internal sealed class CombatTurnCommand
             before.Order != after.Order ? before.Order : null, before.Order != after.Order ? after.Order : null,
             target, actionDescription, trigger, before.Waiting == after.Waiting ? null : before.Waiting,
             before.Waiting == after.Waiting ? null : after.Waiting,
-            before.ChangedInitiative == after.ChangedInitiative ? null : after.ChangedInitiative);
+            before.ChangedInitiative == after.ChangedInitiative ? null : after.ChangedInitiative, hitPoints);
     }
 
     public Guid CombatId { get; private set; }
@@ -33,4 +34,5 @@ internal sealed class CombatTurnCommand
 internal sealed record CombatTurnChange(int BeforeRound, Guid BeforeCombatantId, int AfterRound, Guid AfterCombatantId,
     ImmutableArray<Guid>? BeforeOrder, ImmutableArray<Guid>? AfterOrder, Guid? Target = null, string? ActionDescription = null,
     string? Trigger = null, ImmutableDictionary<Guid, WaitingTurn>? BeforeWaiting = null,
-    ImmutableDictionary<Guid, WaitingTurn>? AfterWaiting = null, ImmutableDictionary<Guid, long>? ChangedInitiative = null);
+    ImmutableDictionary<Guid, WaitingTurn>? AfterWaiting = null, ImmutableDictionary<Guid, long>? ChangedInitiative = null,
+    HitPointChange? HitPoints = null);

@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 02.12.2026.** M1 bis M4 sind abgeschlossen. Die [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) enthält die weiteren Schritte für Kampfaktionen, TP und Undo.
+**Stand 07.12.2026.** M1 bis M4 sind abgeschlossen. Die [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) enthält die weiteren Schritte für Kampfaktionen, TP und Undo.
 
 ## Repository übernehmen
 
@@ -21,8 +21,8 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-Beginne mit den TP in M5. Prüfe den gespeicherten Kampf-Snapshot, die
-vorhandenen TP-Felder und das Protokoll der Zugbefehle. Wähle einen kleinen
+Der manuelle TP-Editor in M5 ist umgesetzt. Prüfe als Nächstes die PC-Aktion
+mit Zielwahl und kläre vor dem Dialogumfang OQ-18. Wähle einen kleinen
 Umsetzungsschritt und kläre die jeweils betroffenen offenen Fragen.
 Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
@@ -54,7 +54,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-M5 beginnt mit aktuellen, maximalen, temporären und negativen TP sowie Heilung und direkter TP-Bearbeitung. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
+Der manuelle TP-Editor ist umgesetzt. Als Nächstes folgt die PC-Aktion mit Zielwahl. OQ-18 betrifft den Umfang des Dialogs, OQ-04 den Zustandskatalog. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
@@ -73,6 +73,8 @@ Git überträgt Quellcode, Migrationen und Dokumentation. `.env`, PostgreSQL-Vol
 Verwende für den wiederhergestellten Stack denselben Projektnamen bei den nachfolgenden Compose-Befehlen. `docker compose -p <Projektname> port api 8080` zeigt den Host-Port. Diesen gibst du beim Frontend-Start als `PATHFINDER_API_PORT` an, falls der Restore einen dynamischen Port verwendet.
 
 ## Verifikation
+
+Für den TP-Editor in M5 liefen 17 Angular-Tests, der Produktionsbuild, 35 Backend-Tests im Standardlauf und 24 Tests im isolierten PostgreSQL-Lauf einschließlich des parallelen Schadensbefehls. Backup und Restore wurden geprüft. Chromium prüfte den Editor mit simulierten API-Antworten in DE und EN bei 320, 768 und 1280 px.
 
 Zum Abschluss von M4 liefen der Angular-Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten Compose-Lauf erfolgreich. Der Chromium-Test über HTTPS prüfte Kampfprotokoll, Wiederaufnahme nach Schließen des Tabs und das manuelle Laden nach einem Konflikt auf Deutsch und Englisch bei 320, 768 und 1280 px.
 

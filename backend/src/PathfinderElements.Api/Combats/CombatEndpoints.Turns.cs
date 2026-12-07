@@ -43,8 +43,21 @@ internal static partial class CombatEndpoints
         {
             return Results.Conflict(new { code = "turnNotAvailable" });
         }
-        var command = combat.ChangeTurn(request.RequestId, UtcNow(), action.Value, request.CombatantId,
-            (request.Order ?? []).ToImmutableArray(), request.ActionDescription?.Trim(), request.Trigger?.Trim());
+        CombatTurnCommand? command;
+        if (action == CombatTurnAction.HitPoints)
+        {
+            command = combat.ChangeHitPoints(request.RequestId, UtcNow(), request.CombatantId!.Value,
+                request.Operation!, request.Amount!.Value);
+            if (command is null)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["command"] = ["invalidHitPointChange"] });
+            }
+        }
+        else
+        {
+            command = combat.ChangeTurn(request.RequestId, UtcNow(), action.Value, request.CombatantId,
+                (request.Order ?? []).ToImmutableArray(), request.ActionDescription?.Trim(), request.Trigger?.Trim());
+        }
         if (command is null)
         {
             return Results.Conflict(new { code = "invalidTurnChange" });
@@ -59,6 +72,16 @@ internal static partial class CombatEndpoints
     private static CombatTurnAction? ParseTurnAction(TurnRequest request)
     {
         if (request.Action != "ready" && (request.ActionDescription is not null || request.Trigger is not null))
+        {
+            return null;
+        }
+
+        if (request.Action == "hitPoints")
+        {
+            return request.CombatantId is Guid targetId && targetId != Guid.Empty && request.Order is null
+                && request.Operation is not null && request.Amount.HasValue ? CombatTurnAction.HitPoints : null;
+        }
+        if (request.Operation is not null || request.Amount.HasValue)
         {
             return null;
         }
@@ -82,5 +105,5 @@ internal static partial class CombatEndpoints
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     internal sealed record TurnRequest(Guid RequestId, string? Action, Guid? CombatantId, Guid[]? Order,
-        string? ActionDescription, string? Trigger);
+        string? ActionDescription, string? Trigger, string? Operation, int? Amount);
 }

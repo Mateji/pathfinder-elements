@@ -64,7 +64,8 @@ export class CombatStore {
         const key = JSON.stringify([saved.combat.id, saved.etag, change]);
         const requestId = this.turnRetry?.key === key ? this.turnRetry.requestId : crypto.randomUUID();
         this.turnRetry = { key, requestId };
-        const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change), 'turnSaveFailed');
+        const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change),
+            change.action === 'hitPoints' ? 'saveFailed' : 'turnSaveFailed');
         if (applied) {
             this.turnRetry = null;
         }

@@ -58,6 +58,18 @@ a {
     min-width: 0;
 }
 
+.hp-editor {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+    margin: 8px 0;
+}
+.hp-editor input, .hp-editor select {
+    width: 100%;
+    min-width: 0;
+    max-width: 20rem;
+}
+
 .initiative-entry, .initiative-input {
     flex: 0 1 11rem;
     min-width: 0;

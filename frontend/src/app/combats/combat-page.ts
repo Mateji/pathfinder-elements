@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { I18nService } from '../i18n/i18n.service';
-import type { ClosedCombatStatus, CombatTurnChange } from './combat-api';
+import type { ClosedCombatStatus, CombatTurnChange, HitPointOperation } from './combat-api';
 import { CombatLog } from './combat-log';
 import { CombatStore } from './combat-store';
 
@@ -27,6 +27,18 @@ export class CombatPage implements OnInit {
     readonly store = inject(CombatStore);
     readonly secureOrigin = inject(DOCUMENT).location?.protocol === 'https:';
     readonly closeConfirmation = signal<ClosedCombatStatus | null>(null);
+    readonly hpOperations: readonly HitPointOperation[] = ['damage', 'heal', 'addTemporary', 'removeTemporary', 'setCurrent'];
+    readonly hpTarget = signal<string | null>(null);
+    readonly hpOperation = signal<HitPointOperation>('damage');
+    readonly hpAmount = signal<number | null>(null);
+    readonly validHitPoints = computed(() => {
+        const amount = this.hpAmount();
+        const target = this.store.combat()?.participants.find((participant) => participant.id === this.hpTarget());
+        if (!target || amount === null || !Number.isInteger(amount) || amount < -2147483648 || amount > 2147483647) {
+            return false;
+        }
+        return this.hpOperation() === 'setCurrent' ? amount <= target.statistics.maxHitPoints : amount > 0;
+    });
     readonly orderDraft = signal<string[] | null>(null);
     readonly readyDraft = signal<{ actionDescription: string; trigger: string } | null>(null);
     readonly collectingInitiative = computed(() => {
@@ -91,6 +103,7 @@ export class CombatPage implements OnInit {
                 this.initiativeRequestId = null;
                 this.orderDraft.set(null);
             }
+            this.hpTarget.set(null);
             this.closeConfirmation.set(null);
             this.readyDraft.set(null);
             void this.store.open(id);
@@ -130,6 +143,22 @@ export class CombatPage implements OnInit {
 
     async changeTurn(change: CombatTurnChange): Promise<void> {
         await this.store.changeTurn(change);
+    }
+
+    editHitPoints(combatantId: string): void {
+        this.hpOperation.set('damage');
+        this.hpAmount.set(null);
+        this.hpTarget.set(combatantId);
+    }
+
+    async applyHitPoints(): Promise<void> {
+        const combatantId = this.hpTarget();
+        const amount = this.hpAmount();
+        if (combatantId && amount !== null && this.validHitPoints() && await this.store.changeTurn({
+            action: 'hitPoints', combatantId, operation: this.hpOperation(), amount
+        })) {
+            this.hpTarget.set(null);
+        }
     }
 
     editReady(field: 'actionDescription' | 'trigger', value: string): void {

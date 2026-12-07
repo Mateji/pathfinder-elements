@@ -79,6 +79,8 @@
 
 **Akzeptanztests:** Temp-HP werden bei Schaden zuerst verbraucht; Heilung verändert aktuelle HP nach festgelegtem Regelsatz; HP dürfen negativ werden; die UI zeigt problematische Schwellen, ohne automatisch einen PC zu löschen.
 
+**Akzeptanz für den manuellen TP-Editor.** Bei 2 aktuellen und 3 temporären TP führen 8 Schaden auf −3 aktuelle und 0 temporäre TP. Heilung endet bei den maximalen TP. Manuelles Abziehen temporärer TP endet bei 0. Direkte Korrekturen dürfen negative aktuelle TP setzen. Abbrechen verwirft die Eingabe. Zwei zeitgleiche Bestätigungen mit derselben Request-ID ergeben einen Protokolleintrag. Nach dem Wiederöffnen sind Ziel und beide TP-Stände nachvollziehbar. Bei 0 oder weniger aktuellen TP fordert die Anzeige den GM zur Zustandsprüfung auf. [PF1E-Regeln zu Verletzung und Heilung](https://legacy.aonprd.com/coreRulebook/combat.html#injury-and-death)
+
 ## FR-05: Angriff / Schaden / Würfelengine
 
 - **FR-05.1 MUSS (PC):** PC-Angriffsaktion starten (Icon), Ziel auswählen, Schaden und/oder Zustand über Dialog erfassen. Der Spieler würfelt selbst; GM erfasst das mitgeteilte Ergebnis.

@@ -69,7 +69,10 @@ export interface ConfirmInitiativeRequest {
     awareCombatantIds?: string[];
 }
 
+export type HitPointOperation = 'damage' | 'heal' | 'addTemporary' | 'removeTemporary' | 'setCurrent';
+
 export type CombatTurnChange =
+    | { action: 'hitPoints'; combatantId: string; operation: HitPointOperation; amount: number }
     | { action: 'next' | 'previous' | 'delay' }
     | { action: 'jump' | 'resumeDelay' | 'triggerReady'; combatantId: string }
     | { action: 'ready'; actionDescription: string; trigger: string }
@@ -91,6 +94,11 @@ export interface CombatLogEntry {
     actionDescription: string | null;
     trigger: string | null;
     afterOrder: string[] | null;
+    target?: string | null;
+    hitPoints?: {
+        operation: HitPointOperation; amount: number; beforeCurrent: number; afterCurrent: number;
+        beforeTemporary: number; afterTemporary: number;
+    } | null;
     initiative: number | null;
 }
 

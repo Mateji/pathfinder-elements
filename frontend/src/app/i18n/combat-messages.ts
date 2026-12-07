@@ -15,6 +15,11 @@ const english = {
     closed: 'Ended',
     hitPoints: (current: number, maximum: number) => `${current} / ${maximum} HP`,
     temporaryHitPointsValue: (value: number) => `${value} temporary HP`,
+    hp: {
+        checkStatus: 'HP at or below zero · check condition', edit: 'Edit HP', operation: 'Operation', amount: 'Amount / value', apply: 'Apply', current: 'Current HP',
+        operations: { damage: 'Damage', heal: 'Healing', addTemporary: 'Add temporary HP',
+            removeTemporary: 'Remove temporary HP', setCurrent: 'Set current HP' }
+    },
     back: 'Back to encounter preparation',
     finish: 'Complete combat',
     abort: 'Abort combat',
@@ -32,7 +37,7 @@ const english = {
         title: 'Combat log', loading: 'Loading combat log…', failed: 'Could not load the combat log.',
         older: 'Load older entries', confirmed: 'Initiative confirmed',
         actions: {
-            next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
+            hitPoints: 'HP changed', next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
             delay: 'Delayed', ready: 'Action readied', resumeDelay: 'Delay ended', triggerReady: 'Readied action triggered'
         }
     },
@@ -95,6 +100,11 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         closed: 'Beendet',
         hitPoints: (current, maximum) => `${current} / ${maximum} TP`,
         temporaryHitPointsValue: (value) => `${value} temporäre TP`,
+        hp: {
+            checkStatus: 'TP bei null oder darunter · Zustand prüfen', edit: 'TP bearbeiten', operation: 'Änderung', amount: 'Betrag / Wert', apply: 'Anwenden', current: 'Aktuelle TP',
+            operations: { damage: 'Schaden', heal: 'Heilung', addTemporary: 'Temporäre TP hinzufügen',
+                removeTemporary: 'Temporäre TP abziehen', setCurrent: 'Aktuelle TP setzen' }
+        },
         back: 'Zur Encounter-Vorbereitung',
         finish: 'Kampf abschließen',
         abort: 'Kampf abbrechen',
@@ -112,7 +122,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             title: 'Kampfprotokoll', loading: 'Kampfprotokoll wird geladen…', failed: 'Das Kampfprotokoll konnte nicht geladen werden.',
             older: 'Ältere Einträge laden', confirmed: 'Initiative bestätigt',
             actions: {
-                next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
+                hitPoints: 'TP geändert', next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
                 delay: 'Abgewartet', ready: 'Aktion bereitgehalten', resumeDelay: 'Abwarten beendet', triggerReady: 'Bereitgehaltene Aktion ausgelöst'
             }
         },

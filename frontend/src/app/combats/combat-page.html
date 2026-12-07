@@ -95,9 +95,39 @@
                                 #{{ participant.number }} {{ participant.name }}
                             </strong>
                             <div class="combat-hp">
-                                <span>{{ m.hitPoints(participant.currentHitPoints, participant.statistics.maxHitPoints) }}</span>
+                                @if (playing && turn) {
+                                    <button type="button" [disabled]="store.busy()" (click)="editHitPoints(participant.id)"
+                                        [attr.aria-label]="m.hp.edit + ' · #' + participant.number + ' ' + participant.name">
+                                        {{ m.hitPoints(participant.currentHitPoints, participant.statistics.maxHitPoints) }}
+                                    </button>
+                                } @else {
+                                    <span>{{ m.hitPoints(participant.currentHitPoints, participant.statistics.maxHitPoints) }}</span>
+                                }
                                 <span>{{ m.temporaryHitPointsValue(participant.temporaryHitPoints) }}</span>
                             </div>
+                            @if (participant.currentHitPoints <= 0) {
+                                <strong class="surprise-label">{{ m.hp.checkStatus }}</strong>
+                            }
+                            @if (playing && turn && hpTarget() === participant.id) {
+                                <fieldset class="hp-editor" [disabled]="store.busy()">
+                                    <legend>{{ m.hp.edit }} · #{{ participant.number }} {{ participant.name }}</legend>
+                                    <label class="form-field">{{ m.hp.operation }}
+                                        <select name="hpOperation" [ngModel]="hpOperation()" (ngModelChange)="hpOperation.set($event)">
+                                            @for (operation of hpOperations; track operation) {
+                                                <option [value]="operation">{{ m.hp.operations[operation] }}</option>
+                                            }
+                                        </select>
+                                    </label>
+                                    <label class="form-field">{{ m.hp.amount }}
+                                        <input name="hpAmount" type="number" step="1" [ngModel]="hpAmount()"
+                                            (ngModelChange)="hpAmount.set($event)" (keydown.enter)="$event.preventDefault(); applyHitPoints()" />
+                                    </label>
+                                    <div class="combat-actions">
+                                        <button type="button" [disabled]="!validHitPoints()" (click)="applyHitPoints()">{{ m.hp.apply }}</button>
+                                        <button type="button" (click)="hpTarget.set(null)">{{ encounterMessages.cancel }}</button>
+                                    </div>
+                                </fieldset>
+                            }
                             @if (turn?.round === 0 && !row.eligible) {
                                 <span class="surprise-label">{{ m.turn.surprised }}</span>
                             }

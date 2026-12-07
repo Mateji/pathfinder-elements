@@ -138,6 +138,29 @@ internal sealed class Combat
         return new CombatTurnCommand(Id, requestId, action, executedAt, before, after, combatantId, actionDescription, trigger);
     }
 
+    internal CombatTurnCommand? ChangeHitPoints(Guid requestId, DateTimeOffset executedAt, Guid target,
+        string operation, int amount)
+    {
+        if (Status != CombatStatus.Active || TurnState is not { } turn)
+        {
+            return null;
+        }
+        var participant = Participants.FirstOrDefault(entry => entry.Id == target);
+        if (participant is null || HitPointChange.Calculate(operation, amount, participant.CurrentHitPoints,
+            participant.TemporaryHitPoints, participant.Statistics.MaxHitPoints) is not { } change)
+        {
+            return null;
+        }
+
+        Participants = Participants.Replace(participant, participant with
+        {
+            CurrentHitPoints = change.AfterCurrent,
+            TemporaryHitPoints = change.AfterTemporary
+        });
+        Version = Guid.NewGuid();
+        return new CombatTurnCommand(Id, requestId, CombatTurnAction.HitPoints, executedAt, turn, turn, target, null, null, change);
+    }
+
     private static int RollD20()
     {
         return RandomNumberGenerator.GetInt32(1, 21);

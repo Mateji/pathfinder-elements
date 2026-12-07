@@ -55,6 +55,8 @@ internal static partial class CombatEndpoints
                 command.Change.ActionDescription,
                 command.Change.Trigger,
                 command.Change.AfterOrder,
+                command.Change.Target,
+                command.Change.HitPoints,
                 initiative = command.Change.Target is Guid target &&
                     command.Change.ChangedInitiative is { } counts && counts.TryGetValue(target, out var value)
                         ? (long?)value : null
@@ -67,6 +69,7 @@ internal static partial class CombatEndpoints
     {
         return action switch
         {
+            CombatTurnAction.HitPoints => "hitPoints",
             CombatTurnAction.Next => "next",
             CombatTurnAction.Previous => "previous",
             CombatTurnAction.Jump => "jump",
