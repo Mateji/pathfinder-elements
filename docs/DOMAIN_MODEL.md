@@ -114,6 +114,12 @@ Ein manueller TP-Befehl aktualisiert ausschließlich die aktuellen und temporär
 
 Der GM prüft den endgültigen Gesamtbetrag für das gewählte Ziel. Die Projektion und die spätere Bestätigung verwenden dieselbe TP-Berechnung. Ein geschützter Nachweis bindet den geprüften Betrag an die Kampfversion und die ursprüngliche Auswahl. Die Bestätigung aktualisiert die TP des Ziels und fügt in derselben Transaktion einen `NpcAttack`-Protokolleintrag hinzu. Er enthält Sequenz, Runde, Angreifer, Ziel und die bestätigten TP-Daten. Das Protokoll übernimmt keine vorläufigen Würfe. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) · [HTTP-Vertrag](../backend/README.md#nsc-angriff-bestätigen)
 
+## Rücknahme des jüngsten Kampfbefehls in M5
+
+Neue Befehle mit Änderung der Zugsteuerung speichern den vollständigen `CombatTurnState` vor der Aktion in `combat_turn_commands.change.beforeTurn`. Damit lassen sich auch ausstehende Aktionen, Initiativeänderungen und der Stapel unterbrochener Züge exakt wiederherstellen. TP-Befehle verwenden die bereits gespeicherten alten Werte beider TP-Vorräte. Das gilt auch für vorhandene TP-Befehle. Ältere Zugbefehle mit unvollständigem Vorzustand bleiben im Log und sind von Undo ausgenommen.
+
+Der Server prüft unter der Kampfsperre, ob die übergebene Sequenz der jüngste Eintrag ist. Eine Rücknahme stellt die gespeicherten Werte wieder her, setzt eine neue Kampfversion und schreibt `Undo` mit `undoneSequence` in derselben Transaktion. Der originale Eintrag bleibt erhalten. Die ergänzten Angaben verwenden das vorhandene JSONB-Feld. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) · [HTTP-Vertrag](../backend/README.md#jüngsten-kampfbefehl-rückgängig-machen)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.
@@ -135,4 +141,4 @@ Der GM prüft den endgültigen Gesamtbetrag für das gewählte Ziel. Die Projekt
 
 ## Offene fachliche Grenzfälle
 
-Mehrere Ziele bei vollen Angriffen, Angriff auf sich selbst, Gelegenheitsangriffe und freie Aktionen außerhalb regulärer Züge, Zustandsbeginn zum Zeitpunkt der Aktion, Stack-Regeln für gleiche Bonusarten und Undo bei abhängigen Folgeaktionen. Diese Themen vor dem jeweiligen Implementierungspaket entscheiden und mit Tests dokumentieren.
+Mehrere Ziele bei vollen Angriffen, Angriff auf sich selbst, Gelegenheitsangriffe und freie Aktionen außerhalb regulärer Züge, Zustandsbeginn zum Zeitpunkt der Aktion und Stack-Regeln für gleiche Bonusarten. Diese Themen vor dem jeweiligen Implementierungspaket entscheiden und mit Tests dokumentieren.

@@ -7,7 +7,7 @@ import {
 } from './combat-api';
 
 type State = 'loading' | 'ready' | 'missing' | 'signedOut' | 'loadFailed';
-type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'attackPreviewFailed' | 'attackReviewFailed' | 'stale';
+type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'attackPreviewFailed' | 'attackReviewFailed' | 'undoFailed' | 'stale';
 
 @Injectable()
 export class CombatStore {
@@ -74,7 +74,8 @@ export class CombatStore {
         const requestId = this.turnRetry?.key === key ? this.turnRetry.requestId : crypto.randomUUID();
         this.turnRetry = { key, requestId };
         const changesHitPoints = change.action === 'hitPoints' || change.action === 'playerDamage' || change.action === 'npcAttack';
-        const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change), changesHitPoints ? 'saveFailed' : 'turnSaveFailed');
+        const fallback = change.action === 'undo' ? 'undoFailed' : changesHitPoints ? 'saveFailed' : 'turnSaveFailed';
+        const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change), fallback);
         if (applied) {
             this.turnRetry = null;
         }

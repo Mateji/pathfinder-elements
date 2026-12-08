@@ -75,6 +75,7 @@ export type CombatTurnChange =
     | { action: 'hitPoints'; combatantId: string; operation: HitPointOperation; amount: number }
     | { action: 'playerDamage'; combatantId: string; amount: number }
     | { action: 'npcAttack'; confirmationToken: string }
+    | { action: 'undo'; undoSequence: string }
     | { action: 'next' | 'previous' | 'delay' }
     | { action: 'jump' | 'resumeDelay' | 'triggerReady'; combatantId: string }
     | { action: 'ready'; actionDescription: string; trigger: string }
@@ -144,6 +145,8 @@ export interface CombatLogEntry {
     target?: string | null;
     hitPoints?: HitPointChange | null;
     attackSequenceName?: string | null;
+    undoneSequence?: string | null;
+    canUndo?: boolean;
     initiative: number | null;
 }
 

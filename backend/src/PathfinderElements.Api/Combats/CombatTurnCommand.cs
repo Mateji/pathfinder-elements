@@ -10,7 +10,7 @@ internal sealed class CombatTurnCommand
 
     internal CombatTurnCommand(Guid combatId, Guid requestId, CombatTurnAction action, DateTimeOffset executedAt,
         CombatTurnState before, CombatTurnState after, Guid? target, string? actionDescription, string? trigger,
-        HitPointChange? hitPoints = null, string? attackSequenceName = null)
+        HitPointChange? hitPoints = null, string? attackSequenceName = null, long? undoneSequence = null)
     {
         CombatId = combatId;
         RequestId = requestId;
@@ -20,7 +20,8 @@ internal sealed class CombatTurnCommand
             before.Order != after.Order ? before.Order : null, before.Order != after.Order ? after.Order : null,
             target, actionDescription, trigger, before.Waiting == after.Waiting ? null : before.Waiting,
             before.Waiting == after.Waiting ? null : after.Waiting,
-            before.ChangedInitiative == after.ChangedInitiative ? null : after.ChangedInitiative, hitPoints, attackSequenceName);
+            before.ChangedInitiative == after.ChangedInitiative ? null : after.ChangedInitiative, hitPoints, attackSequenceName,
+            action == CombatTurnAction.Undo || before == after ? null : before, undoneSequence);
     }
 
     public Guid CombatId { get; private set; }
@@ -29,10 +30,13 @@ internal sealed class CombatTurnCommand
     public CombatTurnAction Action { get; private set; }
     public DateTimeOffset ExecutedAt { get; private set; }
     public CombatTurnChange Change { get; private set; } = null!;
+
+    internal bool CanUndo => Action != CombatTurnAction.Undo &&
+        (Change.BeforeTurn is not null || Change is { Target: not null, HitPoints: not null });
 }
 
 internal sealed record CombatTurnChange(int BeforeRound, Guid BeforeCombatantId, int AfterRound, Guid AfterCombatantId,
     ImmutableArray<Guid>? BeforeOrder, ImmutableArray<Guid>? AfterOrder, Guid? Target = null, string? ActionDescription = null,
     string? Trigger = null, ImmutableDictionary<Guid, WaitingTurn>? BeforeWaiting = null,
     ImmutableDictionary<Guid, WaitingTurn>? AfterWaiting = null, ImmutableDictionary<Guid, long>? ChangedInitiative = null,
-    HitPointChange? HitPoints = null, string? AttackSequenceName = null);
+    HitPointChange? HitPoints = null, string? AttackSequenceName = null, CombatTurnState? BeforeTurn = null, long? UndoneSequence = null);

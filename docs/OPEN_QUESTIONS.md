@@ -1,6 +1,6 @@
 # OPEN QUESTIONS — Vor fachlicher Umsetzung zu klären
 
-**Stand:** 02.12.2026. Diese Liste ist **kein Auftrag, alles vor dem ersten Commit zu entscheiden**. Fragen werden vor dem jeweils betroffenen Meilenstein geklärt; bis dahin keine vermeintlich endgültige Implementierung erfinden.
+**Stand:** 08.12.2026. Fragen werden vor dem jeweils betroffenen Umsetzungsschritt geklärt.
 
 | ID | Priorität | Frage / Entscheidung | Betroffener Meilenstein |
 | --- | --- | --- | --- |
@@ -9,7 +9,7 @@
 | OQ-03 | teilweise entschieden | Zuerst eine gespeicherte Sequenz gegen ein Ziel mit manuell korrigierbarem TP-Schaden. Offen sind weitere Zielverteilungen und der Automatisierungsumfang von Sonderfällen wie Gelegenheitsangriffen, Tarnung, Schadensreduktion und Resistenzen. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) | M5 |
 | OQ-04 | hoch | Welche Zustände bilden den ersten Katalog? Was sind konkrete Start-/Ablaufzeitpunkte und erlaubte Sondermodifikatoren? | M6 |
 | OQ-05 | hoch | Welche Basiseinzelwerte und Bonustypen braucht der erste Zustandskatalog aus OQ-04? Für M2 genügen die vorhandenen Gesamtwerte. [D-029](DECISIONS.md#d-029--pflichtfelder-für-bibliotheksvorlagen--25112026--f) | M6 |
-| OQ-06 | hoch | Welche Undo-Semantik: nur letzter Schritt oder beliebige frühere Aktion? Wie mit abhängigen Folgeschritten umgehen? | M4/M5 |
+| OQ-06 | entschieden | Der jüngste Kampfbefehl lässt sich einmal rückgängig machen. Eine weitere Rücknahme ist nach einem neuen Kampfbefehl möglich. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) | M5 |
 | OQ-07 | entschieden | Der GM löst Abwarten und Bereithalten manuell aus. Bereithalten hält Aktion und Auslöser als Freitext fest. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f) | M4 |
 | OQ-08 | mittel | Was ist eine „Position“: Freitext, Raum/Zonen oder nur farbliche Battlemap-Markerzuordnung? | M3/M7 |
 | OQ-09 | entschieden | Der GM kann alle Figuren frei umsortieren. Die abweichende Zugfolge ist gekennzeichnet und die Würfe bleiben sichtbar. [D-035](DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) | M4 |

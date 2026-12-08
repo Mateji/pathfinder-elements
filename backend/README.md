@@ -256,6 +256,7 @@ Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit
 | `hitPoints` | `combatantId`, `operation`, `amount` | Ändert die TP einer einzelnen Figur. [Manuelle Trefferpunkte](#manuelle-trefferpunkte) |
 | `playerDamage` | `combatantId`, `amount` | Verbucht den vom aktiven SC gemeldeten Schaden für die gewählte Figur. [SC-Schaden](#sc-schaden) |
 | `npcAttack` | `confirmationToken` | Verbucht den vom GM geprüften TP-Schaden eines NSC-Angriffs. [NSC-Angriff bestätigen](#nsc-angriff-bestätigen) |
+| `undo` | `undoSequence` | Stellt den gespeicherten Stand vor dem jüngsten Kampfbefehl wieder her. [Jüngsten Kampfbefehl rückgängig machen](#jüngsten-kampfbefehl-rückgängig-machen) |
 | `triggerReady` | `combatantId` | Unterbricht den aktuellen Zug. Die bereitgehaltene Aktion wird vor diesem Zug ausgeführt. Der nächste `next`-Befehl setzt den unterbrochenen Zug fort. |
 
 `turn.waiting` und `turn.changedInitiative` sind nach Kampfteilnehmer-ID indiziert. `turn.isInterrupting` zeigt eine laufende Unterbrechung an. Währenddessen stehen `next` und gegebenenfalls weitere `triggerReady`-Befehle zur Verfügung. Beim regulären Zugbeginn verfällt ausstehendes Abwarten oder Bereithalten der eintretenden Figur.
@@ -285,6 +286,12 @@ Die Antwort enthält `attackerId`, `targetId`, `sequenceName`, `previewToken` un
 `POST /api/combats/{id}/attack-review` erwartet `previewToken` und den endgültigen TP-Schaden als `amount` (Int32 ab 0). Die Antwort enthält die voraussichtlichen TP-Stände unter `hitPoints` und ein `confirmationToken` für genau diesen Betrag. Beide Tokens sind serverseitig geschützt und an Sequenz, Ziel und Kampfversion gebunden. Die Prüfung speichert keine Änderung. Falls ein Token ungültig ist oder der Schaden zu einem Wert außerhalb des Int32-Bereichs führt, antwortet der Server mit 400.
 
 `POST /api/combats/{id}/turn-commands` bestätigt mit `action: npcAttack`, `requestId` und `confirmationToken`. Der Befehl speichert die TP und den privaten Protokolleintrag atomar. Auch eine bestätigte Aktion mit 0 TP-Schaden erhält einen Eintrag. Im Log stehen die Sequenz unter `attackSequenceName`, der angreifende NSC als `beforeCombatantId`, `target` und die bestätigte Änderung unter `hitPoints`. Ursprüngliche Würfe und Änderungen vor der Bestätigung sind temporär. Das vorhandene Protokollschema kommt ohne Migration aus. Prüfung und Bestätigung verlangen dieselben Besitz-, CSRF- und Versionsprüfungen wie Zugbefehle. Eine wiederholte Request-ID wendet den Schaden nur einmal an. Eine neue Request-ID benötigt nach einem bestätigten Befehl eine neue Vorschau und Prüfung für die aktuelle Version.
+
+### Jüngsten Kampfbefehl rückgängig machen
+
+`POST /api/combats/{id}/turn-commands` verarbeitet `action: undo`, `requestId` und `undoSequence`. Die Sequenz ist der positive Dezimalstring aus dem Kampfprotokoll. Die erste Protokollseite weist einen rücknehmbaren jüngsten Eintrag mit `canUndo: true` aus. Die aktuelle Version und die jüngste Sequenz werden beim Speichern unter der Kampfsperre erneut geprüft. Bei fehlendem `If-Match` gilt 428, bei veralteter Kampfversion 412. Eine ältere Sequenz, ein nicht rücknehmbarer Eintrag oder eine abgeschlossene Rücknahme ergeben 409. Wiederholungen derselben Request-ID erhalten den aktuellen Stand. Sitzung, Besitzprüfung und CSRF gelten wie für andere Zugbefehle.
+
+Eine erfolgreiche Rücknahme schreibt den wiederhergestellten Stand und den Logeintrag `undo` gemeinsam. `undoneSequence` referenziert den ursprünglichen Eintrag als Dezimalstring. Bei TP-Änderungen enthält `hitPoints` die Werte vor und nach der Rücknahme. Neue Zugbefehle speichern den vorherigen Zugstand im vorhandenen JSONB-Feld. Die TP-Werte vorhandener TP-Befehle sind mit Undo kompatibel. Zugbefehle ohne vollständigen Vorzustand bleiben unverändert im Log.
 
 ### Laufende Kämpfe und Kampfprotokoll
 

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.DataProtection;
@@ -12,7 +13,8 @@ internal static partial class CombatEndpoints
     private static async Task<IResult> ChangeTurnAsync(Guid id, TurnRequest request, HttpContext context, PathfinderDbContext database,
         IDataProtectionProvider protection)
     {
-        var action = ParseTurnAction(request);
+        var undoSequence = ParseUndoSequence(request.UndoSequence);
+        var action = ParseTurnAction(request, undoSequence);
         if (request.RequestId == Guid.Empty || action is null)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["command"] = ["invalidTurnCommand"] });
@@ -46,7 +48,18 @@ internal static partial class CombatEndpoints
             return Results.Conflict(new { code = "turnNotAvailable" });
         }
         CombatTurnCommand? command;
-        if (action == CombatTurnAction.NpcAttack)
+        if (action == CombatTurnAction.Undo)
+        {
+            var latest = await database.CombatTurnCommands.AsNoTracking().Where(entry => entry.CombatId == id)
+                .OrderByDescending(entry => entry.Sequence).FirstOrDefaultAsync(cancellationToken);
+            if (latest is null || latest.Sequence != undoSequence ||
+                combat.UndoTurnCommand(request.RequestId, UtcNow(), latest) is not { } undo)
+            {
+                return Results.Conflict(new { code = "undoNotAvailable" });
+            }
+            command = undo;
+        }
+        else if (action == CombatTurnAction.NpcAttack)
         {
             var proof = ReadNpcAttackProof(protection, request.ConfirmationToken, combat);
             if (proof is not { Amount: int amount })
@@ -80,8 +93,12 @@ internal static partial class CombatEndpoints
         return ToResult(context, combat);
     }
 
-    private static CombatTurnAction? ParseTurnAction(TurnRequest request)
+    private static CombatTurnAction? ParseTurnAction(TurnRequest request, long? undoSequence)
     {
+        if (request.Action != "undo" && request.UndoSequence is not null)
+        {
+            return null;
+        }
         if (request.Action != "npcAttack" && request.ConfirmationToken is not null)
         {
             return null;
@@ -108,6 +125,8 @@ internal static partial class CombatEndpoints
 
         return request.Action switch
         {
+            "undo" when request.CombatantId is null && request.Order is null && undoSequence is not null =>
+                CombatTurnAction.Undo,
             "npcAttack" when request.CombatantId is null && request.Order is null
                 && request.ConfirmationToken is { Length: > 0 and <= MaximumNpcAttackTokenLength } => CombatTurnAction.NpcAttack,
             "next" when request.CombatantId is null && request.Order is null => CombatTurnAction.Next,
@@ -125,7 +144,13 @@ internal static partial class CombatEndpoints
         };
     }
 
+    private static long? ParseUndoSequence(string? value)
+    {
+        return value is { Length: > 0 and <= 19 } &&
+            long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var sequence) && sequence > 0 ? sequence : null;
+    }
+
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     internal sealed record TurnRequest(Guid RequestId, string? Action, Guid? CombatantId, Guid[]? Order,
-        string? ActionDescription, string? Trigger, string? Operation, int? Amount, string? ConfirmationToken);
+        string? ActionDescription, string? Trigger, string? Operation, int? Amount, string? ConfirmationToken, string? UndoSequence);
 }

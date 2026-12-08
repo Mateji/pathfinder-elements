@@ -212,6 +212,44 @@ internal sealed class Combat
         return (attacker, target, attacker.AttackSequences[sequenceIndex]);
     }
 
+    internal CombatTurnCommand? UndoTurnCommand(Guid requestId, DateTimeOffset executedAt, CombatTurnCommand command)
+    {
+        var original = command.Change;
+        if (Status != CombatStatus.Active || TurnState is not { } turn || command.CombatId != Id || !command.CanUndo ||
+            turn.Round != original.AfterRound || turn.ActiveCombatantId != original.AfterCombatantId)
+        {
+            return null;
+        }
+
+        HitPointChange? reversed = null;
+        if (original is { Target: Guid target, HitPoints: { } hitPoints })
+        {
+            var participant = Participants.FirstOrDefault(entry => entry.Id == target);
+            if (participant is null || participant.CurrentHitPoints != hitPoints.AfterCurrent ||
+                participant.TemporaryHitPoints != hitPoints.AfterTemporary)
+            {
+                return null;
+            }
+            reversed = hitPoints with
+            {
+                BeforeCurrent = hitPoints.AfterCurrent,
+                BeforeTemporary = hitPoints.AfterTemporary,
+                AfterCurrent = hitPoints.BeforeCurrent,
+                AfterTemporary = hitPoints.BeforeTemporary
+            };
+            ApplyHitPointChange(participant, reversed);
+        }
+        else
+        {
+            Version = Guid.NewGuid();
+        }
+
+        var restoredTurn = original.BeforeTurn ?? turn;
+        TurnState = restoredTurn;
+        return new CombatTurnCommand(Id, requestId, CombatTurnAction.Undo, executedAt, turn, restoredTurn,
+            original.Target, null, null, reversed, undoneSequence: command.Sequence);
+    }
+
     private static HitPointChange? CalculateNpcAttackDamage(CombatantSnapshot target, int amount)
     {
         if (amount == 0)

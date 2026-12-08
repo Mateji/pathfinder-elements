@@ -99,6 +99,12 @@ Der Auftraggeber hat für den ersten Bestätigungsschritt eine gespeicherte Angr
 
 Das private Kampfprotokoll hält Sequenz, Angreifer, Ziel, bestätigten TP-Schaden und die TP-Änderung fest. Der Auftraggeber hat den endgültigen Eintrag gewählt. Die Alternativen hätten die Korrektur gekennzeichnet oder zusätzlich die ursprünglichen Würfe und Werte gespeichert. Die ursprüngliche Vorschau und verworfene Korrekturen bleiben temporär.
 
+### D-039 · Jüngsten Kampfbefehl rückgängig machen · 08.12.2026 · F
+
+Der GM kann im laufenden Kampf den jüngsten bestätigten Kampfbefehl einmal zurücknehmen. Die Rücknahme stellt den gespeicherten Stand vor dem Befehl wieder her und erzeugt einen eigenen Protokolleintrag. Der ursprüngliche Eintrag bleibt erhalten. Nach einer Rücknahme steht Undo erneut zur Verfügung, sobald der GM einen weiteren Kampfbefehl bestätigt hat. Kampfbeginn, Initiativebestätigung und Kampfende liegen außerhalb der Zugbefehle.
+
+Der Auftraggeber hat diese Grenze gewählt. Ein Stapel mehrerer Rücknahmen oder die Auswahl eines früheren Befehls würde auch Folgeschritte betreffen. Die feste Grenze erlaubt die Korrektur der unmittelbar letzten Aktion und schützt die übrige Historie.
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.

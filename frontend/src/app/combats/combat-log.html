@@ -16,8 +16,11 @@
             }
             @for (entry of entries(); track entry.sequence) {
                 <li>
-                    <strong>{{ m.log.actions[entry.action] }}</strong> ·
+                    <strong>{{ m.log.actions[entry.action] }}</strong> · #{{ entry.sequence }} ·
                     <time [attr.datetime]="entry.executedAt">{{ i18n.formatDateTime(entry.executedAt) }}</time>
+                    @if (entry.undoneSequence; as sequence) {
+                        <p>{{ m.log.undoneSequence(sequence) }}</p>
+                    }
                     <p>
                         {{ entry.beforeRound === 0 ? m.turn.surprise : m.turn.round(entry.beforeRound) }}
                         {{ names().get(entry.beforeCombatantId) }}
@@ -36,7 +39,9 @@
                             } @else if (entry.action !== 'playerDamage' && entry.target) {
                                 {{ names().get(entry.target) }} ·
                             }
-                            {{ m.hp.operations[hp.operation] }} ({{ hp.amount }})
+                            @if (entry.action !== 'undo') {
+                                {{ m.hp.operations[hp.operation] }} ({{ hp.amount }})
+                            }
                         </p>
                         <p>{{ m.hp.current }} {{ hp.beforeCurrent }} → {{ hp.afterCurrent }} ·
                             {{ m.temporaryHitPoints }} {{ hp.beforeTemporary }} → {{ hp.afterTemporary }}</p>
@@ -47,12 +52,24 @@
                     @if (entry.initiative !== null) {
                         <p>{{ m.waiting.currentInitiative(entry.initiative) }}</p>
                     }
-                    @if (entry.afterOrder && entry.action === 'reorder') {
+                    @if (entry.afterOrder && (entry.action === 'reorder' || entry.action === 'undo')) {
                         <p>
                             @for (combatantId of entry.afterOrder; track combatantId; let last = $last) {
                                 {{ names().get(combatantId) }}{{ last ? '' : ', ' }}
                             }
                         </p>
+                    }
+                    @if (entry.canUndo && fight.status === 'active') {
+                        @let blocked = store.busy() || store.feedback() === 'stale';
+                        @if (undoDraft() === entry.sequence) {
+                            <p>{{ m.log.confirmUndo }}</p>
+                            <div class="undo-actions">
+                                <button type="button" class="primary-button" [disabled]="blocked" (click)="undo()">{{ m.log.undo }}</button>
+                                <button type="button" [disabled]="store.busy()" (click)="undoDraft.set(null)">{{ i18n.messages().encounters.cancel }}</button>
+                            </div>
+                        } @else {
+                            <button type="button" [disabled]="blocked" (click)="undoDraft.set(entry.sequence)">{{ m.log.undo }}</button>
+                        }
                     }
                 </li>
             }

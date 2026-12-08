@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { firstValueFrom } from 'rxjs';
 import { I18nService } from '../i18n/i18n.service';
 import { CombatApi, type CombatDetail, type CombatLogEntry } from './combat-api';
+import { CombatStore } from './combat-store';
 
 @Component({
     selector: 'app-combat-log',
@@ -13,6 +14,7 @@ import { CombatApi, type CombatDetail, type CombatLogEntry } from './combat-api'
         li { padding-block: 8px; border-block-start: 1px solid var(--library-border); overflow-wrap: anywhere; }
         p { margin-block: 4px; }
         time { color: var(--library-muted); }
+        .undo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
     `],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -21,12 +23,14 @@ export class CombatLog {
     private requestNumber = 0;
     readonly combat = input.required<CombatDetail>();
     readonly i18n = inject(I18nService);
+    readonly store = inject(CombatStore);
     readonly opened = signal(false);
     readonly entries = signal<CombatLogEntry[]>([]);
     readonly nextBefore = signal<string | null>(null);
     readonly loading = signal(false);
     readonly failed = signal(false);
     readonly loaded = signal(false);
+    readonly undoDraft = signal<string | null>(null);
     readonly names = computed(() => new Map(this.combat().participants.map((participant) => [
         participant.id, `#${participant.number} ${participant.name}`
     ])));
@@ -41,6 +45,7 @@ export class CombatLog {
     }
 
     reload(combatId = this.combat().id): void {
+        this.undoDraft.set(null);
         this.entries.set([]);
         this.nextBefore.set(null);
         this.loaded.set(false);
@@ -51,6 +56,14 @@ export class CombatLog {
         const before = this.nextBefore();
         if (before && !this.loading()) {
             void this.load(this.combat().id, before);
+        }
+    }
+
+    async undo(): Promise<void> {
+        const latest = this.entries()[0];
+        if (latest?.canUndo && this.undoDraft() === latest.sequence && this.store.feedback() !== 'stale' &&
+            await this.store.changeTurn({ action: 'undo', undoSequence: latest.sequence })) {
+            this.undoDraft.set(null);
         }
     }
 

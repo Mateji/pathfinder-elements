@@ -156,5 +156,6 @@ internal enum CombatTurnAction
     TriggerReady,
     HitPoints,
     PlayerDamage,
-    NpcAttack
+    NpcAttack,
+    Undo
 }

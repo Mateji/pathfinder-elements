@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. In M5 sind der manuelle TP-Editor, die SC-Schadenseingabe und NSC-Angriffe mit GM-Bestätigung für ein Ziel umgesetzt. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. In M5 sind TP-Editor, SC-Schadenseingabe, NSC-Bestätigung für ein Ziel und Undo für den jüngsten Befehl umgesetzt. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -103,7 +103,7 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 - [x] Aktuelle/maximale/temporäre/negative HP, Heilung und direkter HP-Editor.
 - [ ] PC-Aktion: Zielwahl und bestätigter Schaden umgesetzt. Zustände und weiterer Dialogumfang offen (OQ-04, OQ-18).
 - [ ] NPC-Aktion: Vorschau, manuelle Schadenskorrektur und Bestätigung einer Sequenz gegen ein Ziel umgesetzt (D-038). Anpassungen einzelner Würfe und Modifikatoren sowie Sonderfälle bleiben offen (OQ-03).
-- [ ] Undo konsistent mit Aktionslog und abhängigen Zustandsänderungen.
+- [x] Jüngsten Kampfbefehl rückgängig machen, inklusive exakter Wiederherstellung und eigenem Protokolleintrag (D-039).
 - [ ] Regeltests für Angriff, Krits, Schaden und Undo; mobile Bedienung.
 
 **TP-Editor (07.12.2026).** Nach der Initiativebestätigung öffnet ein Klick auf die TP einer Figur den Editor. Schaden, Heilung und manuelle Korrekturen werden mit Ziel und beiden TP-Ständen protokolliert. [Akzeptanzfälle](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit)
@@ -115,6 +115,8 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests, 35 Backend-Tests im .NET-10-SDK
 **NSC-Angriffsvorschau (08.12.2026).** Der GM wählt im Zug eines NSC eine modellierte Sequenz und eine andere Figur als Ziel. Die Vorschau würfelt die gespeicherten Schritte in Reihenfolge, zeigt RK, Kritbestätigung und Schadensanteile und verändert den Kampfzustand nicht. Regel- und API-Tests sind ergänzt. Build, Testläufe und Browserabnahme sind auf Wunsch zurückgestellt. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
 
 **NSC-Bestätigung (08.12.2026).** Der GM kann den Gesamtschaden korrigieren, die TP-Änderung für das Ziel prüfen und den Angriff bestätigen. Das private Protokoll speichert das bestätigte Ergebnis. Der Integrationstest deckt die Prüfung ohne Änderung, die Bindung an die Kampfversion und die parallele Wiederholung ab. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) · [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine)
+
+**Undo (08.12.2026).** Im Protokoll kann der GM den jüngsten rücknehmbaren Befehl einmal zurücknehmen. Das Backend stellt die TP oder den vorherigen Zugstand wieder her und erzeugt einen neuen Protokolleintrag. Der Integrationstest deckt die Rücknahme eines unterbrechenden Zugs, beide TP-Vorräte, parallele Wiederholung und den Umgang mit älteren Logeinträgen ab. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) · [HTTP-Vertrag](../backend/README.md#jüngsten-kampfbefehl-rückgängig-machen)
 
 **Abnahme:** Gesamter Beispielkampf spielbar, beliebiger NPC-Schadenswert vor Bestätigung korrigierbar; Abbruch ohne Zustandsänderung; Undo stellt konsistent wieder her.
 

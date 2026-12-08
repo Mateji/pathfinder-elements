@@ -46,13 +46,16 @@ const english = {
     turnSaveFailed: 'Could not save the turn change. Try again.',
     attackPreviewFailed: 'Could not roll the attack. Try again.',
     attackReviewFailed: 'Could not calculate the HP change. Check the damage or roll the attack again.',
+    undoFailed: 'Could not undo the action. Try again.',
     activeCombats: 'Active combats',
     loadCurrent: 'Load current combat',
     log: {
         title: 'Combat log', loading: 'Loading combat log…', failed: 'Could not load the combat log.',
         older: 'Load older entries', confirmed: 'Initiative confirmed',
+        undo: 'Undo latest action', confirmUndo: 'Restore the state before this action?',
+        undoneSequence: (sequence: string) => `Restored the state before action #${sequence}.`,
         actions: {
-            hitPoints: 'HP changed', playerDamage: 'PC attack', npcAttack: 'NPC attack confirmed',
+            hitPoints: 'HP changed', playerDamage: 'PC attack', npcAttack: 'NPC attack confirmed', undo: 'Action undone',
             next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
             delay: 'Delayed', ready: 'Action readied', resumeDelay: 'Delay ended', triggerReady: 'Readied action triggered'
         }
@@ -147,13 +150,16 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         turnSaveFailed: 'Der Zugwechsel konnte nicht gespeichert werden. Versuche es erneut.',
         attackPreviewFailed: 'Der Angriff konnte nicht gewürfelt werden. Versuche es erneut.',
         attackReviewFailed: 'Die TP-Änderung konnte nicht berechnet werden. Prüfe den Schaden oder würfle den Angriff erneut.',
+        undoFailed: 'Die Aktion konnte nicht rückgängig gemacht werden. Versuche es erneut.',
         activeCombats: 'Laufende Kämpfe',
         loadCurrent: 'Aktuellen Kampfstand laden',
         log: {
             title: 'Kampfprotokoll', loading: 'Kampfprotokoll wird geladen…', failed: 'Das Kampfprotokoll konnte nicht geladen werden.',
             older: 'Ältere Einträge laden', confirmed: 'Initiative bestätigt',
+            undo: 'Letzte Aktion rückgängig machen', confirmUndo: 'Den Stand vor dieser Aktion wiederherstellen?',
+            undoneSequence: (sequence) => `Stand vor Aktion #${sequence} wiederhergestellt.`,
             actions: {
-                hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', npcAttack: 'NSC-Angriff bestätigt',
+                hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', npcAttack: 'NSC-Angriff bestätigt', undo: 'Aktion rückgängig gemacht',
                 next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
                 delay: 'Abgewartet', ready: 'Aktion bereitgehalten', resumeDelay: 'Abwarten beendet', triggerReady: 'Bereitgehaltene Aktion ausgelöst'
             }

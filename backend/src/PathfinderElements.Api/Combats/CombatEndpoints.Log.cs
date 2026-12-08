@@ -28,7 +28,9 @@ internal static partial class CombatEndpoints
         }
 
         var cancellationToken = context.RequestAborted;
-        if (!await OwnedCombat(id, context, database).AnyAsync(cancellationToken))
+        var combat = await OwnedCombat(id, context, database).Select(entry => new { entry.Status })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (combat is null)
         {
             return Results.NotFound();
         }
@@ -41,6 +43,8 @@ internal static partial class CombatEndpoints
 
         var page = await commands.OrderByDescending(command => command.Sequence)
             .Take(LogPageSize + 1).ToListAsync(cancellationToken);
+        var undoableSequence = before is null && combat.Status == CombatStatus.Active && page.FirstOrDefault() is { CanUndo: true } latest
+            ? latest.Sequence : (long?)null;
         return Results.Ok(new
         {
             entries = page.Take(LogPageSize).Select(command => new
@@ -58,6 +62,8 @@ internal static partial class CombatEndpoints
                 command.Change.Target,
                 command.Change.HitPoints,
                 command.Change.AttackSequenceName,
+                undoneSequence = command.Change.UndoneSequence?.ToString(CultureInfo.InvariantCulture),
+                canUndo = command.Sequence == undoableSequence,
                 initiative = command.Change.Target is Guid target &&
                     command.Change.ChangedInitiative is { } counts && counts.TryGetValue(target, out var value)
                         ? (long?)value : null
@@ -73,6 +79,7 @@ internal static partial class CombatEndpoints
             CombatTurnAction.HitPoints => "hitPoints",
             CombatTurnAction.PlayerDamage => "playerDamage",
             CombatTurnAction.NpcAttack => "npcAttack",
+            CombatTurnAction.Undo => "undo",
             CombatTurnAction.Next => "next",
             CombatTurnAction.Previous => "previous",
             CombatTurnAction.Jump => "jump",
