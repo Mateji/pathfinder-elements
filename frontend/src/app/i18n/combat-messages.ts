@@ -20,6 +20,10 @@ const english = {
         operations: { damage: 'Damage', heal: 'Healing', addTemporary: 'Add temporary HP',
             removeTemporary: 'Remove temporary HP', setCurrent: 'Set current HP' }
     },
+    playerDamage: {
+        title: 'Record PC attack', target: 'Target', chooseTarget: 'Choose a target',
+        amount: 'Damage reported by the player', confirm: 'Confirm damage'
+    },
     back: 'Back to encounter preparation',
     finish: 'Complete combat',
     abort: 'Abort combat',
@@ -37,7 +41,7 @@ const english = {
         title: 'Combat log', loading: 'Loading combat log…', failed: 'Could not load the combat log.',
         older: 'Load older entries', confirmed: 'Initiative confirmed',
         actions: {
-            hitPoints: 'HP changed', next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
+            hitPoints: 'HP changed', playerDamage: 'PC attack', next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
             delay: 'Delayed', ready: 'Action readied', resumeDelay: 'Delay ended', triggerReady: 'Readied action triggered'
         }
     },
@@ -105,6 +109,10 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             operations: { damage: 'Schaden', heal: 'Heilung', addTemporary: 'Temporäre TP hinzufügen',
                 removeTemporary: 'Temporäre TP abziehen', setCurrent: 'Aktuelle TP setzen' }
         },
+        playerDamage: {
+            title: 'SC-Angriff erfassen', target: 'Ziel', chooseTarget: 'Ziel auswählen',
+            amount: 'Vom Spieler gemeldeter Schaden', confirm: 'Schaden bestätigen'
+        },
         back: 'Zur Encounter-Vorbereitung',
         finish: 'Kampf abschließen',
         abort: 'Kampf abbrechen',
@@ -122,7 +130,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             title: 'Kampfprotokoll', loading: 'Kampfprotokoll wird geladen…', failed: 'Das Kampfprotokoll konnte nicht geladen werden.',
             older: 'Ältere Einträge laden', confirmed: 'Initiative bestätigt',
             actions: {
-                hitPoints: 'TP geändert', next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
+                hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
                 delay: 'Abgewartet', ready: 'Aktion bereitgehalten', resumeDelay: 'Abwarten beendet', triggerReady: 'Bereitgehaltene Aktion ausgelöst'
             }
         },

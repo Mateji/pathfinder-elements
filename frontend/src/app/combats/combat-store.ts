@@ -21,6 +21,12 @@ export class CombatStore {
     readonly busy = this.pending.asReadonly();
     readonly feedback = this.currentFeedback.asReadonly();
 
+    dismissSaveError(): void {
+        if (this.currentFeedback() !== 'stale') {
+            this.currentFeedback.set(null);
+        }
+    }
+
     async open(id: string): Promise<void> {
         const requestNumber = ++this.loadNumber;
         this.active.set(null);
@@ -65,7 +71,7 @@ export class CombatStore {
         const requestId = this.turnRetry?.key === key ? this.turnRetry.requestId : crypto.randomUUID();
         this.turnRetry = { key, requestId };
         const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change),
-            change.action === 'hitPoints' ? 'saveFailed' : 'turnSaveFailed');
+            change.action === 'hitPoints' || change.action === 'playerDamage' ? 'saveFailed' : 'turnSaveFailed');
         if (applied) {
             this.turnRetry = null;
         }

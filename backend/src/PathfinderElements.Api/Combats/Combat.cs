@@ -139,9 +139,14 @@ internal sealed class Combat
     }
 
     internal CombatTurnCommand? ChangeHitPoints(Guid requestId, DateTimeOffset executedAt, Guid target,
-        string operation, int amount)
+        string operation, int amount, CombatTurnAction action = CombatTurnAction.HitPoints)
     {
         if (Status != CombatStatus.Active || TurnState is not { } turn)
+        {
+            return null;
+        }
+        if (action == CombatTurnAction.PlayerDamage && (operation != "damage" || target == turn.ActiveCombatantId ||
+            !Participants.Any(entry => entry.Id == turn.ActiveCombatantId && entry.Kind == "characters")))
         {
             return null;
         }
@@ -158,7 +163,7 @@ internal sealed class Combat
             TemporaryHitPoints = change.AfterTemporary
         });
         Version = Guid.NewGuid();
-        return new CombatTurnCommand(Id, requestId, CombatTurnAction.HitPoints, executedAt, turn, turn, target, null, null, change);
+        return new CombatTurnCommand(Id, requestId, action, executedAt, turn, turn, target, null, null, change);
     }
 
     private static int RollD20()

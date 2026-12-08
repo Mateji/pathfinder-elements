@@ -154,5 +154,6 @@ internal enum CombatTurnAction
     Ready,
     ResumeDelay,
     TriggerReady,
-    HitPoints
+    HitPoints,
+    PlayerDamage
 }

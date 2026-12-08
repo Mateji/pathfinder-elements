@@ -44,10 +44,10 @@ internal static partial class CombatEndpoints
             return Results.Conflict(new { code = "turnNotAvailable" });
         }
         CombatTurnCommand? command;
-        if (action == CombatTurnAction.HitPoints)
+        if (action is CombatTurnAction.HitPoints or CombatTurnAction.PlayerDamage)
         {
             command = combat.ChangeHitPoints(request.RequestId, UtcNow(), request.CombatantId!.Value,
-                request.Operation!, request.Amount!.Value);
+                request.Operation ?? "damage", request.Amount!.Value, action.Value);
             if (command is null)
             {
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["command"] = ["invalidHitPointChange"] });
@@ -80,6 +80,11 @@ internal static partial class CombatEndpoints
         {
             return request.CombatantId is Guid targetId && targetId != Guid.Empty && request.Order is null
                 && request.Operation is not null && request.Amount.HasValue ? CombatTurnAction.HitPoints : null;
+        }
+        if (request.Action == "playerDamage")
+        {
+            return request.CombatantId is Guid targetId && targetId != Guid.Empty && request.Order is null
+                && request.Operation is null && request.Amount is > 0 ? CombatTurnAction.PlayerDamage : null;
         }
         if (request.Operation is not null || request.Amount.HasValue)
         {

@@ -70,6 +70,7 @@ internal static partial class CombatEndpoints
         return action switch
         {
             CombatTurnAction.HitPoints => "hitPoints",
+            CombatTurnAction.PlayerDamage => "playerDamage",
             CombatTurnAction.Next => "next",
             CombatTurnAction.Previous => "previous",
             CombatTurnAction.Jump => "jump",

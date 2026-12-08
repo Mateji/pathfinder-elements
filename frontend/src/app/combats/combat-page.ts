@@ -31,6 +31,8 @@ export class CombatPage implements OnInit {
     readonly hpTarget = signal<string | null>(null);
     readonly hpOperation = signal<HitPointOperation>('damage');
     readonly hpAmount = signal<number | null>(null);
+    readonly damageTarget = signal('');
+    readonly damageAmount = signal<number | null>(null);
     readonly validHitPoints = computed(() => {
         const amount = this.hpAmount();
         const target = this.store.combat()?.participants.find((participant) => participant.id === this.hpTarget());
@@ -76,6 +78,23 @@ export class CombatPage implements OnInit {
     readonly activeCombatant = computed(() => {
         const combat = this.store.combat();
         return combat?.participants.find((participant) => participant.id === combat.turn?.activeCombatantId);
+    });
+    readonly damageTargets = computed(() => {
+        const combat = this.store.combat();
+        const active = this.activeCombatant();
+        if (combat?.status !== 'active' || active?.kind !== 'characters') {
+            return [];
+        }
+        return combat.participants.filter((participant) => participant.id !== active.id);
+    });
+    readonly playerDamage = computed(() => {
+        const combatantId = this.damageTarget();
+        const amount = this.damageAmount();
+        if (amount === null || !Number.isInteger(amount) || amount < 1 || amount > 2147483647 ||
+            !this.damageTargets().some((target) => target.id === combatantId)) {
+            return null;
+        }
+        return { action: 'playerDamage' as const, combatantId, amount };
     });
     readonly manuallyOrdered = computed(() => {
         const combat = this.store.combat();
@@ -158,6 +177,20 @@ export class CombatPage implements OnInit {
             action: 'hitPoints', combatantId, operation: this.hpOperation(), amount
         })) {
             this.hpTarget.set(null);
+        }
+    }
+
+    openPlayerDamage(dialog: HTMLDialogElement): void {
+        this.damageTarget.set('');
+        this.damageAmount.set(null);
+        this.store.dismissSaveError();
+        dialog.showModal();
+    }
+
+    async applyPlayerDamage(dialog: HTMLDialogElement): Promise<void> {
+        const change = this.playerDamage();
+        if (change && this.store.feedback() !== 'stale' && await this.store.changeTurn(change)) {
+            dialog.close();
         }
     }
 

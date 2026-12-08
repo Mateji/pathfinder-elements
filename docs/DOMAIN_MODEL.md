@@ -102,6 +102,10 @@ Die Protokollansicht liest die vorhandenen Zugbefehle in absteigender Sequenz. S
 
 Ein manueller TP-Befehl aktualisiert ausschließlich die aktuellen und temporären TP der gewählten Kampfteilnehmer-ID im gespeicherten Kampf. Der Eintrag in `combat_turn_commands` enthält Ziel, Operation, Betrag und beide TP-Stände vor und nach der Änderung. Die zusätzlichen Angaben liegen im vorhandenen JSONB-Feld. Ältere Befehle bleiben lesbar. [HTTP-Vertrag](../backend/README.md#manuelle-trefferpunkte)
 
+### Bestätigter SC-Schaden in M5
+
+`PlayerDamage` speichert den bestätigten Schaden für eine andere Figur im selben Kampf und nutzt dabei dieselbe TP-Berechnung wie der manuelle Editor. Der handelnde SC ist die aktive Figur zum Zeitpunkt der Bestätigung. Ihre ID steht zusammen mit Runde, Ziel-ID und den TP-Ständen im vorhandenen Protokolleintrag. Der Befehl verändert weder die aktive Figur noch die Zugfolge. [HTTP-Vertrag](../backend/README.md#sc-schaden)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.

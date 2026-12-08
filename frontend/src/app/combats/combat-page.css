@@ -58,6 +58,34 @@ a {
     min-width: 0;
 }
 
+.player-damage-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.player-damage-dialog {
+    width: min(28rem, calc(100% - 24px));
+    padding: clamp(12px, 4vw, 24px);
+    border: 1px solid var(--library-border);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+    color: inherit;
+}
+
+.player-damage-dialog::backdrop {
+    background: rgb(19 36 30 / 60%);
+}
+
+.player-damage-dialog h2 {
+    margin: 0;
+}
+
+.player-damage-dialog form {
+    display: grid;
+    gap: 12px;
+}
+
 .hp-editor {
     display: grid;
     gap: 8px;

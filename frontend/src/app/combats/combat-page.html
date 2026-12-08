@@ -59,6 +59,54 @@
                             <button type="button" class="primary-button" [disabled]="store.busy() || !orderChanged()" (click)="saveOrder()">{{ m.turn.save }}</button>
                             <button type="button" [disabled]="store.busy()" (click)="orderDraft.set(null)">{{ encounterMessages.cancel }}</button>
                         } @else {
+                            @if (damageTargets().length) {
+                                <button type="button" class="player-damage-button" [disabled]="store.busy()"
+                                    (click)="openPlayerDamage(playerDamageDialog)">
+                                    <span class="material-symbols-outlined" aria-hidden="true">swords</span>
+                                    {{ m.playerDamage.title }}
+                                </button>
+                                <dialog #playerDamageDialog class="player-damage-dialog" aria-labelledby="player-damage-title"
+                                    (cancel)="store.busy() && $event.preventDefault()">
+                                    <h2 id="player-damage-title">{{ m.playerDamage.title }}</h2>
+                                    @if (activeCombatant(); as actor) {
+                                        <p>{{ m.turn.active }} · #{{ actor.number }} {{ actor.name }}</p>
+                                    }
+                                    @let feedback = store.feedback();
+                                    @if (feedback) {
+                                        <p role="alert" class="library-feedback failure">{{ m[feedback] }}</p>
+                                    }
+                                    <form (ngSubmit)="applyPlayerDamage(playerDamageDialog)" [attr.aria-busy]="store.busy()">
+                                        <label class="form-field">
+                                            {{ m.playerDamage.target }}
+                                            <select name="damageTarget" autofocus required [ngModel]="damageTarget()"
+                                                (ngModelChange)="damageTarget.set($event)" [disabled]="store.busy()">
+                                                <option value="" disabled>{{ m.playerDamage.chooseTarget }}</option>
+                                                @for (target of damageTargets(); track target.id) {
+                                                    <option [value]="target.id">#{{ target.number }} {{ target.name }}</option>
+                                                }
+                                            </select>
+                                        </label>
+                                        <label class="form-field">
+                                            {{ m.playerDamage.amount }}
+                                            <input name="damageAmount" type="number" min="1" max="2147483647" step="1" required
+                                                [ngModel]="damageAmount()" (ngModelChange)="damageAmount.set($event)" [disabled]="store.busy()" />
+                                        </label>
+                                        <div class="combat-actions">
+                                            @if (feedback === 'stale') {
+                                                <button type="button" class="primary-button" [disabled]="store.busy()"
+                                                    (click)="playerDamageDialog.close(); reload()">{{ m.loadCurrent }}</button>
+                                            } @else {
+                                                <button type="submit" class="primary-button" [disabled]="store.busy() || !playerDamage()">
+                                                    {{ m.playerDamage.confirm }}
+                                                </button>
+                                            }
+                                            <button type="button" [disabled]="store.busy()" (click)="playerDamageDialog.close()">
+                                                {{ encounterMessages.cancel }}
+                                            </button>
+                                        </div>
+                                    </form>
+                                </dialog>
+                            }
                             <button type="button" [disabled]="store.busy() || !turn.canGoBack" (click)="changeTurn({ action: 'previous' })">{{ messages.previousTurn }}</button>
                             <button type="button" class="primary-button" [disabled]="store.busy()" (click)="changeTurn({ action: 'next' })">{{ messages.nextTurn }}</button>
                             @if (!turn.isInterrupting && (turn.eligibleCombatantIds.length > 1 || turn.round === 0)) {

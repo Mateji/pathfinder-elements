@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. M5 läuft, der manuelle TP-Editor ist umgesetzt. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. In M5 sind der manuelle TP-Editor und die SC-Schadenseingabe mit Zielwahl umgesetzt. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -101,12 +101,16 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 ## M5 — Kampfaktionen, HP, Undo
 
 - [x] Aktuelle/maximale/temporäre/negative HP, Heilung und direkter HP-Editor.
-- [ ] PC-Aktion: Zielwahl, Schadens-/Zustandseingabe.
+- [ ] PC-Aktion: Zielwahl und bestätigter Schaden umgesetzt. Zustände und weiterer Dialogumfang offen (OQ-04, OQ-18).
 - [ ] NPC-Aktion: Angriff/Sequenz wählen, Wurf, Treffer-/Kritberechnung, Schadenswurf, GM-Bestätigung mit Override.
 - [ ] Undo konsistent mit Aktionslog und abhängigen Zustandsänderungen.
 - [ ] Regeltests für Angriff, Krits, Schaden und Undo; mobile Bedienung.
 
-**TP-Editor (07.12.2026).** Nach der Initiativebestätigung öffnet ein Klick auf die TP einer Figur den Editor. Schaden, Heilung und manuelle Korrekturen werden mit Ziel und beiden TP-Ständen protokolliert. Nächster Punkt ist die PC-Aktion mit Zielwahl (OQ-18). [Akzeptanzfälle](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit)
+**TP-Editor (07.12.2026).** Nach der Initiativebestätigung öffnet ein Klick auf die TP einer Figur den Editor. Schaden, Heilung und manuelle Korrekturen werden mit Ziel und beiden TP-Ständen protokolliert. [Akzeptanzfälle](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit)
+
+**SC-Schaden (08.12.2026).** Im Zug eines SC kann der GM eine andere Figur auswählen und gemeldeten Schaden bestätigen. Das Protokoll nennt die handelnde Figur und das Ziel. Aktionen gegen sich selbst, Aktionen außerhalb des aktuellen Zugs und der weitere Dialogumfang bleiben offen. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Offene Fragen](OPEN_QUESTIONS.md)
+
+Der Angular-Produktionsbuild, 17 Frontend-Tests, 35 Backend-Tests im .NET-10-SDK-Container und 25 Tests im isolierten PostgreSQL-Lauf waren erfolgreich. Der Compose-Lauf prüfte auch Backup und Restore. Chrome prüfte Zielwahl, Abbruch, Wiederholung nach einem Speicherfehler und Protokoll mit simulierten API-Antworten auf Deutsch und Englisch bei 320, 768 und 1280 px.
 
 **Abnahme:** Gesamter Beispielkampf spielbar, beliebiger NPC-Schadenswert vor Bestätigung korrigierbar; Abbruch ohne Zustandsänderung; Undo stellt konsistent wieder her.
 

@@ -254,6 +254,7 @@ Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit
 | `ready` | `actionDescription`, `trigger` | Speichert die Beschreibungen der bereitgehaltenen Aktion und des Auslösers und wählt den nächsten Zug. Beide Felder sind Pflicht und auf je 256 Zeichen begrenzt. |
 | `resumeDelay` | `combatantId` | Beendet den aktuellen Zug. Die abwartende Figur handelt jetzt und übernimmt den aktuellen Initiativewert. |
 | `hitPoints` | `combatantId`, `operation`, `amount` | Ändert die TP einer einzelnen Figur. [Manuelle Trefferpunkte](#manuelle-trefferpunkte) |
+| `playerDamage` | `combatantId`, `amount` | Verbucht den vom aktiven SC gemeldeten Schaden für die gewählte Figur. [SC-Schaden](#sc-schaden) |
 | `triggerReady` | `combatantId` | Unterbricht den aktuellen Zug. Die bereitgehaltene Aktion wird vor diesem Zug ausgeführt. Der nächste `next`-Befehl setzt den unterbrochenen Zug fort. |
 
 `turn.waiting` und `turn.changedInitiative` sind nach Kampfteilnehmer-ID indiziert. `turn.isInterrupting` zeigt eine laufende Unterbrechung an. Währenddessen stehen `next` und gegebenenfalls weitere `triggerReady`-Befehle zur Verfügung. Beim regulären Zugbeginn verfällt ausstehendes Abwarten oder Bereithalten der eintretenden Figur.
@@ -265,6 +266,12 @@ Erfolg gibt den aktuellen Kampf mit 200 zurück. Die API schreibt den Zustandswe
 Nach der Initiativebestätigung akzeptiert `POST /api/combats/{id}/turn-commands` die Aktion `hitPoints` mit `requestId`, `combatantId`, `operation` und ganzzahligem `amount`. Es gelten dieselben Regeln für Besitzer, CSRF, If-Match und Wiederholung wie bei Zugwechseln. `damage` verbraucht zuerst temporäre TP. `heal` füllt aktuelle TP bis zum Maximum auf. `addTemporary` und `removeTemporary` korrigieren den temporären Vorrat um einen positiven Betrag, mindestens auf 0. `setCurrent` setzt die aktuellen TP auf einen absoluten Wert bis zum Maximum, auch unter 0. Werte außerhalb des Int32-Bereichs werden abgelehnt. Die Zuordnung temporärer TP zu Effektquellen übernimmt der GM.
 
 Die Antwort enthält den aktualisierten Kampf samt ETag. Im paginierten Kampfprotokoll nennt `target` die Kampfteilnehmer-ID. `hitPoints` enthält `operation`, `amount`, `beforeCurrent`, `afterCurrent`, `beforeTemporary` und `afterTemporary`. Befehle und TP werden gemeinsam gespeichert.
+
+### SC-Schaden
+
+`POST /api/combats/{id}/turn-commands` verarbeitet `playerDamage` mit `requestId`, der Ziel-ID als `combatantId` und einer positiven Int32-Zahl als `amount`. Der Server entnimmt den handelnden SC dem aktuellen Zug. Der Befehl setzt einen laufenden Kampf mit bestätigter Initiative, einen SC am Zug und eine andere Figur aus demselben Kampf als Ziel voraus. Der Server verwendet dieselbe Berechnung wie für `damage` in `hitPoints`. Runde und aktive Figur bleiben erhalten. Es gelten dieselben Regeln für Besitzer, CSRF, If-Match und Wiederholung wie bei Zugwechseln.
+
+Der Protokolleintrag hat die Aktion `playerDamage`, den handelnden SC als `beforeCombatantId`, das Ziel als `target` und die TP-Daten unter `hitPoints`. Der Befehl nutzt das bestehende Protokollschema und benötigt keine Migration.
 
 ### Laufende Kämpfe und Kampfprotokoll
 

@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. In M5 ist der manuelle TP-Editor umgesetzt. Weitere Schritte für Kampfaktionen und Undo stehen in der Roadmap. [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo)
+**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. In M5 sind der manuelle TP-Editor und die SC-Schadenseingabe mit Zielwahl umgesetzt. Weitere Schritte für Kampfaktionen und Undo stehen in der Roadmap. [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo)
 
 ## Repository übernehmen
 
@@ -21,9 +21,9 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-Der manuelle TP-Editor in M5 ist umgesetzt. Prüfe als Nächstes die PC-Aktion
-mit Zielwahl und kläre vor dem Dialogumfang OQ-18. Wähle einen kleinen
-Umsetzungsschritt und kläre die jeweils betroffenen offenen Fragen.
+Der manuelle TP-Editor und die SC-Schadenseingabe mit Zielwahl sind umgesetzt.
+Kläre vor der Erweiterung der SC-Aktion OQ-18 und für Zustände OQ-04. Wähle
+einen kleinen Umsetzungsschritt und kläre die jeweils betroffenen offenen Fragen.
 Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
 
@@ -42,6 +42,7 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M4 · Abwarten und Bereithalten | Der GM löst beide Aktionen manuell aus. Bereithalten speichert Aktion und Auslöser. Auslösen verschiebt die Initiative. Beim Wiederöffnen bleiben ausstehende Aktionen und unterbrochene Züge erhalten. |
 | M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt laufende Kämpfe. Die Kampfansicht zeigt die bestätigten Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
 | M5 · Manueller TP-Editor | Nach bestätigter Initiative kann der GM je Figur Schaden, Heilung und TP-Korrekturen bestätigen. Der TP-Stand und der Eintrag mit Ziel und beiden TP-Ständen werden zusammen gespeichert. |
+| M5 · SC-Schadenseingabe | Während des Zugs eines SC kann der GM eine andere Figur auswählen und gemeldeten Schaden bestätigen. Im Kampfprotokoll stehen SC, Ziel und beide TP-Stände. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -55,7 +56,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Der manuelle TP-Editor ist umgesetzt. Als Nächstes folgt die PC-Aktion mit Zielwahl. OQ-18 betrifft den Umfang des Dialogs, OQ-04 den Zustandskatalog. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
+Die SC-Schadenseingabe ist umgesetzt. Für den weiteren Umfang des Dialogs bleibt OQ-18 offen, für Zustände OQ-04. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 

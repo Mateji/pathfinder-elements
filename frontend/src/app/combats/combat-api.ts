@@ -73,6 +73,7 @@ export type HitPointOperation = 'damage' | 'heal' | 'addTemporary' | 'removeTemp
 
 export type CombatTurnChange =
     | { action: 'hitPoints'; combatantId: string; operation: HitPointOperation; amount: number }
+    | { action: 'playerDamage'; combatantId: string; amount: number }
     | { action: 'next' | 'previous' | 'delay' }
     | { action: 'jump' | 'resumeDelay' | 'triggerReady'; combatantId: string }
     | { action: 'ready'; actionDescription: string; trigger: string }

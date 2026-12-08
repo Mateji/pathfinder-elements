@@ -94,6 +94,8 @@
 
 **Akzeptanztests:** Verfehlt gegen RK -> kein Schaden. Natürliche 1 trifft nicht, natürliche 20 trifft; kritischer Treffer benötigt passende Bestätigung. Ein abgebrochener Angriff verändert HP nicht. Bei mehreren identischen NPCs wird der richtige Angreifer und das richtige Ziel verbucht.
 
+**Akzeptanz für bestätigten SC-Schaden in M5.** Im Zug eines SC öffnet der GM den Dialog über das Angriffssymbol, wählt eine andere Figur anhand von Name und Teilnehmernummer und trägt den vom Spieler gemeldeten Schaden als positive ganze Zahl ein. Schließen oder Abbrechen verwirft den Entwurf. Nach Bestätigung verbrauchen 8 Schaden bei 2 aktuellen und 3 temporären TP den temporären Vorrat und senken die aktuellen TP des Ziels auf −3. Eine gleichnamige Figur behält ihre TP. Runde und aktive Figur bleiben erhalten. Protokoll und TP überstehen ein erneutes Öffnen. Parallele Aufrufe mit derselben Request-ID erzeugen einen Protokolleintrag. Ein veralteter Befehl wird abgelehnt. Zielwahl, Eingabe, Bestätigung und Protokoll sind auf Deutsch und Englisch bedienbar. [HTTP-Vertrag](../backend/README.md#sc-schaden)
+
 ## FR-06: Zustände und zeitliche Effekte
 
 - **FR-06.1 MUSS:** Gängige PF1E-Zustände anwenden, entfernen und anzeigen. Startkatalog muss vor Implementierung konkret festgelegt werden.
