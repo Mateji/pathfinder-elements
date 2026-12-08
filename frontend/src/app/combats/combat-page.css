@@ -42,7 +42,7 @@ a {
     list-style: none;
 }
 
-.combat-roster li {
+.combat-roster > li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -51,6 +51,15 @@ a {
     padding-inline: 8px;
     border-block-start: 1px solid var(--library-border);
     overflow-wrap: anywhere;
+}
+
+.combat-conditions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin: 4px 0;
+    padding: 0;
+    list-style: none;
 }
 
 .combatant {

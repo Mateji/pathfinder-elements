@@ -24,6 +24,11 @@ const english = {
         title: 'Record PC attack', target: 'Target', chooseTarget: 'Choose a target',
         amount: 'Damage reported by the player', confirm: 'Confirm damage'
     },
+    conditions: {
+        title: 'Conditions',
+        remove: (condition: string, number: number, name: string) => `Remove ${condition} from #${number} ${name}`,
+        applied: (condition: string) => `${condition} applied`, removed: (condition: string) => `${condition} removed`
+    },
     npcAttack: {
         title: 'NPC attack', sequence: 'Attack sequence', chooseSequence: 'Choose an attack sequence',
         roll: 'Roll attack', close: 'Cancel attack', result: 'Attack results',
@@ -60,6 +65,7 @@ const english = {
         undoneSequence: (sequence: string) => `Restored the state before action #${sequence}.`,
         actions: {
             hitPoints: 'HP changed', playerDamage: 'PC attack', npcAttack: 'NPC attack confirmed', undo: 'Action undone',
+            removeCondition: 'Condition removed',
             next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
             delay: 'Delayed', ready: 'Action readied', resumeDelay: 'Delay ended', triggerReady: 'Readied action triggered'
         }
@@ -132,6 +138,11 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             title: 'SC-Angriff erfassen', target: 'Ziel', chooseTarget: 'Ziel auswählen',
             amount: 'Vom Spieler gemeldeter Schaden', confirm: 'Schaden bestätigen'
         },
+        conditions: {
+            title: 'Zustände',
+            remove: (condition, number, name) => `${condition} bei #${number} ${name} entfernen`,
+            applied: (condition) => `${condition} hinzugefügt`, removed: (condition) => `${condition} entfernt`
+        },
         npcAttack: {
             title: 'NSC-Angriff', sequence: 'Angriffssequenz', chooseSequence: 'Angriffssequenz auswählen',
             roll: 'Angriff würfeln', close: 'Angriff abbrechen', result: 'Angriffsergebnisse',
@@ -168,6 +179,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             undoneSequence: (sequence) => `Stand vor Aktion #${sequence} wiederhergestellt.`,
             actions: {
                 hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', npcAttack: 'NSC-Angriff bestätigt', undo: 'Aktion rückgängig gemacht',
+                removeCondition: 'Zustand entfernt',
                 next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
                 delay: 'Abgewartet', ready: 'Aktion bereitgehalten', resumeDelay: 'Abwarten beendet', triggerReady: 'Bereitgehaltene Aktion ausgelöst'
             }

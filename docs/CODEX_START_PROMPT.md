@@ -46,6 +46,7 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M5 · SC-Schadenseingabe | Während des Zugs eines SC kann der GM eine andere Figur auswählen und gemeldeten Schaden bestätigen. Im Kampfprotokoll stehen SC, Ziel und beide TP-Stände. |
 | M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und eine andere Figur. Er kann die W20-Werte und den Angriffsbonus je Schritt sowie den Gesamtschaden korrigieren, beide TP-Stände prüfen und den Angriff bestätigen. Das private Protokoll enthält das bestätigte Ergebnis. |
 | M5 · Undo | Der GM kann im laufenden Kampf den jüngsten rücknehmbaren Protokolleintrag einmal zurücknehmen. Das Log referenziert den ursprünglichen Befehl. |
+| Kampfzustände · Grundlage | Gespeicherte Zustände gehören zur Kampffigur und erscheinen neben den TP. Entfernen und Undo verwenden denselben Protokollpfad. Die Auswahl eines Zustands im SC-Dialog hängt von OQ-04 und OQ-18 ab. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 

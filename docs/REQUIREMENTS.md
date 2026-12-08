@@ -112,6 +112,8 @@
 
 **Akzeptanztests:** Zustand mit Dauer 2 Runden läuft zum definierten Zeitpunkt aus; daraus abgeleitete Werte aktualisieren sich. Überschneidende Boni werden nicht blind addiert; unzureichende Daten führen zu sichtbarem manuellem Modus.
 
+**Akzeptanz für vorhandene Kampfzustände.** Die Kampfansicht zeigt gespeicherte Zustände an der jeweiligen Figur. Der GM kann im laufenden Kampf einen vorhandenen Zustand entfernen. Der Protokolleintrag nennt Ziel und Zustand. Eine unmittelbare Rücknahme stellt den Zustand wieder her und erhält beide TP-Vorräte. Alte Snapshots ohne Zustandsfeld bleiben lesbar. [HTTP-Vertrag](../backend/README.md#gespeicherten-kampfzustand-entfernen)
+
 ## FR-07: Kampf speichern, Protokoll, Undo
 
 - **FR-07.1 MUSS:** Kampf vor dem Start speichern, pausieren, fortsetzen und abschließen; abgeschlossene Kämpfe historisch anzeigen und als neue Vorlage kopieren.

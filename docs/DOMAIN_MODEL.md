@@ -122,6 +122,10 @@ Neue Befehle mit Änderung der Zugsteuerung speichern den vollständigen `Combat
 
 Der Server prüft unter der Kampfsperre, ob die übergebene Sequenz der jüngste Eintrag ist. Eine Rücknahme stellt die gespeicherten Werte wieder her, setzt eine neue Kampfversion und schreibt `Undo` mit `undoneSequence` in derselben Transaktion. Der originale Eintrag bleibt erhalten. Die ergänzten Angaben verwenden das vorhandene JSONB-Feld. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) · [HTTP-Vertrag](../backend/README.md#jüngsten-kampfbefehl-rückgängig-machen)
 
+## Gespeicherte Kampfzustände
+
+`CombatantSnapshot.Conditions` speichert angewandte Zustände anhand ihrer stabilen `kind`-Kennung. Ein fehlendes, leeres oder auf `null` gesetztes Feld entspricht einer Figur ohne gespeicherte Zustände. Die Daten gehören zur Kampf-Instanz und nutzen ihr vorhandenes JSONB-Feld. Beim Entfernen speichert der Befehl den vorherigen und den neuen Zustandssatz. Undo kann den vollständigen vorherigen Zustandssatz wiederherstellen und protokolliert die Umkehrung. [HTTP-Vertrag](../backend/README.md#gespeicherten-kampfzustand-entfernen)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.

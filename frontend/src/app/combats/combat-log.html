@@ -46,6 +46,10 @@
                         <p>{{ m.hp.current }} {{ hp.beforeCurrent }} → {{ hp.afterCurrent }} ·
                             {{ m.temporaryHitPoints }} {{ hp.beforeTemporary }} → {{ hp.afterTemporary }}</p>
                     }
+                    @if (entry.condition; as condition) {
+                        @let name = condition.kind;
+                        <p>{{ names().get(entry.target ?? '') }} · {{ condition.isApplied ? m.conditions.applied(name) : m.conditions.removed(name) }}</p>
+                    }
                     @if (entry.actionDescription) {
                         <p>{{ entry.actionDescription }} · {{ m.waiting.trigger }} {{ entry.trigger }}</p>
                     }

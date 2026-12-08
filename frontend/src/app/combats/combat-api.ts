@@ -28,6 +28,7 @@ export interface CombatantSnapshot {
     currentHitPoints: number;
     temporaryHitPoints: number;
     attackSequences: AttackSequence[];
+    conditions?: { kind: string }[] | null;
 }
 
 export interface CombatDetail extends CombatSummary {
@@ -74,6 +75,7 @@ export type HitPointOperation = 'damage' | 'heal' | 'addTemporary' | 'removeTemp
 export type CombatTurnChange =
     | { action: 'hitPoints'; combatantId: string; operation: HitPointOperation; amount: number }
     | { action: 'playerDamage'; combatantId: string; amount: number }
+    | { action: 'removeCondition'; combatantId: string; condition: string }
     | { action: 'npcAttack'; confirmationToken: string }
     | { action: 'undo'; undoSequence: string }
     | { action: 'next' | 'previous' | 'delay' }
@@ -153,6 +155,7 @@ export interface CombatLogEntry {
     afterOrder: string[] | null;
     target?: string | null;
     hitPoints?: HitPointChange | null;
+    condition?: { kind: string; isApplied: boolean } | null;
     attackSequenceName?: string | null;
     undoneSequence?: string | null;
     canUndo?: boolean;

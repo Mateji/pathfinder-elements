@@ -161,6 +161,24 @@
                             @if (participant.currentHitPoints <= 0) {
                                 <strong class="surprise-label">{{ m.hp.checkStatus }}</strong>
                             }
+                            @if (participant.conditions?.length) {
+                                <ul class="combat-conditions" [attr.aria-label]="m.conditions.title">
+                                    @for (condition of participant.conditions ?? []; track condition.kind) {
+                                        @let name = condition.kind;
+                                        <li>
+                                            @if (playing && turn) {
+                                                <button type="button" [disabled]="store.busy() || store.feedback() === 'stale'"
+                                                    [attr.aria-label]="m.conditions.remove(name, participant.number, participant.name)"
+                                                    (click)="changeTurn({ action: 'removeCondition', combatantId: participant.id, condition: condition.kind })">
+                                                    {{ name }} <span aria-hidden="true">×</span>
+                                                </button>
+                                            } @else {
+                                                {{ name }}
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            }
                             @if (playing && turn && hpTarget() === participant.id) {
                                 <fieldset class="hp-editor" [disabled]="store.busy()">
                                     <legend>{{ m.hp.edit }} · #{{ participant.number }} {{ participant.name }}</legend>

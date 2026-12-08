@@ -120,6 +120,8 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests, 35 Backend-Tests im .NET-10-SDK
 
 **NSC-Wurfkorrektur (08.12.2026).** Der GM kann pro Angriff den Angriffs-W20, Bestätigungs-W20 und Gesamtbonus korrigieren. Die Vorschau berechnet den betroffenen Treffer, Krit und Schaden neu und behält die übrigen Würfe bei. Regel- und API-Tests sind ergänzt. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
 
+**Grundlage für Kampfzustände (08.12.2026).** Der Kampf-Snapshot kann Zustände speichern, anzeigen, entfernen und eine Entfernung rückgängig machen. Die Auswahl im SC-Dialog folgt nach den Entscheidungen zu OQ-04 und OQ-18. Der API-Test verwendet einen synthetischen gespeicherten Zustand. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [Datenmodell](DOMAIN_MODEL.md#gespeicherte-kampfzustände) · [Offene Fragen](OPEN_QUESTIONS.md)
+
 **Abnahme:** Gesamter Beispielkampf spielbar, beliebiger NPC-Schadenswert vor Bestätigung korrigierbar; Abbruch ohne Zustandsänderung; Undo stellt konsistent wieder her.
 
 ## M6 — Conditions und Zeitautomatik

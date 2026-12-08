@@ -257,6 +257,7 @@ Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit
 | `playerDamage` | `combatantId`, `amount` | Verbucht den vom aktiven SC gemeldeten Schaden für die gewählte Figur. [SC-Schaden](#sc-schaden) |
 | `npcAttack` | `confirmationToken` | Verbucht den vom GM geprüften TP-Schaden eines NSC-Angriffs. [NSC-Angriff bestätigen](#nsc-angriff-bestätigen) |
 | `undo` | `undoSequence` | Stellt den gespeicherten Stand vor dem jüngsten Kampfbefehl wieder her. [Jüngsten Kampfbefehl rückgängig machen](#jüngsten-kampfbefehl-rückgängig-machen) |
+| `removeCondition` | `combatantId`, `condition` | Entfernt einen gespeicherten Zustand. [Gespeicherten Kampfzustand entfernen](#gespeicherten-kampfzustand-entfernen) |
 | `triggerReady` | `combatantId` | Unterbricht den aktuellen Zug. Die bereitgehaltene Aktion wird vor diesem Zug ausgeführt. Der nächste `next`-Befehl setzt den unterbrochenen Zug fort. |
 
 `turn.waiting` und `turn.changedInitiative` sind nach Kampfteilnehmer-ID indiziert. `turn.isInterrupting` zeigt eine laufende Unterbrechung an. Währenddessen stehen `next` und gegebenenfalls weitere `triggerReady`-Befehle zur Verfügung. Beim regulären Zugbeginn verfällt ausstehendes Abwarten oder Bereithalten der eintretenden Figur.
@@ -294,6 +295,10 @@ Für eine Neuberechnung sendet der Client dieselbe Sequenz und dasselbe Ziel mit
 `POST /api/combats/{id}/turn-commands` verarbeitet `action: undo`, `requestId` und `undoSequence`. Die Sequenz ist der positive Dezimalstring aus dem Kampfprotokoll. Die erste Protokollseite weist einen rücknehmbaren jüngsten Eintrag mit `canUndo: true` aus. Die aktuelle Version und die jüngste Sequenz werden beim Speichern unter der Kampfsperre erneut geprüft. Bei fehlendem `If-Match` gilt 428, bei veralteter Kampfversion 412. Eine ältere Sequenz, ein nicht rücknehmbarer Eintrag oder eine abgeschlossene Rücknahme ergeben 409. Wiederholungen derselben Request-ID erhalten den aktuellen Stand. Sitzung, Besitzprüfung und CSRF gelten wie für andere Zugbefehle.
 
 Eine erfolgreiche Rücknahme schreibt den wiederhergestellten Stand und den Logeintrag `undo` gemeinsam. `undoneSequence` referenziert den ursprünglichen Eintrag als Dezimalstring. Bei TP-Änderungen enthält `hitPoints` die Werte vor und nach der Rücknahme. Neue Zugbefehle speichern den vorherigen Zugstand im vorhandenen JSONB-Feld. Die TP-Werte vorhandener TP-Befehle sind mit Undo kompatibel. Zugbefehle ohne vollständigen Vorzustand bleiben unverändert im Log.
+
+### Gespeicherten Kampfzustand entfernen
+
+`POST /api/combats/{id}/turn-commands` verarbeitet `action: removeCondition`, `requestId`, `combatantId` und `condition` als gespeicherte `kind`-Kennung. Der Zielteilnehmer muss zum laufenden Kampf gehören und den Zustand führen. Ist der Zustand nicht vorhanden, antwortet der Server mit 409. Kampfantworten führen vorhandene Zustände je Teilnehmer unter `conditions`. Im Protokoll enthält `condition` die `kind`-Kennung und `isApplied` nach der Änderung. Undo stellt den vorherigen Zustandssatz wieder her. Version, CSRF, Besitzprüfung und Wiederholung verwenden den gemeinsamen Zugbefehlspfad.
 
 ### Laufende Kämpfe und Kampfprotokoll
 

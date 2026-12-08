@@ -161,6 +161,24 @@ internal sealed class Combat
         return new CombatTurnCommand(Id, requestId, action, executedAt, turn, turn, target, null, null, change);
     }
 
+    internal CombatTurnCommand? RemoveCondition(Guid requestId, DateTimeOffset executedAt, Guid target, string kind)
+    {
+        if (Status != CombatStatus.Active || TurnState is not { } turn)
+        {
+            return null;
+        }
+        var participant = Participants.FirstOrDefault(entry => entry.Id == target);
+        if (participant?.Conditions is not { } conditions || conditions.FirstOrDefault(entry => entry.Kind == kind) is not { } active)
+        {
+            return null;
+        }
+
+        var change = new CombatConditionChange(kind, conditions, conditions.Remove(active));
+        ReplaceParticipant(participant, participant with { Conditions = change.After });
+        return new CombatTurnCommand(Id, requestId, CombatTurnAction.RemoveCondition, executedAt, turn, turn,
+            target, null, null, condition: change);
+    }
+
     internal NpcAttackPreview? PreviewNpcAttack(int sequenceIndex, Guid targetCombatantId, int seed, IReadOnlyList<NpcAttackAdjustment?> adjustments)
     {
         if (SelectNpcAttack(sequenceIndex, targetCombatantId) is not { } selection)
@@ -221,22 +239,40 @@ internal sealed class Combat
         }
 
         HitPointChange? reversed = null;
-        if (original is { Target: Guid target, HitPoints: { } hitPoints })
+        CombatConditionChange? reversedCondition = null;
+        if (original.HitPoints is not null || original.Condition is not null)
         {
-            var participant = Participants.FirstOrDefault(entry => entry.Id == target);
-            if (participant is null || participant.CurrentHitPoints != hitPoints.AfterCurrent ||
-                participant.TemporaryHitPoints != hitPoints.AfterTemporary)
+            var participant = Participants.FirstOrDefault(entry => entry.Id == original.Target);
+            if (participant is null)
             {
                 return null;
             }
-            reversed = hitPoints with
+            var restoredParticipant = participant;
+            if (original.HitPoints is { } hitPoints)
             {
-                BeforeCurrent = hitPoints.AfterCurrent,
-                BeforeTemporary = hitPoints.AfterTemporary,
-                AfterCurrent = hitPoints.BeforeCurrent,
-                AfterTemporary = hitPoints.BeforeTemporary
-            };
-            ApplyHitPointChange(participant, reversed);
+                if (participant.CurrentHitPoints != hitPoints.AfterCurrent || participant.TemporaryHitPoints != hitPoints.AfterTemporary)
+                {
+                    return null;
+                }
+                reversed = hitPoints with
+                {
+                    BeforeCurrent = hitPoints.AfterCurrent,
+                    BeforeTemporary = hitPoints.AfterTemporary,
+                    AfterCurrent = hitPoints.BeforeCurrent,
+                    AfterTemporary = hitPoints.BeforeTemporary
+                };
+                restoredParticipant = WithHitPointChange(restoredParticipant, reversed);
+            }
+            if (original.Condition is { } condition)
+            {
+                if (!(participant.Conditions ?? []).SequenceEqual(condition.After ?? []))
+                {
+                    return null;
+                }
+                reversedCondition = condition with { Before = condition.After, After = condition.Before };
+                restoredParticipant = restoredParticipant with { Conditions = reversedCondition.After };
+            }
+            ReplaceParticipant(participant, restoredParticipant);
         }
         else
         {
@@ -246,7 +282,7 @@ internal sealed class Combat
         var restoredTurn = original.BeforeTurn ?? turn;
         TurnState = restoredTurn;
         return new CombatTurnCommand(Id, requestId, CombatTurnAction.Undo, executedAt, turn, restoredTurn,
-            original.Target, null, null, reversed, undoneSequence: command.Sequence);
+            original.Target, null, null, reversed, undoneSequence: command.Sequence, condition: reversedCondition);
     }
 
     private static HitPointChange? CalculateNpcAttackDamage(CombatantSnapshot target, int amount)
@@ -263,11 +299,21 @@ internal sealed class Combat
 
     private void ApplyHitPointChange(CombatantSnapshot participant, HitPointChange change)
     {
-        Participants = Participants.Replace(participant, participant with
+        ReplaceParticipant(participant, WithHitPointChange(participant, change));
+    }
+
+    private static CombatantSnapshot WithHitPointChange(CombatantSnapshot participant, HitPointChange change)
+    {
+        return participant with
         {
             CurrentHitPoints = change.AfterCurrent,
             TemporaryHitPoints = change.AfterTemporary
-        });
+        };
+    }
+
+    private void ReplaceParticipant(CombatantSnapshot previous, CombatantSnapshot updated)
+    {
+        Participants = Participants.Replace(previous, updated);
         Version = Guid.NewGuid();
     }
 
@@ -292,4 +338,4 @@ internal readonly record struct StartingHitPoints(int? Current, int? Temporary);
 
 internal sealed record CombatantSnapshot(Guid Id, Guid SourceParticipantId, Guid SourceTemplateId, string Kind,
     int Number, string Color, string Name, CombatStatistics Statistics, int CurrentHitPoints, int TemporaryHitPoints,
-    ImmutableArray<AttackSequence> AttackSequences);
+    ImmutableArray<AttackSequence> AttackSequences, ImmutableArray<AppliedCondition>? Conditions = null);

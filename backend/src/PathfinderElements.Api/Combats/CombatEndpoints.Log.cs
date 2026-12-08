@@ -61,6 +61,7 @@ internal static partial class CombatEndpoints
                 command.Change.AfterOrder,
                 command.Change.Target,
                 command.Change.HitPoints,
+                condition = command.Change.Condition is { } condition ? new { condition.Kind, condition.IsApplied } : null,
                 command.Change.AttackSequenceName,
                 undoneSequence = command.Change.UndoneSequence?.ToString(CultureInfo.InvariantCulture),
                 canUndo = command.Sequence == undoableSequence,
@@ -78,6 +79,7 @@ internal static partial class CombatEndpoints
         {
             CombatTurnAction.HitPoints => "hitPoints",
             CombatTurnAction.PlayerDamage => "playerDamage",
+            CombatTurnAction.RemoveCondition => "removeCondition",
             CombatTurnAction.NpcAttack => "npcAttack",
             CombatTurnAction.Undo => "undo",
             CombatTurnAction.Next => "next",

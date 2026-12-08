@@ -77,6 +77,10 @@ internal static partial class CombatEndpoints
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["command"] = ["invalidHitPointChange"] });
             }
         }
+        else if (action == CombatTurnAction.RemoveCondition)
+        {
+            command = combat.RemoveCondition(request.RequestId, UtcNow(), request.CombatantId!.Value, request.Condition!);
+        }
         else
         {
             command = combat.ChangeTurn(request.RequestId, UtcNow(), action.Value, request.CombatantId,
@@ -95,6 +99,10 @@ internal static partial class CombatEndpoints
 
     private static CombatTurnAction? ParseTurnAction(TurnRequest request, long? undoSequence)
     {
+        if (request.Action != "removeCondition" && request.Condition is not null)
+        {
+            return null;
+        }
         if (request.Action != "undo" && request.UndoSequence is not null)
         {
             return null;
@@ -125,6 +133,8 @@ internal static partial class CombatEndpoints
 
         return request.Action switch
         {
+            "removeCondition" when request.CombatantId is Guid target && target != Guid.Empty && request.Order is null
+                && request.Condition is { Length: > 0 and <= 64 } => CombatTurnAction.RemoveCondition,
             "undo" when request.CombatantId is null && request.Order is null && undoSequence is not null =>
                 CombatTurnAction.Undo,
             "npcAttack" when request.CombatantId is null && request.Order is null
@@ -152,5 +162,6 @@ internal static partial class CombatEndpoints
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     internal sealed record TurnRequest(Guid RequestId, string? Action, Guid? CombatantId, Guid[]? Order,
-        string? ActionDescription, string? Trigger, string? Operation, int? Amount, string? ConfirmationToken, string? UndoSequence);
+        string? ActionDescription, string? Trigger, string? Operation, int? Amount, string? ConfirmationToken, string? UndoSequence,
+        string? Condition);
 }
