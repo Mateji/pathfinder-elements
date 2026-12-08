@@ -59,14 +59,39 @@ public sealed class NpcAttackPreviewTests
         Assert.True(roll.NonlethalMinimum);
     }
 
+    [Fact]
+    public void CorrectingOneAttackReusesItsExistingDamageDiceAndKeepsOtherRollsStable()
+    {
+        var (attacker, target, sequence) = CreateSequence([Bite, Bite], TargetStatistics);
+        var initial = Assert.IsType<NpcAttackPreview>(NpcAttackPreview.RollFromSeed(attacker, target, sequence, 73,
+            [new(0, 18, null, 3), new(1, 18, null, 3)]));
+        var corrected = Assert.IsType<NpcAttackPreview>(NpcAttackPreview.RollFromSeed(attacker, target, sequence, 73,
+            [new(0, 20, 20, -50), new(1, 18, null, 3)]));
+
+        Assert.Equal("hit", initial.Attacks[0].Outcome);
+        Assert.Equal("critical", corrected.Attacks[0].Outcome);
+        Assert.Equal(-30L, corrected.Attacks[0].Confirmation!.Total);
+        Assert.Equal(initial.Attacks[0].Damage[0].RollTotals[0], corrected.Attacks[0].Damage[0].RollTotals[0]);
+        Assert.Equal(2, corrected.Attacks[0].Damage[0].RollTotals.Length);
+        Assert.Equal(initial.Attacks[0].Damage[1].RollTotals.ToArray(), corrected.Attacks[0].Damage[1].RollTotals.ToArray());
+        Assert.Equal(initial.Attacks[1].Roll, corrected.Attacks[1].Roll);
+        Assert.Equal(initial.Attacks[1].Damage[0].RollTotals.ToArray(), corrected.Attacks[1].Damage[0].RollTotals.ToArray());
+    }
+
+    [Fact]
+    public void RejectsInvalidDiceAndMultipleAdjustmentsForOneStep()
+    {
+        var (attacker, target, sequence) = CreateSequence([Bite, Bite], TargetStatistics);
+        Assert.Null(NpcAttackPreview.RollFromSeed(attacker, target, sequence, 73, [new(0, 21, null, null)]));
+        Assert.Null(NpcAttackPreview.RollFromSeed(attacker, target, sequence, 73, [new(2, null, null, null)]));
+        Assert.Null(NpcAttackPreview.RollFromSeed(attacker, target, sequence, 73, [new(0, null, null, 1), new(0, 1, null, null)]));
+    }
+
     private static NpcAttackPreview Preview(AttackDefinition[] attacks, int[] dice, CombatStatistics defense)
     {
-        var target = new CombatantSnapshot(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "characters", 2, "#000000",
-            "Scout", defense, 12, 0, []);
-        var sequence = new AttackSequence("Sequence", [.. attacks]);
-        var attacker = target with { Id = Guid.NewGuid(), Kind = "monsters", Name = "Goblin", Number = 1, AttackSequences = [sequence] };
+        var (attacker, target, sequence) = CreateSequence(attacks, defense);
         var remaining = new Queue<int>(dice);
-        var preview = NpcAttackPreview.Roll(attacker, target, sequence, sides =>
+        var preview = NpcAttackPreview.Roll(attacker, target, sequence, (_, _, sides) =>
         {
             var value = remaining.Dequeue();
             Assert.InRange(value, 1, sides);
@@ -74,5 +99,15 @@ public sealed class NpcAttackPreviewTests
         });
         Assert.Empty(remaining);
         return preview;
+    }
+
+    private static (CombatantSnapshot Attacker, CombatantSnapshot Target, AttackSequence Sequence) CreateSequence(
+        AttackDefinition[] attacks, CombatStatistics defense)
+    {
+        var target = new CombatantSnapshot(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "characters", 2, "#000000",
+            "Scout", defense, 12, 0, []);
+        var sequence = new AttackSequence("Sequence", [.. attacks]);
+        var attacker = target with { Id = Guid.NewGuid(), Kind = "monsters", Name = "Goblin", Number = 1, AttackSequences = [sequence] };
+        return (attacker, target, sequence);
     }
 }

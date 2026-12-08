@@ -29,15 +29,31 @@ internal static partial class CombatEndpoints
             return Results.Conflict(new { code = "turnNotAvailable" });
         }
 
-        var preview = combat.PreviewNpcAttack(request.SequenceIndex, request.TargetCombatantId);
+        var proof = new NpcAttackProof(combat.Id, combat.Version, request.SequenceIndex, request.TargetCombatantId, null);
+        if (request.PreviewToken is { } previewToken)
+        {
+            var existing = ReadNpcAttackProof(protection, previewToken, combat);
+            if (existing is not { Amount: null, RollSeed: not null } || existing.SequenceIndex != request.SequenceIndex ||
+                existing.TargetCombatantId != request.TargetCombatantId)
+            {
+                return InvalidNpcAttackPreview();
+            }
+            proof = existing;
+        }
+        else if (request.Adjustments is { Length: > 0 })
+        {
+            return InvalidNpcAttackPreview();
+        }
+
+        var seed = proof.RollSeed ?? RandomNumberGenerator.GetInt32(int.MaxValue);
+        var preview = combat.PreviewNpcAttack(request.SequenceIndex, request.TargetCombatantId, seed, request.Adjustments ?? []);
         if (preview is null)
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["attack"] = ["invalidNpcAttackPreview"] });
+            return InvalidNpcAttackPreview();
         }
         context.Response.Headers.CacheControl = "no-store";
-        var proof = new NpcAttackProof(combat.Id, combat.Version, request.SequenceIndex, request.TargetCombatantId, null);
         return Results.Ok(new { preview.AttackerId, preview.TargetId, preview.SequenceName, preview.Attacks,
-            PreviewToken = ProtectNpcAttack(protection, proof) });
+            PreviewToken = ProtectNpcAttack(protection, proof with { RollSeed = seed }) });
     }
 
     private static async Task<IResult> ReviewNpcAttackAsync(Guid id, NpcAttackReviewRequest request, HttpContext context,
@@ -73,6 +89,11 @@ internal static partial class CombatEndpoints
         return Results.ValidationProblem(new Dictionary<string, string[]> { ["attack"] = ["invalidNpcAttackReview"] });
     }
 
+    private static IResult InvalidNpcAttackPreview()
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]> { ["attack"] = ["invalidNpcAttackPreview"] });
+    }
+
     private static string ProtectNpcAttack(IDataProtectionProvider protection, NpcAttackProof proof)
     {
         return protection.CreateProtector(NpcAttackPurpose).Protect(JsonSerializer.Serialize(proof));
@@ -98,11 +119,12 @@ internal static partial class CombatEndpoints
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     [JsonNumberHandling(JsonNumberHandling.Strict)]
-    internal sealed record NpcAttackPreviewRequest([property: JsonRequired] int SequenceIndex, Guid TargetCombatantId);
+    internal sealed record NpcAttackPreviewRequest([property: JsonRequired] int SequenceIndex, Guid TargetCombatantId,
+        string? PreviewToken, NpcAttackAdjustment?[]? Adjustments);
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     [JsonNumberHandling(JsonNumberHandling.Strict)]
     internal sealed record NpcAttackReviewRequest(string? PreviewToken, [property: JsonRequired] int Amount);
 
-    private sealed record NpcAttackProof(Guid CombatId, Guid Version, int SequenceIndex, Guid TargetCombatantId, int? Amount);
+    private sealed record NpcAttackProof(Guid CombatId, Guid Version, int SequenceIndex, Guid TargetCombatantId, int? Amount, int? RollSeed = null);
 }

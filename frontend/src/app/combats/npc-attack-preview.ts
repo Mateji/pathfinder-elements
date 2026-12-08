@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '../i18n/i18n.service';
-import type { CombatantSnapshot, NpcAttackPreview, NpcAttackReview } from './combat-api';
+import type { CombatantSnapshot, NpcAttackAdjustment, NpcAttackPreview, NpcAttackReview } from './combat-api';
 import { CombatStore } from './combat-store';
+
+type AdjustmentField = 'attackDie' | 'confirmationDie' | 'attackBonus';
 
 @Component({
     selector: 'app-npc-attack-preview',
@@ -17,6 +19,8 @@ import { CombatStore } from './combat-store';
         form { display: grid; gap: 12px; }
         select, input { min-width: 0; }
         .actions { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+        .adjustment-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 8px; }
+        summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
         .review { margin-block-start: 16px; }
         ol { padding-inline-start: 1.5rem; }
         ol > li { padding-block: 10px 6px; border-block-start: 1px solid var(--library-border); }
@@ -36,6 +40,13 @@ export class NpcAttackPreviewDialog {
     readonly damageAmount = signal<number | null>(null);
     readonly review = signal<NpcAttackReview | null>(null);
     readonly confirming = signal(false);
+    readonly adjustments = signal<ReadonlyMap<number, NpcAttackAdjustment>>(new Map());
+    readonly adjustmentsPending = signal(false);
+    readonly validAdjustments = computed(() => [...this.adjustments().values()].every((adjustment) =>
+        this.isOptionalIntegerInRange(adjustment.attackDie, 1, 20) &&
+        this.isOptionalIntegerInRange(adjustment.confirmationDie, 1, 20) &&
+        this.isOptionalIntegerInRange(adjustment.attackBonus, -2147483648, 2147483647)
+    ));
     readonly targets = computed(() => this.participants().filter((participant) => participant.id !== this.actor().id));
     readonly selectedTarget = computed(() => this.targets().find((participant) => participant.id === this.targetId()));
     readonly validDamage = computed(() => {
@@ -60,8 +71,7 @@ export class NpcAttackPreviewDialog {
         this.clearResult();
         const preview = await this.store.previewNpcAttack({ sequenceIndex, targetCombatantId: target.id });
         if (preview) {
-            this.damageAmount.set(preview.attacks.reduce((total, attack) => total + attack.damageTotal, 0));
-            this.result.set(preview);
+            this.showResult(preview);
         }
     }
 
@@ -69,6 +79,34 @@ export class NpcAttackPreviewDialog {
         this.result.set(null);
         this.review.set(null);
         this.damageAmount.set(null);
+        this.adjustments.set(new Map());
+        this.adjustmentsPending.set(false);
+    }
+
+    editAdjustment(attackIndex: number, field: AdjustmentField, value: number | null): void {
+        this.adjustments.update((adjustments) => new Map(adjustments).set(attackIndex, {
+            ...adjustments.get(attackIndex), attackIndex, [field]: value
+        }));
+        this.adjustmentsPending.set(true);
+        this.review.set(null);
+    }
+
+    async recalculate(): Promise<void> {
+        const preview = this.result();
+        const sequenceIndex = this.sequenceIndex();
+        if (!preview || sequenceIndex === null || !this.adjustmentsPending() || !this.validAdjustments() ||
+            this.store.busy() || this.store.feedback() === 'stale') {
+            return;
+        }
+
+        const revised = await this.store.previewNpcAttack({
+            sequenceIndex, targetCombatantId: preview.targetId, previewToken: preview.previewToken,
+            adjustments: [...this.adjustments().values()]
+        });
+        if (revised) {
+            this.showResult(revised);
+            this.adjustmentsPending.set(false);
+        }
     }
 
     editDamage(amount: number | null): void {
@@ -79,7 +117,8 @@ export class NpcAttackPreviewDialog {
     async reviewDamage(): Promise<void> {
         const preview = this.result();
         const amount = this.damageAmount();
-        if (!preview || amount === null || !this.validDamage() || this.store.busy() || this.store.feedback() === 'stale') {
+        if (!preview || amount === null || !this.validDamage() || this.adjustmentsPending() || this.store.busy() ||
+            this.store.feedback() === 'stale') {
             return;
         }
         this.review.set(await this.store.reviewNpcAttack(preview.previewToken, amount));
@@ -87,7 +126,7 @@ export class NpcAttackPreviewDialog {
 
     async confirmAttack(dialog: HTMLDialogElement): Promise<void> {
         const review = this.review();
-        if (!review || this.store.busy() || this.store.feedback() === 'stale') {
+        if (!review || this.adjustmentsPending() || this.store.busy() || this.store.feedback() === 'stale') {
             return;
         }
         this.confirming.set(true);
@@ -98,5 +137,14 @@ export class NpcAttackPreviewDialog {
         } finally {
             this.confirming.set(false);
         }
+    }
+
+    private showResult(preview: NpcAttackPreview): void {
+        this.damageAmount.set(preview.attacks.reduce((total, attack) => total + attack.damageTotal, 0));
+        this.result.set(preview);
+    }
+
+    private isOptionalIntegerInRange(value: number | null | undefined, minimum: number, maximum: number): boolean {
+        return value === null || value === undefined || (Number.isInteger(value) && value >= minimum && value <= maximum);
     }
 }

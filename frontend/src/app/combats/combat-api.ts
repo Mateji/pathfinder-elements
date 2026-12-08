@@ -89,6 +89,15 @@ export interface VersionedCombat {
 export interface NpcAttackPreviewRequest {
     sequenceIndex: number;
     targetCombatantId: string;
+    previewToken?: string;
+    adjustments?: NpcAttackAdjustment[];
+}
+
+export interface NpcAttackAdjustment {
+    attackIndex: number;
+    attackDie?: number | null;
+    confirmationDie?: number | null;
+    attackBonus?: number | null;
 }
 
 interface AttackRoll {

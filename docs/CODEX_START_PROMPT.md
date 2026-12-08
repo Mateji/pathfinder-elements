@@ -44,7 +44,7 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt laufende Kämpfe. Die Kampfansicht zeigt die bestätigten Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
 | M5 · Manueller TP-Editor | Nach bestätigter Initiative kann der GM je Figur Schaden, Heilung und TP-Korrekturen bestätigen. Der TP-Stand und der Eintrag mit Ziel und beiden TP-Ständen werden zusammen gespeichert. |
 | M5 · SC-Schadenseingabe | Während des Zugs eines SC kann der GM eine andere Figur auswählen und gemeldeten Schaden bestätigen. Im Kampfprotokoll stehen SC, Ziel und beide TP-Stände. |
-| M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und eine andere Figur. Er kann den gewürfelten Gesamtschaden korrigieren, beide TP-Stände prüfen und den Angriff bestätigen. Das private Protokoll enthält das bestätigte Ergebnis. |
+| M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und eine andere Figur. Er kann die W20-Werte und den Angriffsbonus je Schritt sowie den Gesamtschaden korrigieren, beide TP-Stände prüfen und den Angriff bestätigen. Das private Protokoll enthält das bestätigte Ergebnis. |
 | M5 · Undo | Der GM kann im laufenden Kampf den jüngsten rücknehmbaren Protokolleintrag einmal zurücknehmen. Das Log referenziert den ursprünglichen Befehl. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
@@ -59,7 +59,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Weitere NSC-Sonderfälle und Korrekturen einzelner Würfe bleiben offen. Für den SC-Dialog gelten OQ-18 und OQ-04. Die ausstehende Build-, Test- und Browserabnahme umfasst die NSC- und Undo-Änderungen. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
+Weitere NSC-Sonderfälle bleiben in OQ-03 offen. Für den SC-Dialog gelten OQ-18 und OQ-04. Die ausstehende Build-, Test- und Browserabnahme umfasst die NSC- und Undo-Änderungen. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 

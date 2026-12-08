@@ -102,7 +102,7 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 
 - [x] Aktuelle/maximale/temporäre/negative HP, Heilung und direkter HP-Editor.
 - [ ] PC-Aktion: Zielwahl und bestätigter Schaden umgesetzt. Zustände und weiterer Dialogumfang offen (OQ-04, OQ-18).
-- [ ] NPC-Aktion: Vorschau, manuelle Schadenskorrektur und Bestätigung einer Sequenz gegen ein Ziel umgesetzt (D-038). Anpassungen einzelner Würfe und Modifikatoren sowie Sonderfälle bleiben offen (OQ-03).
+- [ ] NPC-Aktion: Vorschau, Korrektur von Angriffs- und Bestätigungswürfen, Angriffsbonus und Gesamtschaden sowie Bestätigung einer Sequenz gegen ein Ziel umgesetzt (D-038). Sonderfälle bleiben offen (OQ-03).
 - [x] Jüngsten Kampfbefehl rückgängig machen, inklusive exakter Wiederherstellung und eigenem Protokolleintrag (D-039).
 - [ ] Regeltests für Angriff, Krits, Schaden und Undo; mobile Bedienung.
 
@@ -117,6 +117,8 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests, 35 Backend-Tests im .NET-10-SDK
 **NSC-Bestätigung (08.12.2026).** Der GM kann den Gesamtschaden korrigieren, die TP-Änderung für das Ziel prüfen und den Angriff bestätigen. Das private Protokoll speichert das bestätigte Ergebnis. Der Integrationstest deckt die Prüfung ohne Änderung, die Bindung an die Kampfversion und die parallele Wiederholung ab. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) · [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine)
 
 **Undo (08.12.2026).** Im Protokoll kann der GM den jüngsten rücknehmbaren Befehl einmal zurücknehmen. Das Backend stellt die TP oder den vorherigen Zugstand wieder her und erzeugt einen neuen Protokolleintrag. Der Integrationstest deckt die Rücknahme eines unterbrechenden Zugs, beide TP-Vorräte, parallele Wiederholung und den Umgang mit älteren Logeinträgen ab. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) · [HTTP-Vertrag](../backend/README.md#jüngsten-kampfbefehl-rückgängig-machen)
+
+**NSC-Wurfkorrektur (08.12.2026).** Der GM kann pro Angriff den Angriffs-W20, Bestätigungs-W20 und Gesamtbonus korrigieren. Die Vorschau berechnet den betroffenen Treffer, Krit und Schaden neu und behält die übrigen Würfe bei. Regel- und API-Tests sind ergänzt. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
 
 **Abnahme:** Gesamter Beispielkampf spielbar, beliebiger NPC-Schadenswert vor Bestätigung korrigierbar; Abbruch ohne Zustandsänderung; Undo stellt konsistent wieder her.
 

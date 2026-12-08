@@ -100,6 +100,8 @@
 
 **Akzeptanz für die NSC-Bestätigung in M5.** Der GM kann den TP-Schaden der gewürfelten Sequenz für das ausgewählte Ziel ändern und die voraussichtlichen aktuellen und temporären TP prüfen. Eine Änderung nach der Prüfung erfordert eine neue Prüfung. Abbrechen nach beiden Schritten lässt Kampf und Protokoll unverändert. Ein bestätigter Betrag von 8 ändert 2 aktuelle und 3 temporäre TP auf −3 aktuelle und 0 temporäre TP. Die parallele Wiederholung mit derselben Request-ID erzeugt einen Eintrag. Ein Prüfbeleg aus einer früheren Kampfversion wird abgelehnt. Das private Protokoll zeigt Angreifer, Ziel, Sequenz und die endgültige TP-Änderung. [HTTP-Vertrag](../backend/README.md#nsc-angriff-bestätigen)
 
+**Akzeptanz für NSC-Wurfkorrekturen in M5.** Der GM kann je Angriff den Angriffs-W20, den Bestätigungs-W20 und den Gesamt-Angriffsbonus vor der TP-Prüfung korrigieren. Eine manuelle natürliche 1 verfehlt auch bei hohem Bonus. Wird ein normaler Treffer zum bestätigten Krit, behält die Vorschau den Grundwurf und die nicht multiplizierten Anteile bei und ergänzt die zusätzlichen Schadenswürfe. Andere Schritte derselben Sequenz behalten ihre Würfe. Leere Korrekturfelder verwenden die ursprünglichen Werte. Der Dialog übernimmt bei der Neuberechnung den neuen Gesamtschaden. Danach kann der GM ihn prüfen oder manuell korrigieren. [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
+
 ## FR-06: Zustände und zeitliche Effekte
 
 - **FR-06.1 MUSS:** Gängige PF1E-Zustände anwenden, entfernen und anzeigen. Startkatalog muss vor Implementierung konkret festgelegt werden.

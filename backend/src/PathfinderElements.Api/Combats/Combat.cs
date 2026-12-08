@@ -161,15 +161,14 @@ internal sealed class Combat
         return new CombatTurnCommand(Id, requestId, action, executedAt, turn, turn, target, null, null, change);
     }
 
-    internal NpcAttackPreview? PreviewNpcAttack(int sequenceIndex, Guid targetCombatantId)
+    internal NpcAttackPreview? PreviewNpcAttack(int sequenceIndex, Guid targetCombatantId, int seed, IReadOnlyList<NpcAttackAdjustment?> adjustments)
     {
         if (SelectNpcAttack(sequenceIndex, targetCombatantId) is not { } selection)
         {
             return null;
         }
 
-        return NpcAttackPreview.Roll(selection.Attacker, selection.Target, selection.Sequence,
-            static sides => RandomNumberGenerator.GetInt32(1, sides + 1));
+        return NpcAttackPreview.RollFromSeed(selection.Attacker, selection.Target, selection.Sequence, seed, adjustments);
     }
 
     internal HitPointChange? ReviewNpcAttack(int sequenceIndex, Guid targetCombatantId, int amount)

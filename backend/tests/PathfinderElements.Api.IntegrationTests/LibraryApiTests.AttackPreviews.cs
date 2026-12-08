@@ -58,6 +58,21 @@ public sealed partial class LibraryApiTests
         Assert.Equal(ExampleSequences[0].Attacks.Select(step => step.Name),
             result.GetProperty("attacks").EnumerateArray().Select(step => step.GetProperty("name").GetString()!));
         var previewToken = result.GetProperty("previewToken").GetString()!;
+        var correction = new
+        {
+            request.sequenceIndex, request.targetCombatantId, previewToken,
+            adjustments = new[] { new { attackIndex = 0, attackDie = 1, attackBonus = 100 } }
+        };
+        using var changedSequence = await SendAsync(client, HttpMethod.Post, url, correction with { sequenceIndex = 1 }, csrf, tag);
+        Assert.Equal(HttpStatusCode.BadRequest, changedSequence.StatusCode);
+        using var adjusted = await SendAsync(client, HttpMethod.Post, url, correction, csrf, tag);
+        Assert.Equal(HttpStatusCode.OK, adjusted.StatusCode);
+        var adjustedResult = await adjusted.Content.ReadFromJsonAsync<JsonElement>();
+        var adjustedSteps = adjustedResult.GetProperty("attacks");
+        Assert.Equal("miss", adjustedSteps[0].GetProperty("outcome").GetString());
+        Assert.Equal(100, adjustedSteps[0].GetProperty("attackBonus").GetInt32());
+        Assert.Equal(result.GetProperty("attacks")[1].GetRawText(), adjustedSteps[1].GetRawText());
+        var adjustedToken = adjustedResult.GetProperty("previewToken").GetString()!;
 
         var reviewUrl = $"{combatPath}/attack-review";
         var commandUrl = $"{combatPath}/turn-commands";
@@ -66,7 +81,7 @@ public sealed partial class LibraryApiTests
         Assert.Equal(HttpStatusCode.BadRequest, noReview.StatusCode);
         using var invalidReview = await SendAsync(client, HttpMethod.Post, reviewUrl, new { previewToken, amount = -1 }, csrf, tag);
         Assert.Equal(HttpStatusCode.BadRequest, invalidReview.StatusCode);
-        using var reviewed = await SendAsync(client, HttpMethod.Post, reviewUrl, new { previewToken, amount = 8 }, csrf, tag);
+        using var reviewed = await SendAsync(client, HttpMethod.Post, reviewUrl, new { previewToken = adjustedToken, amount = 8 }, csrf, tag);
         Assert.Equal(HttpStatusCode.OK, reviewed.StatusCode);
         var review = await reviewed.Content.ReadFromJsonAsync<JsonElement>();
         var projected = review.GetProperty("hitPoints");

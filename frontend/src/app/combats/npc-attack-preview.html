@@ -47,7 +47,8 @@
     @if (result(); as rolled) {
         <section aria-live="polite" [attr.aria-label]="preview.result">
             <ol>
-                @for (step of rolled.attacks; track $index) {
+                @for (step of rolled.attacks; track $index; let attackIndex = $index) {
+                    @let adjustment = adjustments().get(attackIndex);
                     <li>
                         <h3>{{ step.name }} · {{ preview.outcome[step.outcome] }}</h3>
                         <p>{{ preview.attackRoll(step.roll.die, step.attackBonus, step.roll.total) }} ·
@@ -67,22 +68,56 @@
                         @if (step.notes) {
                             <p>{{ step.notes }}</p>
                         }
+                        <details>
+                            <summary>{{ preview.adjustStep }}</summary>
+                            <div class="adjustment-fields">
+                                <label class="form-field">
+                                    {{ preview.attackDie }}
+                                    <input type="number" min="1" max="20" step="1" [placeholder]="step.roll.die.toString()"
+                                        [ngModel]="adjustment?.attackDie ?? null" [disabled]="store.busy()"
+                                        (ngModelChange)="editAdjustment(attackIndex, 'attackDie', $event)" />
+                                </label>
+                                <label class="form-field">
+                                    {{ preview.confirmationDie }}
+                                    <input type="number" min="1" max="20" step="1" [placeholder]="step.confirmation?.die.toString() ?? ''"
+                                        [ngModel]="adjustment?.confirmationDie ?? null" [disabled]="store.busy()"
+                                        (ngModelChange)="editAdjustment(attackIndex, 'confirmationDie', $event)" />
+                                </label>
+                                <label class="form-field">
+                                    {{ preview.attackBonus }}
+                                    <input type="number" min="-2147483648" max="2147483647" step="1" [placeholder]="step.attackBonus.toString()"
+                                        [ngModel]="adjustment?.attackBonus ?? null" [disabled]="store.busy()"
+                                        (ngModelChange)="editAdjustment(attackIndex, 'attackBonus', $event)" />
+                                </label>
+                            </div>
+                            <p>{{ preview.adjustHelp }}</p>
+                        </details>
                     </li>
                 }
             </ol>
         </section>
+        @if (adjustmentsPending()) {
+            @if (!validAdjustments()) {
+                <p role="alert">{{ preview.invalidAdjustments }}</p>
+            }
+            <p>{{ preview.recalculateHelp }}</p>
+            <button type="button" class="primary-button" [disabled]="store.busy() || !validAdjustments() || feedback === 'stale'"
+                (click)="recalculate()">{{ preview.recalculate }}</button>
+        }
         <form class="review" (ngSubmit)="reviewDamage()" [attr.aria-busy]="store.busy()">
             <label class="form-field">
                 {{ preview.finalDamage }}
                 <input type="number" name="finalDamage" min="0" max="2147483647" step="1" required
-                    [ngModel]="damageAmount()" (ngModelChange)="editDamage($event)" [disabled]="store.busy()"
+                    [ngModel]="damageAmount()" (ngModelChange)="editDamage($event)" [disabled]="store.busy() || adjustmentsPending()"
                     [attr.aria-invalid]="damageAmount() !== null && !validDamage()" />
             </label>
             @if (damageAmount() !== null && !validDamage()) {
                 <p>{{ m.invalidTemporary }}</p>
             }
             <div class="actions">
-                <button type="submit" [disabled]="store.busy() || !validDamage() || feedback === 'stale'">{{ preview.review }}</button>
+                <button type="submit" [disabled]="store.busy() || adjustmentsPending() || !validDamage() || feedback === 'stale'">
+                    {{ preview.review }}
+                </button>
             </div>
         </form>
         @if (review(); as checked) {
