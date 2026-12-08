@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. In M5 sind der manuelle TP-Editor, die SC-Schadenseingabe mit Zielwahl und die NSC-Angriffsvorschau umgesetzt. Weitere Schritte für Kampfaktionen und Undo stehen in der Roadmap. [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo)
+**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. In M5 sind der manuelle TP-Editor, die SC-Schadenseingabe und NSC-Angriffe mit GM-Bestätigung für ein Ziel umgesetzt. Weitere Schritte für Kampfaktionen und Undo stehen in der Roadmap. [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo)
 
 ## Repository übernehmen
 
@@ -21,10 +21,10 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-Der manuelle TP-Editor, die SC-Schadenseingabe und die NSC-Angriffsvorschau
-sind umgesetzt. Build und Tests der Vorschau sind auf Wunsch zurückgestellt.
-Kläre vor der NSC-Bestätigung OQ-03 und OQ-19 sowie bei SC-Erweiterungen OQ-18
-und für Zustände OQ-04. Wähle einen kleinen Umsetzungsschritt.
+Der manuelle TP-Editor, die SC-Schadenseingabe und die NSC-Bestätigung für ein
+Ziel sind umgesetzt. Build und Tests der NSC-Änderungen sind auf Wunsch
+zurückgestellt. Kläre vor Undo OQ-06, bei SC-Erweiterungen OQ-18 und für
+Zustände OQ-04. Wähle einen kleinen Umsetzungsschritt.
 Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
 
@@ -44,7 +44,7 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt laufende Kämpfe. Die Kampfansicht zeigt die bestätigten Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
 | M5 · Manueller TP-Editor | Nach bestätigter Initiative kann der GM je Figur Schaden, Heilung und TP-Korrekturen bestätigen. Der TP-Stand und der Eintrag mit Ziel und beiden TP-Ständen werden zusammen gespeichert. |
 | M5 · SC-Schadenseingabe | Während des Zugs eines SC kann der GM eine andere Figur auswählen und gemeldeten Schaden bestätigen. Im Kampfprotokoll stehen SC, Ziel und beide TP-Stände. |
-| M5 · NSC-Angriffsvorschau | Während des Zugs eines NSC wählt der GM eine gespeicherte Angriffssequenz und eine andere Figur. Die Vorschau zeigt Treffer, Kritbestätigung und Schaden je Schritt. |
+| M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und eine andere Figur. Er kann den gewürfelten Gesamtschaden korrigieren, beide TP-Stände prüfen und den Angriff bestätigen. Das private Protokoll enthält das bestätigte Ergebnis. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -58,7 +58,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Die NSC-Angriffsvorschau ist umgesetzt. Der nächste Schritt ist die GM-Bestätigung mit Korrekturmöglichkeit. OQ-03 grenzt die unterstützten Sonderfälle ab, OQ-19 die Protokollierung. Für den SC-Dialog bleiben OQ-18 und OQ-04 offen. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
+Die GM-Bestätigung einer NSC-Sequenz gegen ein Ziel folgt D-038. Weitere NSC-Sonderfälle und Korrekturen einzelner Würfe bleiben offen. Für den SC-Dialog gelten OQ-18 und OQ-04, für Undo OQ-06. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 

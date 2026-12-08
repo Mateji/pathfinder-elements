@@ -25,8 +25,9 @@ const english = {
         amount: 'Damage reported by the player', confirm: 'Confirm damage'
     },
     npcAttack: {
-        title: 'NPC attack preview', sequence: 'Attack sequence', chooseSequence: 'Choose an attack sequence',
-        roll: 'Roll attack', close: 'Close preview', result: 'Attack results',
+        title: 'NPC attack', sequence: 'Attack sequence', chooseSequence: 'Choose an attack sequence',
+        roll: 'Roll attack', close: 'Cancel attack', result: 'Attack results',
+        finalDamage: 'Final HP damage', review: 'Review HP change', confirm: 'Confirm attack',
         armorClass: 'AC', touchArmorClass: 'Touch AC', confirmation: 'Critical confirmation',
         attackRoll: (die: number, bonus: number, total: number) => `d20 ${die} ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)} = ${total}`,
         outcome: { miss: 'Miss', hit: 'Hit', critical: 'Critical hit' },
@@ -44,13 +45,15 @@ const english = {
     initiativeSaveFailed: 'Could not save initiative. Check the results and try again.',
     turnSaveFailed: 'Could not save the turn change. Try again.',
     attackPreviewFailed: 'Could not roll the attack. Try again.',
+    attackReviewFailed: 'Could not calculate the HP change. Check the damage or roll the attack again.',
     activeCombats: 'Active combats',
     loadCurrent: 'Load current combat',
     log: {
         title: 'Combat log', loading: 'Loading combat log…', failed: 'Could not load the combat log.',
         older: 'Load older entries', confirmed: 'Initiative confirmed',
         actions: {
-            hitPoints: 'HP changed', playerDamage: 'PC attack', next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
+            hitPoints: 'HP changed', playerDamage: 'PC attack', npcAttack: 'NPC attack confirmed',
+            next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
             delay: 'Delayed', ready: 'Action readied', resumeDelay: 'Delay ended', triggerReady: 'Readied action triggered'
         }
     },
@@ -123,8 +126,9 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             amount: 'Vom Spieler gemeldeter Schaden', confirm: 'Schaden bestätigen'
         },
         npcAttack: {
-            title: 'NSC-Angriffsvorschau', sequence: 'Angriffssequenz', chooseSequence: 'Angriffssequenz auswählen',
-            roll: 'Angriff würfeln', close: 'Vorschau schließen', result: 'Angriffsergebnisse',
+            title: 'NSC-Angriff', sequence: 'Angriffssequenz', chooseSequence: 'Angriffssequenz auswählen',
+            roll: 'Angriff würfeln', close: 'Angriff abbrechen', result: 'Angriffsergebnisse',
+            finalDamage: 'Endgültiger TP-Schaden', review: 'TP-Änderung prüfen', confirm: 'Angriff bestätigen',
             armorClass: 'RK', touchArmorClass: 'Berührungs-RK', confirmation: 'Kritbestätigung',
             attackRoll: (die, bonus, total) => `W20 ${die} ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)} = ${total}`,
             outcome: { miss: 'Verfehlt', hit: 'Treffer', critical: 'Kritischer Treffer' },
@@ -142,13 +146,15 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         initiativeSaveFailed: 'Die Initiative konnte nicht gespeichert werden. Prüfe die Ergebnisse und versuche es erneut.',
         turnSaveFailed: 'Der Zugwechsel konnte nicht gespeichert werden. Versuche es erneut.',
         attackPreviewFailed: 'Der Angriff konnte nicht gewürfelt werden. Versuche es erneut.',
+        attackReviewFailed: 'Die TP-Änderung konnte nicht berechnet werden. Prüfe den Schaden oder würfle den Angriff erneut.',
         activeCombats: 'Laufende Kämpfe',
         loadCurrent: 'Aktuellen Kampfstand laden',
         log: {
             title: 'Kampfprotokoll', loading: 'Kampfprotokoll wird geladen…', failed: 'Das Kampfprotokoll konnte nicht geladen werden.',
             older: 'Ältere Einträge laden', confirmed: 'Initiative bestätigt',
             actions: {
-                hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
+                hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', npcAttack: 'NSC-Angriff bestätigt',
+                next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
                 delay: 'Abgewartet', ready: 'Aktion bereitgehalten', resumeDelay: 'Abwarten beendet', triggerReady: 'Bereitgehaltene Aktion ausgelöst'
             }
         },

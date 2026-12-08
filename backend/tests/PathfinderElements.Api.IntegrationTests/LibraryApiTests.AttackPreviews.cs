@@ -8,7 +8,7 @@ namespace PathfinderElements.Api.IntegrationTests;
 public sealed partial class LibraryApiTests
 {
     [PostgreSqlFact]
-    public async Task AttackPreviewUsesTheOwnedSnapshotAndLeavesItUnchanged()
+    public async Task AttackReviewLeavesTheOwnedSnapshotUnchangedUntilTheReviewedDamageIsConfirmedOnce()
     {
         await using var factory = new LibraryApiFactory();
         var (owner, otherOwner) = await SeedUsersAsync(factory);
@@ -24,7 +24,11 @@ public sealed partial class LibraryApiTests
         var (path, prepared) = await CreateEncounterAsync(client, "Am Tor", csrf);
         prepared = await AddAsync(client, path, new { kind = "monsters", templateId = monster.Id }, prepared.Tag, csrf);
         prepared = await AddAsync(client, path, new { kind = "characters", templateId = character.Id }, prepared.Tag, csrf);
-        using var started = await SendAsync(client, HttpMethod.Post, $"{path}/combats", new { requestId = Guid.NewGuid() }, csrf, prepared.Tag);
+        using var started = await SendAsync(client, HttpMethod.Post, $"{path}/combats", new
+        {
+            requestId = Guid.NewGuid(),
+            participants = new[] { new { participantId = prepared.Detail.Participants[1].Id, currentHitPoints = 2, temporaryHitPoints = 3 } }
+        }, csrf, prepared.Tag);
         var combat = await ReadCombatAsync(started);
         var combatPath = $"/api/combats/{combat.Id}";
         var url = $"{combatPath}/attack-preview";
@@ -53,6 +57,21 @@ public sealed partial class LibraryApiTests
         Assert.Equal(target, result.GetProperty("targetId").GetGuid());
         Assert.Equal(ExampleSequences[0].Attacks.Select(step => step.Name),
             result.GetProperty("attacks").EnumerateArray().Select(step => step.GetProperty("name").GetString()!));
+        var previewToken = result.GetProperty("previewToken").GetString()!;
+
+        var reviewUrl = $"{combatPath}/attack-review";
+        var commandUrl = $"{combatPath}/turn-commands";
+        using var noReview = await SendAsync(client, HttpMethod.Post, commandUrl,
+            new { requestId = Guid.NewGuid(), action = "npcAttack", confirmationToken = previewToken }, csrf, tag);
+        Assert.Equal(HttpStatusCode.BadRequest, noReview.StatusCode);
+        using var invalidReview = await SendAsync(client, HttpMethod.Post, reviewUrl, new { previewToken, amount = -1 }, csrf, tag);
+        Assert.Equal(HttpStatusCode.BadRequest, invalidReview.StatusCode);
+        using var reviewed = await SendAsync(client, HttpMethod.Post, reviewUrl, new { previewToken, amount = 8 }, csrf, tag);
+        Assert.Equal(HttpStatusCode.OK, reviewed.StatusCode);
+        var review = await reviewed.Content.ReadFromJsonAsync<JsonElement>();
+        var projected = review.GetProperty("hitPoints");
+        Assert.Equal((2, 3, -3, 0), (projected.GetProperty("beforeCurrent").GetInt32(), projected.GetProperty("beforeTemporary").GetInt32(),
+            projected.GetProperty("afterCurrent").GetInt32(), projected.GetProperty("afterTemporary").GetInt32()));
 
         using var reopened = await client.GetAsync(combatPath);
         Assert.Equal(tag, GetTag(reopened));
@@ -61,5 +80,32 @@ public sealed partial class LibraryApiTests
         Assert.Equal(combat.Participants[1].CurrentHitPoints, reloaded.Participants[1].CurrentHitPoints);
         var log = await client.GetFromJsonAsync<JsonElement>($"{combatPath}/log");
         Assert.Empty(log.GetProperty("entries").EnumerateArray());
+
+        var command = new { requestId = Guid.NewGuid(), action = "npcAttack", confirmationToken = review.GetProperty("confirmationToken").GetString() };
+        var responses = await Task.WhenAll(SendAsync(client, HttpMethod.Post, commandUrl, command, csrf, tag),
+            SendAsync(client, HttpMethod.Post, commandUrl, command, csrf, tag));
+        foreach (var response in responses)
+        {
+            using (response)
+            {
+                var saved = await ReadCombatAsync(response);
+                Assert.Equal((-3, 0), (saved.Participants[1].CurrentHitPoints, saved.Participants[1].TemporaryHitPoints));
+                Assert.Equal(attacker, saved.Turn!.ActiveCombatantId);
+            }
+        }
+
+        using var applied = await client.GetAsync(combatPath);
+        var appliedTag = GetTag(applied);
+        Assert.NotEqual(tag, appliedTag);
+        using var reusedProof = await SendAsync(client, HttpMethod.Post, commandUrl, command with { requestId = Guid.NewGuid() }, csrf, appliedTag);
+        Assert.Equal(HttpStatusCode.BadRequest, reusedProof.StatusCode);
+        log = await client.GetFromJsonAsync<JsonElement>($"{combatPath}/log");
+        var entry = Assert.Single(log.GetProperty("entries").EnumerateArray());
+        Assert.Equal("npcAttack", entry.GetProperty("action").GetString());
+        Assert.Equal(attacker, entry.GetProperty("beforeCombatantId").GetGuid());
+        Assert.Equal(target, entry.GetProperty("target").GetGuid());
+        Assert.Equal(ExampleSequences[0].Name, entry.GetProperty("attackSequenceName").GetString());
+        Assert.Equal(8, entry.GetProperty("hitPoints").GetProperty("amount").GetInt32());
+        Assert.False(entry.TryGetProperty("attacks", out _));
     }
 }

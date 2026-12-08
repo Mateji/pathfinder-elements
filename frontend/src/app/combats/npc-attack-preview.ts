@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '../i18n/i18n.service';
-import type { CombatantSnapshot, NpcAttackPreview } from './combat-api';
+import type { CombatantSnapshot, NpcAttackPreview, NpcAttackReview } from './combat-api';
 import { CombatStore } from './combat-store';
 
 @Component({
@@ -15,8 +15,9 @@ import { CombatStore } from './combat-store';
         dialog::backdrop { background: rgb(19 36 30 / 60%); }
         h2, h3, p { margin-block: 0 8px; }
         form { display: grid; gap: 12px; }
-        select { min-width: 0; }
+        select, input { min-width: 0; }
         .actions { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+        .review { margin-block-start: 16px; }
         ol { padding-inline-start: 1.5rem; }
         ol > li { padding-block: 10px 6px; border-block-start: 1px solid var(--library-border); }
         ul { padding-inline-start: 1.25rem; margin-block-end: 8px; }
@@ -32,13 +33,20 @@ export class NpcAttackPreviewDialog {
     readonly targetId = signal('');
     readonly sequenceIndex = signal<number | null>(null);
     readonly result = signal<NpcAttackPreview | null>(null);
+    readonly damageAmount = signal<number | null>(null);
+    readonly review = signal<NpcAttackReview | null>(null);
+    readonly confirming = signal(false);
     readonly targets = computed(() => this.participants().filter((participant) => participant.id !== this.actor().id));
     readonly selectedTarget = computed(() => this.targets().find((participant) => participant.id === this.targetId()));
+    readonly validDamage = computed(() => {
+        const amount = this.damageAmount();
+        return amount !== null && Number.isInteger(amount) && amount >= 0 && amount <= 2147483647;
+    });
 
     open(dialog: HTMLDialogElement): void {
         this.targetId.set('');
         this.sequenceIndex.set(null);
-        this.result.set(null);
+        this.clearResult();
         this.store.dismissSaveError();
         dialog.showModal();
     }
@@ -49,7 +57,46 @@ export class NpcAttackPreviewDialog {
         if (sequenceIndex === null || !target || !this.actor().attackSequences[sequenceIndex] || this.store.feedback() === 'stale') {
             return;
         }
+        this.clearResult();
+        const preview = await this.store.previewNpcAttack({ sequenceIndex, targetCombatantId: target.id });
+        if (preview) {
+            this.damageAmount.set(preview.attacks.reduce((total, attack) => total + attack.damageTotal, 0));
+            this.result.set(preview);
+        }
+    }
+
+    clearResult(): void {
         this.result.set(null);
-        this.result.set(await this.store.previewNpcAttack({ sequenceIndex, targetCombatantId: target.id }));
+        this.review.set(null);
+        this.damageAmount.set(null);
+    }
+
+    editDamage(amount: number | null): void {
+        this.review.set(null);
+        this.damageAmount.set(amount);
+    }
+
+    async reviewDamage(): Promise<void> {
+        const preview = this.result();
+        const amount = this.damageAmount();
+        if (!preview || amount === null || !this.validDamage() || this.store.busy() || this.store.feedback() === 'stale') {
+            return;
+        }
+        this.review.set(await this.store.reviewNpcAttack(preview.previewToken, amount));
+    }
+
+    async confirmAttack(dialog: HTMLDialogElement): Promise<void> {
+        const review = this.review();
+        if (!review || this.store.busy() || this.store.feedback() === 'stale') {
+            return;
+        }
+        this.confirming.set(true);
+        try {
+            if (await this.store.changeTurn({ action: 'npcAttack', confirmationToken: review.confirmationToken })) {
+                dialog.close();
+            }
+        } finally {
+            this.confirming.set(false);
+        }
     }
 }

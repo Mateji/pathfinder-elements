@@ -3,11 +3,11 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 import {
     CombatApi, type ClosedCombatStatus, type CombatTurnChange, type ConfirmInitiativeRequest,
-    type NpcAttackPreview, type NpcAttackPreviewRequest, type VersionedCombat
+    type NpcAttackPreview, type NpcAttackPreviewRequest, type NpcAttackReview, type VersionedCombat
 } from './combat-api';
 
 type State = 'loading' | 'ready' | 'missing' | 'signedOut' | 'loadFailed';
-type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'attackPreviewFailed' | 'stale';
+type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'attackPreviewFailed' | 'attackReviewFailed' | 'stale';
 
 @Injectable()
 export class CombatStore {
@@ -73,15 +73,23 @@ export class CombatStore {
         const key = JSON.stringify([saved.combat.id, saved.etag, change]);
         const requestId = this.turnRetry?.key === key ? this.turnRetry.requestId : crypto.randomUUID();
         this.turnRetry = { key, requestId };
-        const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change),
-            change.action === 'hitPoints' || change.action === 'playerDamage' ? 'saveFailed' : 'turnSaveFailed');
+        const changesHitPoints = change.action === 'hitPoints' || change.action === 'playerDamage' || change.action === 'npcAttack';
+        const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change), changesHitPoints ? 'saveFailed' : 'turnSaveFailed');
         if (applied) {
             this.turnRetry = null;
         }
         return applied;
     }
 
-    async previewNpcAttack(request: NpcAttackPreviewRequest): Promise<NpcAttackPreview | null> {
+    previewNpcAttack(request: NpcAttackPreviewRequest): Promise<NpcAttackPreview | null> {
+        return this.prepareNpcAttack((saved) => this.api.previewNpcAttack(saved, request), 'attackPreviewFailed');
+    }
+
+    reviewNpcAttack(previewToken: string, amount: number): Promise<NpcAttackReview | null> {
+        return this.prepareNpcAttack((saved) => this.api.reviewNpcAttack(saved, previewToken, amount), 'attackReviewFailed');
+    }
+
+    private async prepareNpcAttack<T>(request: (saved: VersionedCombat) => Observable<T>, fallback: Feedback): Promise<T | null> {
         const saved = this.active();
         if (!saved || saved.combat.status !== 'active' || !saved.combat.turn || this.busy()) {
             return null;
@@ -90,11 +98,11 @@ export class CombatStore {
         this.pending.set(true);
         this.currentFeedback.set(null);
         try {
-            const preview = await firstValueFrom(this.api.previewNpcAttack(saved, request));
-            return this.active() === saved ? preview : null;
+            const draft = await firstValueFrom(request(saved));
+            return this.active() === saved ? draft : null;
         } catch (error) {
             if (this.active() === saved) {
-                this.reportSaveFailure(error, 'attackPreviewFailed');
+                this.reportSaveFailure(error, fallback);
             }
             return null;
         } finally {

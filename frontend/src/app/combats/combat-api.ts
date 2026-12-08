@@ -74,6 +74,7 @@ export type HitPointOperation = 'damage' | 'heal' | 'addTemporary' | 'removeTemp
 export type CombatTurnChange =
     | { action: 'hitPoints'; combatantId: string; operation: HitPointOperation; amount: number }
     | { action: 'playerDamage'; combatantId: string; amount: number }
+    | { action: 'npcAttack'; confirmationToken: string }
     | { action: 'next' | 'previous' | 'delay' }
     | { action: 'jump' | 'resumeDelay' | 'triggerReady'; combatantId: string }
     | { action: 'ready'; actionDescription: string; trigger: string }
@@ -99,6 +100,7 @@ export interface NpcAttackPreview {
     attackerId: string;
     targetId: string;
     sequenceName: string;
+    previewToken: string;
     attacks: {
         name: string;
         notes: string | null;
@@ -114,6 +116,20 @@ export interface NpcAttackPreview {
     }[];
 }
 
+export interface HitPointChange {
+    operation: HitPointOperation;
+    amount: number;
+    beforeCurrent: number;
+    afterCurrent: number;
+    beforeTemporary: number;
+    afterTemporary: number;
+}
+
+export interface NpcAttackReview {
+    hitPoints: HitPointChange;
+    confirmationToken: string;
+}
+
 export interface CombatLogEntry {
     sequence: string;
     action: CombatTurnChange['action'];
@@ -126,10 +142,8 @@ export interface CombatLogEntry {
     trigger: string | null;
     afterOrder: string[] | null;
     target?: string | null;
-    hitPoints?: {
-        operation: HitPointOperation; amount: number; beforeCurrent: number; afterCurrent: number;
-        beforeTemporary: number; afterTemporary: number;
-    } | null;
+    hitPoints?: HitPointChange | null;
+    attackSequenceName?: string | null;
     initiative: number | null;
 }
 
@@ -188,8 +202,16 @@ export class CombatApi {
     }
 
     previewNpcAttack(saved: VersionedCombat, request: NpcAttackPreviewRequest): Observable<NpcAttackPreview> {
+        return this.requestAttackDraft<NpcAttackPreview>(saved, 'attack-preview', request);
+    }
+
+    reviewNpcAttack(saved: VersionedCombat, previewToken: string, amount: number): Observable<NpcAttackReview> {
+        return this.requestAttackDraft<NpcAttackReview>(saved, 'attack-review', { previewToken, amount });
+    }
+
+    private requestAttackDraft<T>(saved: VersionedCombat, operation: 'attack-preview' | 'attack-review', request: object): Observable<T> {
         return loadCsrfHeaders(this.http, saved.etag).pipe(switchMap((headers) => {
-            return this.http.post<NpcAttackPreview>(`${this.detailPath(saved.combat.id)}/attack-preview`, request, { headers });
+            return this.http.post<T>(`${this.detailPath(saved.combat.id)}/${operation}`, request, { headers });
         }));
     }
 

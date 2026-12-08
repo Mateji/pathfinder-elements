@@ -27,6 +27,7 @@ public sealed partial class LibraryApiTests
             (HttpMethod.Put, $"{combat}/status", new { status = "completed" }),
             (HttpMethod.Put, $"{combat}/initiative", new { requestId = Guid.NewGuid(), characters = Array.Empty<object>() }),
             (HttpMethod.Post, $"{combat}/attack-preview", new { sequenceIndex = 0, targetCombatantId = Guid.NewGuid() }),
+            (HttpMethod.Post, $"{combat}/attack-review", new { previewToken = "invalid", amount = 1 }),
             (HttpMethod.Post, $"{combat}/turn-commands", new { requestId = Guid.NewGuid(), action = "next" })
         })
         {

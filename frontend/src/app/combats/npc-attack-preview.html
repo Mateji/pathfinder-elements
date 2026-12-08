@@ -5,7 +5,7 @@
     <span class="material-symbols-outlined" aria-hidden="true">swords</span>
     {{ preview.title }}
 </button>
-<dialog #attackDialog aria-labelledby="npc-attack-title">
+<dialog #attackDialog aria-labelledby="npc-attack-title" (cancel)="confirming() && $event.preventDefault()">
     <h2 id="npc-attack-title">{{ preview.title }}</h2>
     <p>{{ m.turn.active }} · #{{ actor().number }} {{ actor().name }}</p>
     @let feedback = store.feedback();
@@ -16,7 +16,7 @@
         <label class="form-field">
             {{ preview.sequence }}
             <select name="attackSequence" autofocus required [ngModel]="sequenceIndex()"
-                (ngModelChange)="sequenceIndex.set($event); result.set(null)" [disabled]="store.busy()">
+                (ngModelChange)="sequenceIndex.set($event); clearResult()" [disabled]="store.busy()">
                 <option [ngValue]="null" disabled>{{ preview.chooseSequence }}</option>
                 @for (sequence of actor().attackSequences; track $index) {
                     <option [ngValue]="$index">{{ sequence.name }}</option>
@@ -26,7 +26,7 @@
         <label class="form-field">
             {{ m.playerDamage.target }}
             <select name="attackTarget" required [ngModel]="targetId()"
-                (ngModelChange)="targetId.set($event); result.set(null)" [disabled]="store.busy()">
+                (ngModelChange)="targetId.set($event); clearResult()" [disabled]="store.busy()">
                 <option value="" disabled>{{ m.playerDamage.chooseTarget }}</option>
                 @for (target of targets(); track target.id) {
                     <option [value]="target.id">#{{ target.number }} {{ target.name }}</option>
@@ -41,7 +41,7 @@
                 <button type="submit" class="primary-button"
                     [disabled]="store.busy() || sequenceIndex() === null || !selectedTarget()">{{ preview.roll }}</button>
             }
-            <button type="button" (click)="attackDialog.close()">{{ preview.close }}</button>
+            <button type="button" [disabled]="confirming()" (click)="attackDialog.close()">{{ preview.close }}</button>
         </div>
     </form>
     @if (result(); as rolled) {
@@ -71,5 +71,30 @@
                 }
             </ol>
         </section>
+        <form class="review" (ngSubmit)="reviewDamage()" [attr.aria-busy]="store.busy()">
+            <label class="form-field">
+                {{ preview.finalDamage }}
+                <input type="number" name="finalDamage" min="0" max="2147483647" step="1" required
+                    [ngModel]="damageAmount()" (ngModelChange)="editDamage($event)" [disabled]="store.busy()"
+                    [attr.aria-invalid]="damageAmount() !== null && !validDamage()" />
+            </label>
+            @if (damageAmount() !== null && !validDamage()) {
+                <p>{{ m.invalidTemporary }}</p>
+            }
+            <div class="actions">
+                <button type="submit" [disabled]="store.busy() || !validDamage() || feedback === 'stale'">{{ preview.review }}</button>
+            </div>
+        </form>
+        @if (review(); as checked) {
+            <section aria-live="polite" [attr.aria-label]="preview.review">
+                @if (selectedTarget(); as target) {
+                    <h3>#{{ target.number }} {{ target.name }}</h3>
+                }
+                <p>{{ m.hp.current }} {{ checked.hitPoints.beforeCurrent }} → {{ checked.hitPoints.afterCurrent }}</p>
+                <p>{{ m.temporaryHitPoints }} {{ checked.hitPoints.beforeTemporary }} → {{ checked.hitPoints.afterTemporary }}</p>
+                <button type="button" class="primary-button" [disabled]="store.busy() || feedback === 'stale'"
+                    (click)="confirmAttack(attackDialog)">{{ preview.confirm }}</button>
+            </section>
+        }
     }
 </dialog>

@@ -110,6 +110,10 @@ Ein manueller TP-Befehl aktualisiert ausschließlich die aktuellen und temporär
 
 `NpcAttackPreview` ist ein berechnetes Ergebnis aus dem Kampf-Snapshot. Der GM wählt eine gespeicherte Sequenz des aktiven NSC. Jeder Schritt verwendet den eingetragenen Gesamt-Angriffsbonus und die dafür modellierte normale oder Berührungs-RK derselben Zielfigur. Ein Treffer kann einen weiteren W20 zur Kritbestätigung auslösen. Bei einem bestätigten Krit werden die markierten Schadensanteile so oft unabhängig gewürfelt, wie der Multiplikator angibt. Ein durch Abzüge unter 1 gesunkener Schadenswurf wird als nichttödlicher Mindestschaden ausgewiesen. Die Vorschau schreibt keine Kampfdaten. Situative Modifikatoren und Sonderfälle bleiben in OQ-03 offen. [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#attack)
 
+### Bestätigter NSC-Angriff
+
+Der GM prüft den endgültigen Gesamtbetrag für das gewählte Ziel. Die Projektion und die spätere Bestätigung verwenden dieselbe TP-Berechnung. Ein geschützter Nachweis bindet den geprüften Betrag an die Kampfversion und die ursprüngliche Auswahl. Die Bestätigung aktualisiert die TP des Ziels und fügt in derselben Transaktion einen `NpcAttack`-Protokolleintrag hinzu. Er enthält Sequenz, Runde, Angreifer, Ziel und die bestätigten TP-Daten. Das Protokoll übernimmt keine vorläufigen Würfe. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) · [HTTP-Vertrag](../backend/README.md#nsc-angriff-bestätigen)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.

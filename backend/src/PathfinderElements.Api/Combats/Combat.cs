@@ -157,16 +157,44 @@ internal sealed class Combat
             return null;
         }
 
-        Participants = Participants.Replace(participant, participant with
-        {
-            CurrentHitPoints = change.AfterCurrent,
-            TemporaryHitPoints = change.AfterTemporary
-        });
-        Version = Guid.NewGuid();
+        ApplyHitPointChange(participant, change);
         return new CombatTurnCommand(Id, requestId, action, executedAt, turn, turn, target, null, null, change);
     }
 
     internal NpcAttackPreview? PreviewNpcAttack(int sequenceIndex, Guid targetCombatantId)
+    {
+        if (SelectNpcAttack(sequenceIndex, targetCombatantId) is not { } selection)
+        {
+            return null;
+        }
+
+        return NpcAttackPreview.Roll(selection.Attacker, selection.Target, selection.Sequence,
+            static sides => RandomNumberGenerator.GetInt32(1, sides + 1));
+    }
+
+    internal HitPointChange? ReviewNpcAttack(int sequenceIndex, Guid targetCombatantId, int amount)
+    {
+        return SelectNpcAttack(sequenceIndex, targetCombatantId) is { } selection
+            ? CalculateNpcAttackDamage(selection.Target, amount)
+            : null;
+    }
+
+    internal CombatTurnCommand? ConfirmNpcAttack(Guid requestId, DateTimeOffset executedAt, int sequenceIndex,
+        Guid targetCombatantId, int amount)
+    {
+        if (TurnState is not { } turn || SelectNpcAttack(sequenceIndex, targetCombatantId) is not { } selection ||
+            CalculateNpcAttackDamage(selection.Target, amount) is not { } change)
+        {
+            return null;
+        }
+
+        ApplyHitPointChange(selection.Target, change);
+        return new CombatTurnCommand(Id, requestId, CombatTurnAction.NpcAttack, executedAt, turn, turn,
+            targetCombatantId, null, null, change, selection.Sequence.Name);
+    }
+
+    private (CombatantSnapshot Attacker, CombatantSnapshot Target, AttackSequence Sequence)? SelectNpcAttack(
+        int sequenceIndex, Guid targetCombatantId)
     {
         if (Status != CombatStatus.Active || TurnState is not { } turn || targetCombatantId == turn.ActiveCombatantId)
         {
@@ -181,8 +209,29 @@ internal sealed class Combat
             return null;
         }
 
-        return NpcAttackPreview.Roll(attacker, target, attacker.AttackSequences[sequenceIndex],
-            static sides => RandomNumberGenerator.GetInt32(1, sides + 1));
+        return (attacker, target, attacker.AttackSequences[sequenceIndex]);
+    }
+
+    private static HitPointChange? CalculateNpcAttackDamage(CombatantSnapshot target, int amount)
+    {
+        if (amount == 0)
+        {
+            return new HitPointChange("damage", 0, target.CurrentHitPoints, target.TemporaryHitPoints,
+                target.CurrentHitPoints, target.TemporaryHitPoints);
+        }
+
+        return HitPointChange.Calculate("damage", amount, target.CurrentHitPoints, target.TemporaryHitPoints,
+            target.Statistics.MaxHitPoints);
+    }
+
+    private void ApplyHitPointChange(CombatantSnapshot participant, HitPointChange change)
+    {
+        Participants = Participants.Replace(participant, participant with
+        {
+            CurrentHitPoints = change.AfterCurrent,
+            TemporaryHitPoints = change.AfterTemporary
+        });
+        Version = Guid.NewGuid();
     }
 
     private static int RollD20()

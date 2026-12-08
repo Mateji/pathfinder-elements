@@ -22,7 +22,7 @@
                         {{ entry.beforeRound === 0 ? m.turn.surprise : m.turn.round(entry.beforeRound) }}
                         {{ names().get(entry.beforeCombatantId) }}
                         →
-                        @if (entry.action === 'playerDamage' && entry.target) {
+                        @if ((entry.action === 'playerDamage' || entry.action === 'npcAttack') && entry.target) {
                             {{ names().get(entry.target) }}
                         } @else {
                             {{ entry.afterRound === 0 ? m.turn.surprise : m.turn.round(entry.afterRound) }}
@@ -31,7 +31,9 @@
                     </p>
                     @if (entry.hitPoints; as hp) {
                         <p>
-                            @if (entry.action !== 'playerDamage' && entry.target) {
+                            @if (entry.attackSequenceName) {
+                                {{ entry.attackSequenceName }} ·
+                            } @else if (entry.action !== 'playerDamage' && entry.target) {
                                 {{ names().get(entry.target) }} ·
                             }
                             {{ m.hp.operations[hp.operation] }} ({{ hp.amount }})

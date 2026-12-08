@@ -255,6 +255,7 @@ Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit
 | `resumeDelay` | `combatantId` | Beendet den aktuellen Zug. Die abwartende Figur handelt jetzt und übernimmt den aktuellen Initiativewert. |
 | `hitPoints` | `combatantId`, `operation`, `amount` | Ändert die TP einer einzelnen Figur. [Manuelle Trefferpunkte](#manuelle-trefferpunkte) |
 | `playerDamage` | `combatantId`, `amount` | Verbucht den vom aktiven SC gemeldeten Schaden für die gewählte Figur. [SC-Schaden](#sc-schaden) |
+| `npcAttack` | `confirmationToken` | Verbucht den vom GM geprüften TP-Schaden eines NSC-Angriffs. [NSC-Angriff bestätigen](#nsc-angriff-bestätigen) |
 | `triggerReady` | `combatantId` | Unterbricht den aktuellen Zug. Die bereitgehaltene Aktion wird vor diesem Zug ausgeführt. Der nächste `next`-Befehl setzt den unterbrochenen Zug fort. |
 
 `turn.waiting` und `turn.changedInitiative` sind nach Kampfteilnehmer-ID indiziert. `turn.isInterrupting` zeigt eine laufende Unterbrechung an. Währenddessen stehen `next` und gegebenenfalls weitere `triggerReady`-Befehle zur Verfügung. Beim regulären Zugbeginn verfällt ausstehendes Abwarten oder Bereithalten der eintretenden Figur.
@@ -277,7 +278,13 @@ Der Protokolleintrag hat die Aktion `playerDamage`, den handelnden SC als `befor
 
 `POST /api/combats/{id}/attack-preview` erwartet `sequenceIndex` in der ab 0 gezählten Sequenzliste des aktiven NSC und `targetCombatantId` für eine andere Figur desselben Kampfs. Der Endpunkt verlangt Cookie-Sitzung, CSRF-Token und `If-Match` mit dem geöffneten ETag. Fehlender ETag ergibt 428, eine abweichende Version 412, eine fehlende oder fremde Kampf-ID 404. Ein Kampf ohne aktiven Zug ergibt 409. Eine ungültige Auswahl ergibt 400.
 
-Die Antwort enthält `attackerId`, `targetId`, `sequenceName` und `attacks` in der gespeicherten Reihenfolge. Jeder Schritt enthält die verwendete RK, den Angriffswurf, gegebenenfalls den Bestätigungswurf, das Ergebnis (`miss`, `hit` oder `critical`) und die Schadenswürfe je Anteil. `damageTotal` gibt die positive Summe an. `nonlethalMinimum` kennzeichnet einen Treffer mit 1 Punkt nichttödlichem Mindestschaden. Die Vorschau liest den Kampf-Snapshot. Version, Trefferpunkte, Zugfolge und Protokoll bleiben erhalten. Jeder neue Aufruf würfelt erneut.
+Die Antwort enthält `attackerId`, `targetId`, `sequenceName`, `previewToken` und `attacks` in der gespeicherten Reihenfolge. Jeder Schritt enthält die verwendete RK, den Angriffswurf, gegebenenfalls den Bestätigungswurf, das Ergebnis (`miss`, `hit` oder `critical`) und die Schadenswürfe je Anteil. `damageTotal` gibt die auf mindestens 0 begrenzte Summe an. `nonlethalMinimum` kennzeichnet einen Treffer mit 1 Punkt nichttödlichem Mindestschaden. Die Vorschau liest den Kampf-Snapshot. Version, Trefferpunkte, Zugfolge und Protokoll bleiben erhalten. Jeder neue Aufruf würfelt erneut.
+
+### NSC-Angriff bestätigen
+
+`POST /api/combats/{id}/attack-review` erwartet `previewToken` und den endgültigen TP-Schaden als `amount` (Int32 ab 0). Die Antwort enthält die voraussichtlichen TP-Stände unter `hitPoints` und ein `confirmationToken` für genau diesen Betrag. Beide Tokens sind serverseitig geschützt und an Sequenz, Ziel und Kampfversion gebunden. Die Prüfung speichert keine Änderung. Falls ein Token ungültig ist oder der Schaden zu einem Wert außerhalb des Int32-Bereichs führt, antwortet der Server mit 400.
+
+`POST /api/combats/{id}/turn-commands` bestätigt mit `action: npcAttack`, `requestId` und `confirmationToken`. Der Befehl speichert die TP und den privaten Protokolleintrag atomar. Auch eine bestätigte Aktion mit 0 TP-Schaden erhält einen Eintrag. Im Log stehen die Sequenz unter `attackSequenceName`, der angreifende NSC als `beforeCombatantId`, `target` und die bestätigte Änderung unter `hitPoints`. Ursprüngliche Würfe und Änderungen vor der Bestätigung sind temporär. Das vorhandene Protokollschema kommt ohne Migration aus. Prüfung und Bestätigung verlangen dieselben Besitz-, CSRF- und Versionsprüfungen wie Zugbefehle. Eine wiederholte Request-ID wendet den Schaden nur einmal an. Eine neue Request-ID benötigt nach einem bestätigten Befehl eine neue Vorschau und Prüfung für die aktuelle Version.
 
 ### Laufende Kämpfe und Kampfprotokoll
 

@@ -93,6 +93,12 @@ Der GM beendet Abwarten ausdrücklich nach dem aktuellen Zug. Er erfasst beim Be
 
 Ein veralteter Kampfbefehl wird abgelehnt. Die Kampfansicht zeigt den Konflikt und lädt den aktuellen Stand auf Klick des GM. Ein bereits bestätigter Befehl mit derselben Request-ID verändert den Kampf bei einer Wiederholung kein zweites Mal.
 
+### D-038 · NSC-Angriff bestätigen und protokollieren · 08.12.2026 · F
+
+Der Auftraggeber hat für den ersten Bestätigungsschritt eine gespeicherte Angriffssequenz gegen ein Ziel gewählt. Der GM kann den gesamten TP-Schaden manuell korrigieren und prüft vor der Bestätigung die alten und neuen aktuellen und temporären TP. Die Wahl ermöglicht die Korrektur von Sonderfällen, ohne für jeden Angriff ein eigenes Ziel erfassen zu müssen. Je Angriff getrennte Ziele und die weitere Automatisierung folgen erst nach Klärung der verbleibenden Fälle in OQ-03.
+
+Das private Kampfprotokoll hält Sequenz, Angreifer, Ziel, bestätigten TP-Schaden und die TP-Änderung fest. Der Auftraggeber hat den endgültigen Eintrag gewählt. Die Alternativen hätten die Korrektur gekennzeichnet oder zusätzlich die ursprünglichen Würfe und Werte gespeichert. Die ursprüngliche Vorschau und verworfene Korrekturen bleiben temporär.
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.

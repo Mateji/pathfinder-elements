@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. In M5 sind der manuelle TP-Editor, die SC-Schadenseingabe und die NSC-Angriffsvorschau umgesetzt. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. In M5 sind der manuelle TP-Editor, die SC-Schadenseingabe und NSC-Angriffe mit GM-Bestätigung für ein Ziel umgesetzt. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -102,7 +102,7 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 
 - [x] Aktuelle/maximale/temporäre/negative HP, Heilung und direkter HP-Editor.
 - [ ] PC-Aktion: Zielwahl und bestätigter Schaden umgesetzt. Zustände und weiterer Dialogumfang offen (OQ-04, OQ-18).
-- [ ] NPC-Aktion: Sequenzwahl und Vorschau für Treffer, Kritbestätigung und Schaden umgesetzt. GM-Bestätigung, Anwendung und Sonderfälle bleiben offen (OQ-03, OQ-19).
+- [ ] NPC-Aktion: Vorschau, manuelle Schadenskorrektur und Bestätigung einer Sequenz gegen ein Ziel umgesetzt (D-038). Anpassungen einzelner Würfe und Modifikatoren sowie Sonderfälle bleiben offen (OQ-03).
 - [ ] Undo konsistent mit Aktionslog und abhängigen Zustandsänderungen.
 - [ ] Regeltests für Angriff, Krits, Schaden und Undo; mobile Bedienung.
 
@@ -113,6 +113,8 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 Der Angular-Produktionsbuild, 17 Frontend-Tests, 35 Backend-Tests im .NET-10-SDK-Container und 25 Tests im isolierten PostgreSQL-Lauf waren erfolgreich. Der Compose-Lauf prüfte auch Backup und Restore. Chrome prüfte Zielwahl, Abbruch, Wiederholung nach einem Speicherfehler und Protokoll mit simulierten API-Antworten auf Deutsch und Englisch bei 320, 768 und 1280 px.
 
 **NSC-Angriffsvorschau (08.12.2026).** Der GM wählt im Zug eines NSC eine modellierte Sequenz und eine andere Figur als Ziel. Die Vorschau würfelt die gespeicherten Schritte in Reihenfolge, zeigt RK, Kritbestätigung und Schadensanteile und verändert den Kampfzustand nicht. Regel- und API-Tests sind ergänzt. Build, Testläufe und Browserabnahme sind auf Wunsch zurückgestellt. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
+
+**NSC-Bestätigung (08.12.2026).** Der GM kann den Gesamtschaden korrigieren, die TP-Änderung für das Ziel prüfen und den Angriff bestätigen. Das private Protokoll speichert das bestätigte Ergebnis. Der Integrationstest deckt die Prüfung ohne Änderung, die Bindung an die Kampfversion und die parallele Wiederholung ab. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) · [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine)
 
 **Abnahme:** Gesamter Beispielkampf spielbar, beliebiger NPC-Schadenswert vor Bestätigung korrigierbar; Abbruch ohne Zustandsänderung; Undo stellt konsistent wieder her.
 

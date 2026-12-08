@@ -98,6 +98,8 @@
 
 **Akzeptanz für die NSC-Angriffsvorschau in M5.** Im Zug eines NSC wählt der GM eine gespeicherte Sequenz und eine andere Figur als Ziel. Die Vorschau zeigt je Schritt Würfelwurf, verwendete RK und Ergebnis in der gespeicherten Reihenfolge, auf Deutsch und Englisch. Eine natürliche 1 verfehlt auch bei hohem Bonus. Eine natürliche 20 trifft auch unter der Ziel-RK. Eine gewürfelte 19 im Kritbereich löst nur bei einem Treffer einen Bestätigungswurf aus. Eine gescheiterte Bestätigung lässt den normalen Treffer stehen. Ein bestätigter Krit würfelt die dafür markierten Anteile mehrfach und übrige Anteile einmal. Bei einer Vorschau oder ihrem Abbruch bleiben Trefferpunkte, aktiver Zug, ETag und Protokoll auf dem gespeicherten Stand. [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#attack)
 
+**Akzeptanz für die NSC-Bestätigung in M5.** Der GM kann den TP-Schaden der gewürfelten Sequenz für das ausgewählte Ziel ändern und die voraussichtlichen aktuellen und temporären TP prüfen. Eine Änderung nach der Prüfung erfordert eine neue Prüfung. Abbrechen nach beiden Schritten lässt Kampf und Protokoll unverändert. Ein bestätigter Betrag von 8 ändert 2 aktuelle und 3 temporäre TP auf −3 aktuelle und 0 temporäre TP. Die parallele Wiederholung mit derselben Request-ID erzeugt einen Eintrag. Ein Prüfbeleg aus einer früheren Kampfversion wird abgelehnt. Das private Protokoll zeigt Angreifer, Ziel, Sequenz und die endgültige TP-Änderung. [HTTP-Vertrag](../backend/README.md#nsc-angriff-bestätigen)
+
 ## FR-06: Zustände und zeitliche Effekte
 
 - **FR-06.1 MUSS:** Gängige PF1E-Zustände anwenden, entfernen und anzeigen. Startkatalog muss vor Implementierung konkret festgelegt werden.
