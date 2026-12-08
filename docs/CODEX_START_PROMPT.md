@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 07.12.2026.** M1 bis M4 sind abgeschlossen. Die [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) enthält die weiteren Schritte für Kampfaktionen, TP und Undo.
+**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. In M5 ist der manuelle TP-Editor umgesetzt. Weitere Schritte für Kampfaktionen und Undo stehen in der Roadmap. [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo)
 
 ## Repository übernehmen
 
@@ -41,6 +41,7 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M4 · Zugsteuerung | Runde, aktive Figur und aktuelle Zugfolge sind gespeichert. Der GM kann vor- und zurückschalten, Figuren anspringen und frei umsortieren. Eine Überraschungsrunde lässt sich bei der Initiative mit teilnahmeberechtigten Figuren festlegen. Das Protokoll erfasst bestätigte Zugänderungen. |
 | M4 · Abwarten und Bereithalten | Der GM löst beide Aktionen manuell aus. Bereithalten speichert Aktion und Auslöser. Auslösen verschiebt die Initiative. Beim Wiederöffnen bleiben ausstehende Aktionen und unterbrochene Züge erhalten. |
 | M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt laufende Kämpfe. Die Kampfansicht zeigt die bestätigten Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
+| M5 · Manueller TP-Editor | Nach bestätigter Initiative kann der GM je Figur Schaden, Heilung und TP-Korrekturen bestätigen. Der TP-Stand und der Eintrag mit Ziel und beiden TP-Ständen werden zusammen gespeichert. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -54,11 +55,13 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Der manuelle TP-Editor ist umgesetzt. Als Nächstes folgt die PC-Aktion mit Zielwahl. OQ-18 betrifft den Umfang des Dialogs, OQ-04 den Zustandskatalog. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
+Der manuelle TP-Editor ist umgesetzt. Als Nächstes folgt die PC-Aktion mit Zielwahl. OQ-18 betrifft den Umfang des Dialogs, OQ-04 den Zustandskatalog. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
 Der dokumentierte lokale Compose-Start wurde unter Linux geprüft. Für das Frontend wurde Node.js 22.17 mit npm 10.9 verwendet. Der Backend-Container bringt die .NET-10-Laufzeit mit. Für native Backend-Tests braucht der Rechner ein .NET-10-SDK. `npm ci` läuft aus `frontend/`, wo das versionierte Lockfile liegt.
+
+Für eine vorhandene lokale `.env` bietet `./start.sh` einen gemeinsamen Start von Compose und Angular über HTTPS. Bei der Ersteinrichtung sind die folgenden manuellen Schritte einschließlich Kontoanlage hilfreich. [Lokaler Start](../README.md#bibliothek-mit-anmeldung)
 
 1. Lege im Repository-Root für ein frisches Datenbank-Volume die lokale `.env` mit `POSTGRES_PASSWORD` an und starte Compose. Bei einem vorhandenen Volume verwende dessen Datenbankpasswort. Erst nach erfolgreichem Start lässt sich die Proxy-IP am API-Container ermitteln. [Compose einrichten](../backend/README.md#lokale-entwicklung-mit-compose)
 2. Setze für das lokale HTTPS-Frontend `AUTH_TRUSTED_PROXY` auf die Verbindungsquelle aus Sicht des API-Containers. Beim getesteten Linux-Setup ist das das Gateway der Compose-Bridge. Lege ein Anwendungskonto per CLI an, wenn du mit einer frischen leeren Datenbank startest. Das Konto und sein Passwort dienen dem Browser-Login. [Proxy und HTTPS-Frontend](../README.md#bibliothek-mit-anmeldung) · [Konto einrichten](../backend/README.md#konto-einrichten-und-passwort-zurücksetzen)

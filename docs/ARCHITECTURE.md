@@ -21,7 +21,7 @@ Der Angular-Workspace einschließlich npm-Lockfile, Build-Konfiguration und Asse
 
 Im Repository-Root startet Docker Compose die API und PostgreSQL 17. Der API-Port bindet standardmäßig an `127.0.0.1:5080`. Der Datenbankport ist ausschließlich im Compose-Netz erreichbar. Ein benanntes Volume speichert die Daten. Für die lokale Entwicklung führt der API-Host offene EF-Core-Migrationen beim Start aus. Der Liveness-Endpunkt prüft die Erreichbarkeit der API, der Readiness-Endpunkt zusätzlich die Datenbankverbindung. [Betrieb und Persistenztest](../backend/README.md)
 
-Für Caddy auf demselben Linux-Host gibt es eine HTTPS-Vorlage für den Liveness-Endpunkt. Die konkrete Domain und der Betriebsort von Caddy bleiben in OQ-15 offen. [HTTPS-Einrichtung](../backend/README.md#https-mit-caddy-auf-dem-linux-host)
+Die Caddy-Vorlage für denselben Linux-Host leitet Liveness und die dokumentierten API-Routen weiter. Compose baut aktuell das Backend-Image. Für die lokale UI läuft Angular separat über den HTTPS-Entwicklungsproxy. Die Auslieferung des statischen Angular-Builds im App-Container gehört zur Zieltopologie. Domain und Betriebsort von Caddy bleiben in OQ-15 offen. [HTTPS-Einrichtung](../backend/README.md#https-mit-caddy-auf-dem-linux-host)
 
 ### Dienste
 
@@ -68,6 +68,7 @@ Keine eigenständigen Deployments pro Modul. Fachlogik sitzt weder im Controller
 - Autorisierung bei jeder ID-Ressource anhand eingeloggtem Owner prüfen.
 - Mutationen am Combat über explizite serverseitige Commands (z. B. `ApplyDamage`, `ConfirmAttack`, `EndTurn`, `UndoAction`), nicht unkontrollierte freie Patches auf alle Felder.
 - Jede Command-Anfrage besitzt Idempotency-/Action-ID und Combat-Version/Concurrency-Schutz. Backend schreibt Zustand und Log in **einer** Datenbanktransaktion.
+- Bei Versionskonflikten in laufenden Kämpfen lädt der GM den aktuellen Stand ausdrücklich. Wiederholungen einer bereits bestätigten Request-ID lösen den Befehl nur einmal aus. [D-037](DECISIONS.md#d-037--versionskonflikte-im-kampf--02122026--f)
 - Nicht gestartete Entwürfe, laufender Combat und abgeschlossene Aufzeichnung werden getrennt modelliert.
 - Beim Kampfstart sperrt die Datenbank die Vorbereitung und ihre referenzierten Vorlagen während Versionsprüfung und Snapshot-Erstellung. Die Start-ID schützt auch nach Abschluss vor doppelter Ausführung. Ein Datenbankindex sichert die Beschränkung auf einen laufenden Kampf je Vorbereitung ab.
 - Migrationsprozess, Healthchecks und Log-Ausgabe für Docker dokumentieren.
@@ -105,8 +106,8 @@ Die Bibliotheks- und Encounter-API filtern nach dem Besitzer aus der Cookie-Sitz
 ## Bewusst offen
 
 - Lokalisierung kuratierter Bibliotheksinhalte und weiterer PF1E-Regelbegriffe (OQ-14).
-- Backup-Zeitplan/Retention, Domain/DNS und Caddy-Betriebsort;
-- Concurrent-Tab-Policy; Datenmigration bisheriger JSON-Dateien;
-- genaue Versionierung und Struktur weiterer Persistenz-DTOs.
+- Backup-Zeitplan und Aufbewahrung, Domain, DNS und Caddy-Betriebsort.
+- Datenmigration bisheriger JSON-Demodateien.
+- Genaue Versionierung und Struktur weiterer Persistenz-DTOs.
 
 **Diese Punkte sind technische ADRs vor dem jeweiligen Meilenstein, nicht stillschweigende Vorgaben.**

@@ -2,9 +2,9 @@
 
 **Stand:** 19.11.2026 · **Status:** Arbeitsfassung, fachliche Anforderungen weitgehend abgestimmt · **Regelwerk:** Pathfinder First Edition (PF1E)
 
-Der Initiative-Tracker und die Bibliothek liegen als Angular-21-Anwendung unter `frontend/`. Unter `backend/` liegt die ASP.NET Core 10 Web API. Die Spezifikation liegt unter `docs/`. Für die lokale Entwicklung startet Docker Compose die API und PostgreSQL. [Backend starten und testen](backend/README.md)
+Die Angular-21-Anwendung unter `frontend/` enthält die Tracker-Demo, die Bibliothek, die Encounter-Vorbereitung und den gespeicherten Kampf. Unter `backend/` liegt die ASP.NET Core 10 Web API. Für die lokale Entwicklung startet Docker Compose die API und PostgreSQL. [Backend starten und testen](backend/README.md)
 
-Für einen Rechnerwechsel oder einen neuen Codex-Chat steht die Übergabe mit aktuellem M3-Stand, Startprompt und Hinweisen zur Übernahme lokaler Daten bereit. [Mit Codex weiterarbeiten](docs/CODEX_START_PROMPT.md)
+Die Übergabe dokumentiert den Funktionsstand, den nächsten Arbeitsschritt und die Übernahme lokaler Daten. [Mit Codex weiterarbeiten](docs/CODEX_START_PROMPT.md)
 
 ## Tracker-Demo lokal starten
 
@@ -26,7 +26,7 @@ Neue UI-Texte in den DE/EN-Sprachkatalogen unter `frontend/src/app/i18n/` ergän
 
 Mit einer eingerichteten `.env` startet `./start.sh` PostgreSQL, die API und das HTTPS-Frontend. Das Skript verwendet standardmäßig das Compose-Gateway für den lokalen Proxy und erkennt den veröffentlichten API-Port. Für ein abweichendes Setup kannst du `AUTH_TRUSTED_PROXY` als Umgebungsvariable beim Aufruf setzen. Zusätzliche Argumente gehen an Angular, etwa `./start.sh --port 4201`. Das Frontend läuft im Vordergrund. Beende es mit Strg+C und beende bei Bedarf das Backend separat mit `docker compose down`.
 
-Starte zuerst API und PostgreSQL im Repository-Root. Bei einem frischen Stack legst du vorher `POSTGRES_PASSWORD` in der lokalen `.env` an. Anschließend lässt sich die Verbindungsquelle des HTTPS-Proxys für die API eintragen. Unter Linux mit Compose-Bridge ermittelst du das Gateway am laufenden API-Container. [Compose starten](backend/README.md#lokale-entwicklung-mit-compose)
+Für den manuellen Start legst du bei einem frischen Stack zuerst `POSTGRES_PASSWORD` in der lokalen `.env` an. Starte dann API und PostgreSQL im Repository-Root. Unter Linux mit Compose-Bridge ermittelst du die Verbindungsquelle des HTTPS-Proxys am laufenden API-Container. [Compose starten](backend/README.md#lokale-entwicklung-mit-compose)
 
 ```bash
 (

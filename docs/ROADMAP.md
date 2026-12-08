@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 02.12.2026 · **Status:** M1 bis M4 abgeschlossen. M5 läuft, der manuelle TP-Editor ist umgesetzt. Der M0-Dokumentationsabgleich ist offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. M5 läuft, der manuelle TP-Editor ist umgesetzt. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -9,13 +9,17 @@
 - [x] Angular-Projektstruktur, vorhandene `EncounterStore`/Component/Services, Scripts, JSON-Demos und Git-Status prüfen.
 - [x] Bestehendes MVP lokal bauen und dokumentieren, was funktioniert und was fehlt.
 - [x] Test-/Lint-/Build-Konventionen und Entwickler-Dokumentation festlegen.
-- [ ] Dokumentationskonflikte und abweichenden Ist-Zustand benennen, nicht unkontrolliert überschreiben.
+- [x] Dokumentationskonflikte und abweichenden Ist-Zustand benennen, nicht unkontrolliert überschreiben.
 
 **Abnahme:** Reproduzierbarer Frontend-Build, klare Bestandsliste, minimaler M1-Umsetzungsplan.
 
 **Vorbereitung vor M1, geprüft am 23.11.2026.** Angular liegt unter `frontend/`. Dort liefen `npm ci` und `npm run build -- --configuration production` erfolgreich. Der Build benötigt für das eingebundene Schrift-Stylesheet Zugriff auf Google Fonts. Im Chromium-Test des Produktionsbuilds lieferte der Encounter-Request neun Teilnehmer. Die Reihenfolge, die aktive Markierung beim Vor- und Zurückschalten sowie das RK-Symbol aus dem SVG-Sprite wurden geprüft. `docker compose config` validierte den Platzhalter im Root.
 
 **Entwicklerkonventionen, festgehalten am 25.11.2026.** Das README dokumentiert Build, gezieltes Linting und Testläufe für Frontend, Backend und PostgreSQL. Neue Tests decken die Akzeptanzfälle des jeweiligen Features ab. [Build, Lint und Tests](../README.md#build-lint-und-tests)
+
+**Dokumentationsabgleich am 08.12.2026.** README und Übergabe erfassen den Stand bis zum manuellen TP-Editor in M5. Die Architekturübersicht ordnet den lokalen HTTPS-Entwicklungsproxy, die Caddy-Vorlage für API-Routen und den statischen UI-Build der Zieltopologie ein. Bei Konflikten zwischen Tabs gilt D-037. Ein laufender Kampf lässt sich erneut öffnen. Das ausdrückliche Pausieren nach FR-07.1 bleibt offen. [Architektur](ARCHITECTURE.md) · [Datenmodell](DOMAIN_MODEL.md) · [FR-07](REQUIREMENTS.md#fr-07-kampf-speichern-protokoll-undo)
+
+Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationsprüfung waren erfolgreich. Für den Backend-Testlauf fehlte lokal das .NET-10-SDK, für den PostgreSQL-Testlauf der Zugriff auf den Docker-Daemon.
 
 ## M1 — Infrastruktur, Login, Persistenz
 

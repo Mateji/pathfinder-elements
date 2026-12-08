@@ -11,7 +11,7 @@
 | `MonsterTemplate` | Wiederverwendbarer NPC/Monster-Statblock und Angriffe | FESTGELEGT |
 | `EncounterTemplate` | Planung eines Kampfes; referenziert Bibliothekseinträge | FESTGELEGT |
 | `EncounterEntry` | Ein geplanter Teilnehmer, ggf. einer von mehreren identischen Monstern | FESTGELEGT |
-| `Combat` | Gestarteter, pausierter oder abgeschlossener Kampf mit stabilem Snapshot | FESTGELEGT |
+| `Combat` | Gespeicherter Kampf mit stabilem Snapshot | FESTGELEGT |
 | `Combatant` | Individuelle Instanz innerhalb eines Combat mit eigenen HP/Initiative/Zuständen | FESTGELEGT |
 | `AttackDefinition` | Werte/Typen/Sequenzen eines Angriffs; ggf. Natur-/Fern-/Nahkampf | FESTGELEGT |
 | `ConditionDefinition` | PF1E-Regeln für einen Zustand inkl. Bonusarten und Duration-Semantik | VORSCHLAG |
@@ -78,7 +78,7 @@ Beim Start entsteht je Teilnehmer ein `CombatantSnapshot` mit eigener UUID, Quel
 
 - `id`, `combatId`, `sourceTemplateId?`, `sourceEncounterEntryId?`, `displayName`, `side` (PC/NPC), `color`, `shortLabel`.
 - `maxHitPoints`, `currentHitPoints`, `temporaryHitPoints` getrennt; negative aktuelle HP zulässig.
-- `initiativeRoll`, `initiativeModifier`, `currentInitiativePosition` bzw. explizite Initiative-Sortierung; `hasActedThisRound`, `readiedAction?`, `delayState?` (genaue Modellierung noch zu designen).
+- Würfe und Modifikatoren in `CombatInitiative`, Runde, aktive Figur, Zugfolge und ausstehende Aktionen in `CombatTurnState`.
 - Verteidigung: RK (normal/touch/flat-footed), Saves (Fort/Ref/Will), für Zustandsberechnung notwendige Einzelwerte/Bonusarten.
 - Angriffe: eine oder mehrere Definitionen; volle Sequenzen mit individuellen Angriffsschritten, Schadenstypen, Critical Threat/Multiplier.
 - Aktive Zustände mit Anfangs-/Ablaufpunkt und ggf. manuelle Overrides.
@@ -94,11 +94,13 @@ Beim Start entsteht je Teilnehmer ein `CombatantSnapshot` mit eigener UUID, Quel
 
 Jeder bestätigte Zugbefehl schreibt gemeinsam mit dem neuen Kampfstand einen Eintrag in `combat_turn_commands`. Der Eintrag enthält Aktion, Request-ID, Sequenz, Zeitpunkt sowie Runde und aktive Figur vor und nach dem Befehl. Beim Umordnen kommen die bisherigen und neuen Reihenfolgen hinzu. `AddCombatTurns` ergänzt die zugehörigen Tabellen und Felder und setzt für bereits laufende Kämpfe mit bestätigter Initiative Runde 1 aus der gespeicherten Startreihenfolge. [D-035](DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [HTTP-Vertrag](../backend/README.md#zugbefehle)
 
-Ein manueller TP-Befehl aktualisiert ausschließlich die aktuellen und temporären TP der gewählten Kampfteilnehmer-ID im gespeicherten Kampf. Der Eintrag in `combat_turn_commands` enthält Ziel, Operation, Betrag und beide TP-Stände vor und nach der Änderung. Die zusätzlichen Angaben liegen im vorhandenen JSONB-Feld. Ältere Befehle bleiben lesbar.
-
 Der Zugstand enthält optional ausstehende Aktionen, geänderte Initiativewerte und unterbrochene Teilnehmer. Beim Auslösen wird die handelnde Figur an ihrem neuen Platz in die bestehende Reihenfolge eingefügt und ihr alter Platz entfernt. Unterbrechungen werden von innen nach außen fortgesetzt. Diese Felder erweitern die bestehenden JSONB-Daten. Alte Datensätze ohne diese Felder werden als leer gelesen. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f)
 
 Die Protokollansicht liest die vorhandenen Zugbefehle in absteigender Sequenz. Start, Initiativebestätigung und Endstatus werden aus den gespeicherten Zeitpunkten am Kampf ergänzt. Damit stehen auch gespeicherte M4-Kämpfe ohne Datenmigration in der Protokollansicht zur Verfügung. [HTTP-Vertrag](../backend/README.md#laufende-kämpfe-und-kampfprotokoll)
+
+## Manuelle Trefferpunkte in M5
+
+Ein manueller TP-Befehl aktualisiert ausschließlich die aktuellen und temporären TP der gewählten Kampfteilnehmer-ID im gespeicherten Kampf. Der Eintrag in `combat_turn_commands` enthält Ziel, Operation, Betrag und beide TP-Stände vor und nach der Änderung. Die zusätzlichen Angaben liegen im vorhandenen JSONB-Feld. Ältere Befehle bleiben lesbar. [HTTP-Vertrag](../backend/README.md#manuelle-trefferpunkte)
 
 ## Domain-Invarianten
 
@@ -121,4 +123,4 @@ Die Protokollansicht liest die vorhandenen Zugbefehle in absteigender Sequenz. S
 
 ## Offene fachliche Grenzfälle
 
-Mehrere Ziele bei vollen Angriffen, Angriff auf sich selbst, Gelegenheitsangriffe und freie Aktionen außerhalb regulärer Züge, Zustandsbeginn zum Zeitpunkt der Aktion, Stack-Regeln für gleiche Bonusarten, gleichzeitige Tabs und Undo bei abhängigen Folgeaktionen. Diese Themen vor dem jeweiligen Implementierungspaket entscheiden und mit Tests dokumentieren.
+Mehrere Ziele bei vollen Angriffen, Angriff auf sich selbst, Gelegenheitsangriffe und freie Aktionen außerhalb regulärer Züge, Zustandsbeginn zum Zeitpunkt der Aktion, Stack-Regeln für gleiche Bonusarten und Undo bei abhängigen Folgeaktionen. Diese Themen vor dem jeweiligen Implementierungspaket entscheiden und mit Tests dokumentieren.
