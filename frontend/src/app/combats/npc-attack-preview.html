@@ -1,0 +1,75 @@
+@let messages = i18n.messages();
+@let m = messages.combats;
+@let preview = m.npcAttack;
+<button type="button" class="open-attack-preview" [disabled]="store.busy()" (click)="open(attackDialog)">
+    <span class="material-symbols-outlined" aria-hidden="true">swords</span>
+    {{ preview.title }}
+</button>
+<dialog #attackDialog aria-labelledby="npc-attack-title">
+    <h2 id="npc-attack-title">{{ preview.title }}</h2>
+    <p>{{ m.turn.active }} · #{{ actor().number }} {{ actor().name }}</p>
+    @let feedback = store.feedback();
+    @if (feedback) {
+        <p role="alert" class="library-feedback failure">{{ m[feedback] }}</p>
+    }
+    <form (ngSubmit)="roll()" [attr.aria-busy]="store.busy()">
+        <label class="form-field">
+            {{ preview.sequence }}
+            <select name="attackSequence" autofocus required [ngModel]="sequenceIndex()"
+                (ngModelChange)="sequenceIndex.set($event); result.set(null)" [disabled]="store.busy()">
+                <option [ngValue]="null" disabled>{{ preview.chooseSequence }}</option>
+                @for (sequence of actor().attackSequences; track $index) {
+                    <option [ngValue]="$index">{{ sequence.name }}</option>
+                }
+            </select>
+        </label>
+        <label class="form-field">
+            {{ m.playerDamage.target }}
+            <select name="attackTarget" required [ngModel]="targetId()"
+                (ngModelChange)="targetId.set($event); result.set(null)" [disabled]="store.busy()">
+                <option value="" disabled>{{ m.playerDamage.chooseTarget }}</option>
+                @for (target of targets(); track target.id) {
+                    <option [value]="target.id">#{{ target.number }} {{ target.name }}</option>
+                }
+            </select>
+        </label>
+        <div class="actions">
+            @if (feedback === 'stale') {
+                <button type="button" class="primary-button" [disabled]="store.busy()"
+                    (click)="attackDialog.close(); reloadCombat.emit()">{{ m.loadCurrent }}</button>
+            } @else {
+                <button type="submit" class="primary-button"
+                    [disabled]="store.busy() || sequenceIndex() === null || !selectedTarget()">{{ preview.roll }}</button>
+            }
+            <button type="button" (click)="attackDialog.close()">{{ preview.close }}</button>
+        </div>
+    </form>
+    @if (result(); as rolled) {
+        <section aria-live="polite" [attr.aria-label]="preview.result">
+            <ol>
+                @for (step of rolled.attacks; track $index) {
+                    <li>
+                        <h3>{{ step.name }} · {{ preview.outcome[step.outcome] }}</h3>
+                        <p>{{ preview.attackRoll(step.roll.die, step.attackBonus, step.roll.total) }} ·
+                            {{ step.targetsTouchArmorClass ? preview.touchArmorClass : preview.armorClass }} {{ step.armorClass }}</p>
+                        @if (step.confirmation; as confirmation) {
+                            <p>{{ preview.confirmation }} · {{ preview.attackRoll(confirmation.die, step.attackBonus, confirmation.total) }} ·
+                                {{ preview.outcome[confirmation.hits ? 'hit' : 'miss'] }}</p>
+                        }
+                        @if (step.damage.length) {
+                            <ul>
+                                @for (part of step.damage; track $index) {
+                                    <li>{{ part.damageType }} · {{ part.rollTotals.join(' + ') }}</li>
+                                }
+                            </ul>
+                            <p>{{ step.nonlethalMinimum ? preview.nonlethalMinimum : preview.damageTotal(step.damageTotal) }}</p>
+                        }
+                        @if (step.notes) {
+                            <p>{{ step.notes }}</p>
+                        }
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+</dialog>

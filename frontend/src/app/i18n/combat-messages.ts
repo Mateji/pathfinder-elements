@@ -24,6 +24,14 @@ const english = {
         title: 'Record PC attack', target: 'Target', chooseTarget: 'Choose a target',
         amount: 'Damage reported by the player', confirm: 'Confirm damage'
     },
+    npcAttack: {
+        title: 'NPC attack preview', sequence: 'Attack sequence', chooseSequence: 'Choose an attack sequence',
+        roll: 'Roll attack', close: 'Close preview', result: 'Attack results',
+        armorClass: 'AC', touchArmorClass: 'Touch AC', confirmation: 'Critical confirmation',
+        attackRoll: (die: number, bonus: number, total: number) => `d20 ${die} ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)} = ${total}`,
+        outcome: { miss: 'Miss', hit: 'Hit', critical: 'Critical hit' },
+        damageTotal: (value: number) => `${value} damage`, nonlethalMinimum: '1 nonlethal damage (minimum)'
+    },
     back: 'Back to encounter preparation',
     finish: 'Complete combat',
     abort: 'Abort combat',
@@ -35,6 +43,7 @@ const english = {
     saveFailed: 'Could not update the combat.',
     initiativeSaveFailed: 'Could not save initiative. Check the results and try again.',
     turnSaveFailed: 'Could not save the turn change. Try again.',
+    attackPreviewFailed: 'Could not roll the attack. Try again.',
     activeCombats: 'Active combats',
     loadCurrent: 'Load current combat',
     log: {
@@ -113,6 +122,14 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             title: 'SC-Angriff erfassen', target: 'Ziel', chooseTarget: 'Ziel auswählen',
             amount: 'Vom Spieler gemeldeter Schaden', confirm: 'Schaden bestätigen'
         },
+        npcAttack: {
+            title: 'NSC-Angriffsvorschau', sequence: 'Angriffssequenz', chooseSequence: 'Angriffssequenz auswählen',
+            roll: 'Angriff würfeln', close: 'Vorschau schließen', result: 'Angriffsergebnisse',
+            armorClass: 'RK', touchArmorClass: 'Berührungs-RK', confirmation: 'Kritbestätigung',
+            attackRoll: (die, bonus, total) => `W20 ${die} ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)} = ${total}`,
+            outcome: { miss: 'Verfehlt', hit: 'Treffer', critical: 'Kritischer Treffer' },
+            damageTotal: (value) => `${value} Schaden`, nonlethalMinimum: '1 Punkt nichttödlicher Schaden (Minimum)'
+        },
         back: 'Zur Encounter-Vorbereitung',
         finish: 'Kampf abschließen',
         abort: 'Kampf abbrechen',
@@ -124,6 +141,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         saveFailed: 'Der Kampf konnte nicht aktualisiert werden.',
         initiativeSaveFailed: 'Die Initiative konnte nicht gespeichert werden. Prüfe die Ergebnisse und versuche es erneut.',
         turnSaveFailed: 'Der Zugwechsel konnte nicht gespeichert werden. Versuche es erneut.',
+        attackPreviewFailed: 'Der Angriff konnte nicht gewürfelt werden. Versuche es erneut.',
         activeCombats: 'Laufende Kämpfe',
         loadCurrent: 'Aktuellen Kampfstand laden',
         log: {

@@ -84,6 +84,36 @@ export interface VersionedCombat {
     etag: string;
 }
 
+export interface NpcAttackPreviewRequest {
+    sequenceIndex: number;
+    targetCombatantId: string;
+}
+
+interface AttackRoll {
+    die: number;
+    total: number;
+    hits: boolean;
+}
+
+export interface NpcAttackPreview {
+    attackerId: string;
+    targetId: string;
+    sequenceName: string;
+    attacks: {
+        name: string;
+        notes: string | null;
+        attackBonus: number;
+        armorClass: number;
+        targetsTouchArmorClass: boolean;
+        roll: AttackRoll;
+        confirmation: AttackRoll | null;
+        outcome: 'miss' | 'hit' | 'critical';
+        damage: { damageType: string; modifier: number; rollTotals: number[] }[];
+        damageTotal: number;
+        nonlethalMinimum: boolean;
+    }[];
+}
+
 export interface CombatLogEntry {
     sequence: string;
     action: CombatTurnChange['action'];
@@ -155,6 +185,12 @@ export class CombatApi {
 
     changeTurn(saved: VersionedCombat, requestId: string, change: CombatTurnChange): Observable<VersionedCombat> {
         return this.write('POST', `${this.detailPath(saved.combat.id)}/turn-commands`, { requestId, ...change }, saved.etag);
+    }
+
+    previewNpcAttack(saved: VersionedCombat, request: NpcAttackPreviewRequest): Observable<NpcAttackPreview> {
+        return loadCsrfHeaders(this.http, saved.etag).pipe(switchMap((headers) => {
+            return this.http.post<NpcAttackPreview>(`${this.detailPath(saved.combat.id)}/attack-preview`, request, { headers });
+        }));
     }
 
     private write(method: string, path: string, body: object, etag: string): Observable<VersionedCombat> {

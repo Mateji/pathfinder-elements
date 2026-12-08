@@ -107,6 +107,11 @@
                                     </form>
                                 </dialog>
                             }
+                            @if (activeCombatant(); as actor) {
+                                @if (actor.kind === 'monsters' && actor.attackSequences.length && combat.participants.length > 1) {
+                                    <app-npc-attack-preview [actor]="actor" [participants]="combat.participants" (reloadCombat)="reload()" />
+                                }
+                            }
                             <button type="button" [disabled]="store.busy() || !turn.canGoBack" (click)="changeTurn({ action: 'previous' })">{{ messages.previousTurn }}</button>
                             <button type="button" class="primary-button" [disabled]="store.busy()" (click)="changeTurn({ action: 'next' })">{{ messages.nextTurn }}</button>
                             @if (!turn.isInterrupting && (turn.eligibleCombatantIds.length > 1 || turn.round === 0)) {

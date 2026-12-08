@@ -1,10 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
-import { CombatApi, type ClosedCombatStatus, type CombatTurnChange, type ConfirmInitiativeRequest, type VersionedCombat } from './combat-api';
+import {
+    CombatApi, type ClosedCombatStatus, type CombatTurnChange, type ConfirmInitiativeRequest,
+    type NpcAttackPreview, type NpcAttackPreviewRequest, type VersionedCombat
+} from './combat-api';
 
 type State = 'loading' | 'ready' | 'missing' | 'signedOut' | 'loadFailed';
-type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'stale';
+type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'attackPreviewFailed' | 'stale';
 
 @Injectable()
 export class CombatStore {
@@ -76,6 +79,27 @@ export class CombatStore {
             this.turnRetry = null;
         }
         return applied;
+    }
+
+    async previewNpcAttack(request: NpcAttackPreviewRequest): Promise<NpcAttackPreview | null> {
+        const saved = this.active();
+        if (!saved || saved.combat.status !== 'active' || !saved.combat.turn || this.busy()) {
+            return null;
+        }
+
+        this.pending.set(true);
+        this.currentFeedback.set(null);
+        try {
+            const preview = await firstValueFrom(this.api.previewNpcAttack(saved, request));
+            return this.active() === saved ? preview : null;
+        } catch (error) {
+            if (this.active() === saved) {
+                this.reportSaveFailure(error, 'attackPreviewFailed');
+            }
+            return null;
+        } finally {
+            this.pending.set(false);
+        }
     }
 
     private async save(saved: VersionedCombat, request: Observable<VersionedCombat>, fallback: Feedback): Promise<boolean> {

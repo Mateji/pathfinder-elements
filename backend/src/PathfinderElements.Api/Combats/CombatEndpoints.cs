@@ -23,6 +23,7 @@ internal static partial class CombatEndpoints
         combats.MapGet("/{id:guid}/log", ReadLogAsync);
         combats.MapPut("/{id:guid}/status", CloseAsync);
         combats.MapPut("/{id:guid}/initiative", ConfirmInitiativeAsync);
+        combats.MapPost("/{id:guid}/attack-preview", PreviewNpcAttackAsync);
         combats.MapPost("/{id:guid}/turn-commands", ChangeTurnAsync);
     }
 

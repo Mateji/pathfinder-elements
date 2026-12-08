@@ -106,6 +106,10 @@ Ein manueller TP-Befehl aktualisiert ausschließlich die aktuellen und temporär
 
 `PlayerDamage` speichert den bestätigten Schaden für eine andere Figur im selben Kampf und nutzt dabei dieselbe TP-Berechnung wie der manuelle Editor. Der handelnde SC ist die aktive Figur zum Zeitpunkt der Bestätigung. Ihre ID steht zusammen mit Runde, Ziel-ID und den TP-Ständen im vorhandenen Protokolleintrag. Der Befehl verändert weder die aktive Figur noch die Zugfolge. [HTTP-Vertrag](../backend/README.md#sc-schaden)
 
+## NSC-Angriffsvorschau in M5
+
+`NpcAttackPreview` ist ein berechnetes Ergebnis aus dem Kampf-Snapshot. Der GM wählt eine gespeicherte Sequenz des aktiven NSC. Jeder Schritt verwendet den eingetragenen Gesamt-Angriffsbonus und die dafür modellierte normale oder Berührungs-RK derselben Zielfigur. Ein Treffer kann einen weiteren W20 zur Kritbestätigung auslösen. Bei einem bestätigten Krit werden die markierten Schadensanteile so oft unabhängig gewürfelt, wie der Multiplikator angibt. Ein durch Abzüge unter 1 gesunkener Schadenswurf wird als nichttödlicher Mindestschaden ausgewiesen. Die Vorschau schreibt keine Kampfdaten. Situative Modifikatoren und Sonderfälle bleiben in OQ-03 offen. [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#attack)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.

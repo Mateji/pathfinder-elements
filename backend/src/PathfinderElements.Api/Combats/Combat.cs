@@ -166,6 +166,25 @@ internal sealed class Combat
         return new CombatTurnCommand(Id, requestId, action, executedAt, turn, turn, target, null, null, change);
     }
 
+    internal NpcAttackPreview? PreviewNpcAttack(int sequenceIndex, Guid targetCombatantId)
+    {
+        if (Status != CombatStatus.Active || TurnState is not { } turn || targetCombatantId == turn.ActiveCombatantId)
+        {
+            return null;
+        }
+
+        var attacker = Participants.FirstOrDefault(entry => entry.Id == turn.ActiveCombatantId && entry.Kind == "monsters");
+        var target = Participants.FirstOrDefault(entry => entry.Id == targetCombatantId);
+        if (attacker is null || target is null || attacker.AttackSequences.IsDefaultOrEmpty ||
+            sequenceIndex < 0 || sequenceIndex >= attacker.AttackSequences.Length)
+        {
+            return null;
+        }
+
+        return NpcAttackPreview.Roll(attacker, target, attacker.AttackSequences[sequenceIndex],
+            static sides => RandomNumberGenerator.GetInt32(1, sides + 1));
+    }
+
     private static int RollD20()
     {
         return RandomNumberGenerator.GetInt32(1, 21);

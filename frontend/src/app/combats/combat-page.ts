@@ -6,10 +6,11 @@ import { I18nService } from '../i18n/i18n.service';
 import type { ClosedCombatStatus, CombatTurnChange, HitPointOperation } from './combat-api';
 import { CombatLog } from './combat-log';
 import { CombatStore } from './combat-store';
+import { NpcAttackPreviewDialog } from './npc-attack-preview';
 
 @Component({
     selector: 'app-combat-page',
-    imports: [FormsModule, RouterLink, CombatLog],
+    imports: [FormsModule, RouterLink, CombatLog, NpcAttackPreviewDialog],
     providers: [CombatStore],
     templateUrl: './combat-page.html',
     styleUrl: './combat-page.css',

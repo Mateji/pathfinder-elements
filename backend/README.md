@@ -273,6 +273,12 @@ Die Antwort enthält den aktualisierten Kampf samt ETag. Im paginierten Kampfpro
 
 Der Protokolleintrag hat die Aktion `playerDamage`, den handelnden SC als `beforeCombatantId`, das Ziel als `target` und die TP-Daten unter `hitPoints`. Der Befehl nutzt das bestehende Protokollschema und benötigt keine Migration.
 
+### NSC-Angriffsvorschau
+
+`POST /api/combats/{id}/attack-preview` erwartet `sequenceIndex` in der ab 0 gezählten Sequenzliste des aktiven NSC und `targetCombatantId` für eine andere Figur desselben Kampfs. Der Endpunkt verlangt Cookie-Sitzung, CSRF-Token und `If-Match` mit dem geöffneten ETag. Fehlender ETag ergibt 428, eine abweichende Version 412, eine fehlende oder fremde Kampf-ID 404. Ein Kampf ohne aktiven Zug ergibt 409. Eine ungültige Auswahl ergibt 400.
+
+Die Antwort enthält `attackerId`, `targetId`, `sequenceName` und `attacks` in der gespeicherten Reihenfolge. Jeder Schritt enthält die verwendete RK, den Angriffswurf, gegebenenfalls den Bestätigungswurf, das Ergebnis (`miss`, `hit` oder `critical`) und die Schadenswürfe je Anteil. `damageTotal` gibt die positive Summe an. `nonlethalMinimum` kennzeichnet einen Treffer mit 1 Punkt nichttödlichem Mindestschaden. Die Vorschau liest den Kampf-Snapshot. Version, Trefferpunkte, Zugfolge und Protokoll bleiben erhalten. Jeder neue Aufruf würfelt erneut.
+
 ### Laufende Kämpfe und Kampfprotokoll
 
 `GET /api/combats/active` liefert die laufenden Kämpfe des angemeldeten Besitzers, neueste Starts zuerst. Die Zusammenfassung enthält `id`, `name`, `status`, `startedAt` und `closedAt`. Zum Wiederöffnen lädt der Client den Kampf über `GET /api/combats/{id}`.
