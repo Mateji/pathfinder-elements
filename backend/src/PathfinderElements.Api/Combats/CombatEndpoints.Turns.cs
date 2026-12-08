@@ -68,13 +68,17 @@ internal static partial class CombatEndpoints
             }
             command = combat.ConfirmNpcAttack(request.RequestId, UtcNow(), proof.SequenceIndex, proof.TargetCombatantId, amount);
         }
-        else if (action is CombatTurnAction.HitPoints or CombatTurnAction.PlayerDamage)
+        else if (action is CombatTurnAction.HitPoints or CombatTurnAction.PlayerDamage or CombatTurnAction.PlayerAction)
         {
-            command = combat.ChangeHitPoints(request.RequestId, UtcNow(), request.CombatantId!.Value,
-                request.Operation ?? "damage", request.Amount!.Value, action.Value);
+            var target = request.CombatantId!.Value;
+            var executedAt = UtcNow();
+            command = action == CombatTurnAction.HitPoints
+                ? combat.ChangeHitPoints(request.RequestId, executedAt, target, request.Operation!, request.Amount!.Value)
+                : combat.ApplyPlayerAction(request.RequestId, executedAt, target, request.Amount, request.Condition);
             if (command is null)
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]> { ["command"] = ["invalidHitPointChange"] });
+                var code = action == CombatTurnAction.PlayerAction ? "invalidPlayerAction" : "invalidHitPointChange";
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["command"] = [code] });
             }
         }
         else if (action == CombatTurnAction.RemoveCondition)
@@ -99,7 +103,7 @@ internal static partial class CombatEndpoints
 
     private static CombatTurnAction? ParseTurnAction(TurnRequest request, long? undoSequence)
     {
-        if (request.Action != "removeCondition" && request.Condition is not null)
+        if (request.Action is not ("removeCondition" or "playerAction") && request.Condition is not null)
         {
             return null;
         }
@@ -125,6 +129,12 @@ internal static partial class CombatEndpoints
         {
             return request.CombatantId is Guid targetId && targetId != Guid.Empty && request.Order is null
                 && request.Operation is null && request.Amount is > 0 ? CombatTurnAction.PlayerDamage : null;
+        }
+        if (request.Action == "playerAction")
+        {
+            return request.CombatantId is Guid targetId && targetId != Guid.Empty && request.Order is null &&
+                request.Operation is null && (request.Amount is null or > 0) &&
+                request.Condition is { Length: > 0 and <= 64 } ? CombatTurnAction.PlayerAction : null;
         }
         if (request.Operation is not null || request.Amount.HasValue)
         {

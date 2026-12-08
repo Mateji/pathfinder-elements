@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. In M5 sind TP-Editor, SC-Schadenseingabe, NSC-Bestätigung für ein Ziel und Undo für den jüngsten Befehl umgesetzt. [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo)
+**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. In M5 sind TP-Editor, SC-Aktion mit Schaden und Zustand, NSC-Bestätigung für ein Ziel und Undo für den jüngsten Befehl umgesetzt. [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo)
 
 ## Repository übernehmen
 
@@ -21,10 +21,10 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-TP-Editor, SC-Schadenseingabe, NSC-Bestätigung für ein Ziel und Undo für den
-jüngsten Befehl sind umgesetzt. Build und Tests der NSC- und Undo-Änderungen
-sind auf Wunsch zurückgestellt. Kläre bei SC-Erweiterungen OQ-18 und für
-Zustände OQ-04. Wähle einen kleinen Umsetzungsschritt.
+TP-Editor, SC-Aktion mit Schaden und Zustand, NSC-Bestätigung für ein Ziel
+und Undo für den jüngsten Befehl sind umgesetzt. Build und Tests sind auf
+Wunsch zurückgestellt. Kläre vor der Zustandsautomatik OQ-04 und OQ-05.
+Wähle einen kleinen Umsetzungsschritt.
 Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
 
@@ -43,10 +43,10 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M4 · Abwarten und Bereithalten | Der GM löst beide Aktionen manuell aus. Bereithalten speichert Aktion und Auslöser. Auslösen verschiebt die Initiative. Beim Wiederöffnen bleiben ausstehende Aktionen und unterbrochene Züge erhalten. |
 | M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt laufende Kämpfe. Die Kampfansicht zeigt die bestätigten Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
 | M5 · Manueller TP-Editor | Nach bestätigter Initiative kann der GM je Figur Schaden, Heilung und TP-Korrekturen bestätigen. Der TP-Stand und der Eintrag mit Ziel und beiden TP-Ständen werden zusammen gespeichert. |
-| M5 · SC-Schadenseingabe | Während des Zugs eines SC kann der GM eine andere Figur auswählen und gemeldeten Schaden bestätigen. Im Kampfprotokoll stehen SC, Ziel und beide TP-Stände. |
+| M5 · SC-Aktion | Während des Zugs eines SC kann der GM für eine andere Figur Schaden, einen Zustand oder beides bestätigen. Der Startkatalog umfasst Erschüttert und Kränkelnd. Das Protokoll erfasst beide Änderungen, die sich gemeinsam rückgängig machen lassen. |
 | M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und eine andere Figur. Er kann die W20-Werte und den Angriffsbonus je Schritt sowie den Gesamtschaden korrigieren, beide TP-Stände prüfen und den Angriff bestätigen. Das private Protokoll enthält das bestätigte Ergebnis. |
 | M5 · Undo | Der GM kann im laufenden Kampf den jüngsten rücknehmbaren Protokolleintrag einmal zurücknehmen. Das Log referenziert den ursprünglichen Befehl. |
-| Kampfzustände · Grundlage | Gespeicherte Zustände gehören zur Kampffigur und erscheinen neben den TP. Entfernen und Undo verwenden denselben Protokollpfad. Die Auswahl eines Zustands im SC-Dialog hängt von OQ-04 und OQ-18 ab. |
+| Kampfzustände · Manuelle Verwaltung | Gespeicherte Zustände gehören zur Kampffigur und erscheinen neben den TP. Der GM entfernt sie manuell. Entfernen und Undo verwenden denselben Protokollpfad. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -60,7 +60,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Weitere NSC-Sonderfälle bleiben in OQ-03 offen. Für den SC-Dialog gelten OQ-18 und OQ-04. Die ausstehende Build-, Test- und Browserabnahme umfasst die NSC- und Undo-Änderungen. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
+Weitere NSC-Sonderfälle bleiben in OQ-03 offen. Für die Zustandsautomatik sind OQ-04 und OQ-05 zu klären. Die Build-, Test- und Browserabnahme der jüngsten M5-Änderungen steht aus. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 

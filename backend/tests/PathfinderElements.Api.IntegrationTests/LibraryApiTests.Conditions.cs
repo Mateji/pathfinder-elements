@@ -11,6 +11,83 @@ namespace PathfinderElements.Api.IntegrationTests;
 public sealed partial class LibraryApiTests
 {
     [PostgreSqlFact]
+    public async Task PlayerDamageAndConditionAreAppliedAndUndoneTogether()
+    {
+        await using var factory = new LibraryApiFactory();
+        var (owner, _) = await SeedUsersAsync(factory);
+        using var client = CreateClient(factory);
+        var csrf = await SignInAsync(client, owner.UserName!);
+        var (_, character, _) = await CreateTemplateAsync(client, "/api/characters", "Scout", csrf);
+        var (_, monster, _) = await CreateTemplateAsync(client, "/api/monsters", "Goblin", csrf);
+        var (path, prepared) = await CreateEncounterAsync(client, "Am Tor", csrf);
+        prepared = await AddAsync(client, path, new { kind = "characters", templateId = character.Id }, prepared.Tag, csrf);
+        prepared = await AddAsync(client, path, new { kind = "monsters", templateId = monster.Id }, prepared.Tag, csrf);
+        using var started = await SendAsync(client, HttpMethod.Post, $"{path}/combats", new
+        {
+            requestId = Guid.NewGuid(),
+            participants = new[] { new { participantId = prepared.Detail.Participants[1].Id, currentHitPoints = 2, temporaryHitPoints = 3 } }
+        }, csrf, prepared.Tag);
+        var combat = await ReadCombatAsync(started);
+        var actor = combat.Participants[0].Id;
+        var target = combat.Participants[1].Id;
+        var combatPath = $"/api/combats/{combat.Id}";
+        var commandUrl = $"{combatPath}/turn-commands";
+        using var confirmed = await SendAsync(client, HttpMethod.Put, $"{combatPath}/initiative", new
+        {
+            requestId = Guid.NewGuid(), characters = new[] { new { combatantId = actor, result = 100 } }
+        }, csrf, GetTag(started));
+        confirmed.EnsureSuccessStatusCode();
+        var initial = await confirmed.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(new[] { "shaken", "sickened" }, initial.GetProperty("conditionKinds").EnumerateArray().Select(entry => entry.GetString()!));
+        var command = new { requestId = Guid.NewGuid(), action = "playerAction", combatantId = target, condition = "shaken", amount = 8 };
+        var tag = GetTag(confirmed);
+        using var invalid = await SendAsync(client, HttpMethod.Post, commandUrl, command with { condition = "unsupported" }, csrf, tag);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        using var badAmount = await SendAsync(client, HttpMethod.Post, commandUrl, command with { amount = -1 }, csrf, tag);
+        Assert.Equal(HttpStatusCode.BadRequest, badAmount.StatusCode);
+
+        var responses = await Task.WhenAll(SendAsync(client, HttpMethod.Post, commandUrl, command, csrf, tag),
+            SendAsync(client, HttpMethod.Post, commandUrl, command, csrf, tag));
+        using var applied = responses[0];
+        using var replayed = responses[1];
+        Assert.Equal(HttpStatusCode.OK, applied.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, replayed.StatusCode);
+        Assert.Equal(GetTag(applied), GetTag(replayed));
+
+        using var reopened = await client.GetAsync(combatPath);
+        var saved = (await reopened.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("participants")[1];
+        Assert.Equal((-3, 0), (saved.GetProperty("currentHitPoints").GetInt32(), saved.GetProperty("temporaryHitPoints").GetInt32()));
+        Assert.Equal("shaken", Assert.Single(saved.GetProperty("conditions").EnumerateArray()).GetProperty("kind").GetString());
+        using var duplicate = await SendAsync(client, HttpMethod.Post, commandUrl, command with { requestId = Guid.NewGuid() }, csrf, GetTag(reopened));
+        Assert.Equal(HttpStatusCode.BadRequest, duplicate.StatusCode);
+        var log = await client.GetFromJsonAsync<JsonElement>($"{combatPath}/log");
+        var entry = Assert.Single(log.GetProperty("entries").EnumerateArray());
+        Assert.Equal("playerAction", entry.GetProperty("action").GetString());
+        Assert.Equal(actor, entry.GetProperty("beforeCombatantId").GetGuid());
+        Assert.Equal(target, entry.GetProperty("target").GetGuid());
+        Assert.True(entry.GetProperty("condition").GetProperty("isApplied").GetBoolean());
+        Assert.Equal(8, entry.GetProperty("hitPoints").GetProperty("amount").GetInt32());
+
+        using var undone = await SendAsync(client, HttpMethod.Post, commandUrl, new
+        {
+            requestId = Guid.NewGuid(), action = "undo", undoSequence = entry.GetProperty("sequence").GetString()
+        }, csrf, GetTag(reopened));
+        Assert.Equal(HttpStatusCode.OK, undone.StatusCode);
+        var restored = (await undone.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("participants")[1];
+        Assert.Equal((2, 3), (restored.GetProperty("currentHitPoints").GetInt32(), restored.GetProperty("temporaryHitPoints").GetInt32()));
+        Assert.Equal(JsonValueKind.Null, restored.GetProperty("conditions").ValueKind);
+
+        using var conditionOnly = await SendAsync(client, HttpMethod.Post, commandUrl, new
+        {
+            requestId = Guid.NewGuid(), action = "playerAction", combatantId = target, condition = "sickened"
+        }, csrf, GetTag(undone));
+        Assert.Equal(HttpStatusCode.OK, conditionOnly.StatusCode);
+        var affected = (await conditionOnly.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("participants")[1];
+        Assert.Equal("sickened", Assert.Single(affected.GetProperty("conditions").EnumerateArray()).GetProperty("kind").GetString());
+        Assert.Equal((2, 3), (affected.GetProperty("currentHitPoints").GetInt32(), affected.GetProperty("temporaryHitPoints").GetInt32()));
+    }
+
+    [PostgreSqlFact]
     public async Task RemovingAnExistingConditionCanBeUndoneWithoutChangingHitPoints()
     {
         await using var factory = new LibraryApiFactory();

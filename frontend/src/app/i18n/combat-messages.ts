@@ -1,3 +1,5 @@
+const englishConditionNames: Readonly<Record<string, string>> = { shaken: 'Shaken', sickened: 'Sickened' };
+
 const english = {
     startTitle: 'Prepare combat start',
     start: 'Start combat',
@@ -21,11 +23,12 @@ const english = {
             removeTemporary: 'Remove temporary HP', setCurrent: 'Set current HP' }
     },
     playerDamage: {
-        title: 'Record PC attack', target: 'Target', chooseTarget: 'Choose a target',
-        amount: 'Damage reported by the player', confirm: 'Confirm damage'
+        title: 'Record PC action', target: 'Target', chooseTarget: 'Choose a target',
+        amount: 'Damage reported by the player', confirm: 'Confirm action'
     },
     conditions: {
-        title: 'Conditions',
+        title: 'Conditions', select: 'Condition', none: 'No condition', names: englishConditionNames,
+        manualHelp: 'Leave damage blank for a condition-only action. The GM handles condition effects and removal.',
         remove: (condition: string, number: number, name: string) => `Remove ${condition} from #${number} ${name}`,
         applied: (condition: string) => `${condition} applied`, removed: (condition: string) => `${condition} removed`
     },
@@ -64,7 +67,7 @@ const english = {
         undo: 'Undo latest action', confirmUndo: 'Restore the state before this action?',
         undoneSequence: (sequence: string) => `Restored the state before action #${sequence}.`,
         actions: {
-            hitPoints: 'HP changed', playerDamage: 'PC attack', npcAttack: 'NPC attack confirmed', undo: 'Action undone',
+            hitPoints: 'HP changed', playerDamage: 'PC attack', playerAction: 'PC action', npcAttack: 'NPC attack confirmed', undo: 'Action undone',
             removeCondition: 'Condition removed',
             next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
             delay: 'Delayed', ready: 'Action readied', resumeDelay: 'Delay ended', triggerReady: 'Readied action triggered'
@@ -135,11 +138,12 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
                 removeTemporary: 'Temporäre TP abziehen', setCurrent: 'Aktuelle TP setzen' }
         },
         playerDamage: {
-            title: 'SC-Angriff erfassen', target: 'Ziel', chooseTarget: 'Ziel auswählen',
-            amount: 'Vom Spieler gemeldeter Schaden', confirm: 'Schaden bestätigen'
+            title: 'SC-Aktion erfassen', target: 'Ziel', chooseTarget: 'Ziel auswählen',
+            amount: 'Vom Spieler gemeldeter Schaden', confirm: 'Aktion bestätigen'
         },
         conditions: {
-            title: 'Zustände',
+            title: 'Zustände', select: 'Zustand', none: 'Kein Zustand', names: { shaken: 'Erschüttert', sickened: 'Kränkelnd' },
+            manualHelp: 'Für einen Zustand ohne Schaden bleibt das Schadensfeld leer. Der GM verwaltet Wirkung und Ende der Zustände.',
             remove: (condition, number, name) => `${condition} bei #${number} ${name} entfernen`,
             applied: (condition) => `${condition} hinzugefügt`, removed: (condition) => `${condition} entfernt`
         },
@@ -178,7 +182,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             undo: 'Letzte Aktion rückgängig machen', confirmUndo: 'Den Stand vor dieser Aktion wiederherstellen?',
             undoneSequence: (sequence) => `Stand vor Aktion #${sequence} wiederhergestellt.`,
             actions: {
-                hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', npcAttack: 'NSC-Angriff bestätigt', undo: 'Aktion rückgängig gemacht',
+                hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', playerAction: 'SC-Aktion', npcAttack: 'NSC-Angriff bestätigt', undo: 'Aktion rückgängig gemacht',
                 removeCondition: 'Zustand entfernt',
                 next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
                 delay: 'Abgewartet', ready: 'Aktion bereitgehalten', resumeDelay: 'Abwarten beendet', triggerReady: 'Bereitgehaltene Aktion ausgelöst'

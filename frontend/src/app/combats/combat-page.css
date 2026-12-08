@@ -95,6 +95,11 @@ a {
     gap: 12px;
 }
 
+.condition-help {
+    margin: 0;
+    color: var(--library-muted);
+}
+
 .hp-editor {
     display: grid;
     gap: 8px;

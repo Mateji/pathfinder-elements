@@ -1,6 +1,6 @@
 # DECISIONS — Entscheidungsprotokoll
 
-**Stand:** 02.12.2026 · `F` = vom Auftraggeber festgelegt; `V` = vorgeschlagene, noch zu validierende technische Umsetzung.
+**Stand:** 08.12.2026 · `F` = vom Auftraggeber festgelegt; `V` = vorgeschlagene, noch zu validierende technische Umsetzung.
 
 | ID | Status | Entscheidung | Begründung / Konsequenz |
 | --- | --- | --- | --- |
@@ -104,6 +104,12 @@ Das private Kampfprotokoll hält Sequenz, Angreifer, Ziel, bestätigten TP-Schad
 Der GM kann im laufenden Kampf den jüngsten bestätigten Kampfbefehl einmal zurücknehmen. Die Rücknahme stellt den gespeicherten Stand vor dem Befehl wieder her und erzeugt einen eigenen Protokolleintrag. Der ursprüngliche Eintrag bleibt erhalten. Nach einer Rücknahme steht Undo erneut zur Verfügung, sobald der GM einen weiteren Kampfbefehl bestätigt hat. Kampfbeginn, Initiativebestätigung und Kampfende liegen außerhalb der Zugbefehle.
 
 Der Auftraggeber hat diese Grenze gewählt. Ein Stapel mehrerer Rücknahmen oder die Auswahl eines früheren Befehls würde auch Folgeschritte betreffen. Die feste Grenze erlaubt die Korrektur der unmittelbar letzten Aktion und schützt die übrige Historie.
+
+### D-040 · SC-Aktion mit manuell verwalteten Zuständen · 08.12.2026 · F
+
+Der Auftraggeber hat für den SC-Dialog in M5 ein Ziel mit gemeldetem Schaden, einem Zustand oder beidem gewählt. Heilung bleibt im TP-Editor. Die Alternativen hätten Heilung in denselben Dialog aufgenommen oder mehrere Ziele pro Aktion unterstützt. Schaden und Zustand werden gemeinsam bestätigt. Eine Rücknahme stellt den Stand vor beiden Änderungen wieder her.
+
+Der erste auswählbare Katalog besteht aus Erschüttert (`shaken`) und Kränkelnd (`sickened`). Der GM entscheidet über die Wirkung und entfernt die Zustände manuell. Je Figur und Kennung zeigt die App einen aktiven Zustand. Zeit- und Regelautomatik folgen nach Klärung von OQ-04 und OQ-05. [PF1E-Zustände](https://prd.5footstep.de/Grundregelwerk/Anhang/Zust%C3%A4nde)
 
 ## Regeln für neue Entscheidungen
 

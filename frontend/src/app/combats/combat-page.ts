@@ -34,6 +34,8 @@ export class CombatPage implements OnInit {
     readonly hpAmount = signal<number | null>(null);
     readonly damageTarget = signal('');
     readonly damageAmount = signal<number | null>(null);
+    readonly conditionSelection = signal('');
+    readonly conditionKinds = computed(() => this.store.combat()?.conditionKinds ?? []);
     readonly validHitPoints = computed(() => {
         const amount = this.hpAmount();
         const target = this.store.combat()?.participants.find((participant) => participant.id === this.hpTarget());
@@ -88,14 +90,29 @@ export class CombatPage implements OnInit {
         }
         return combat.participants.filter((participant) => participant.id !== active.id);
     });
-    readonly playerDamage = computed(() => {
-        const combatantId = this.damageTarget();
+    readonly selectedDamageTarget = computed(() => this.damageTargets().find((target) => target.id === this.damageTarget()));
+    readonly availableConditions = computed(() => {
+        const target = this.selectedDamageTarget();
+        if (!target) {
+            return [];
+        }
+        return this.conditionKinds().filter((kind) => !target.conditions?.some((condition) => condition.kind === kind));
+    });
+    readonly playerAction = computed<CombatTurnChange | null>(() => {
+        const target = this.selectedDamageTarget();
         const amount = this.damageAmount();
-        if (amount === null || !Number.isInteger(amount) || amount < 1 || amount > 2147483647 ||
-            !this.damageTargets().some((target) => target.id === combatantId)) {
+        const condition = this.conditionSelection();
+        if (!target || (amount !== null && (!Number.isInteger(amount) || amount < 1 || amount > 2147483647))) {
             return null;
         }
-        return { action: 'playerDamage' as const, combatantId, amount };
+        if (condition) {
+            if (!this.availableConditions().includes(condition)) {
+                return null;
+            }
+            const change = { action: 'playerAction' as const, combatantId: target.id, condition };
+            return amount === null ? change : { ...change, amount };
+        }
+        return amount === null ? null : { action: 'playerDamage', combatantId: target.id, amount };
     });
     readonly manuallyOrdered = computed(() => {
         const combat = this.store.combat();
@@ -181,15 +198,20 @@ export class CombatPage implements OnInit {
         }
     }
 
-    openPlayerDamage(dialog: HTMLDialogElement): void {
-        this.damageTarget.set('');
+    openPlayerAction(dialog: HTMLDialogElement): void {
+        this.selectDamageTarget('');
         this.damageAmount.set(null);
         this.store.dismissSaveError();
         dialog.showModal();
     }
 
-    async applyPlayerDamage(dialog: HTMLDialogElement): Promise<void> {
-        const change = this.playerDamage();
+    selectDamageTarget(combatantId: string): void {
+        this.damageTarget.set(combatantId);
+        this.conditionSelection.set('');
+    }
+
+    async applyPlayerAction(dialog: HTMLDialogElement): Promise<void> {
+        const change = this.playerAction();
         if (change && this.store.feedback() !== 'stale' && await this.store.changeTurn(change)) {
             dialog.close();
         }

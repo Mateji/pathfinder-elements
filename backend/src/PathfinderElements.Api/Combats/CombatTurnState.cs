@@ -158,5 +158,6 @@ internal enum CombatTurnAction
     PlayerDamage,
     NpcAttack,
     Undo,
-    RemoveCondition
+    RemoveCondition,
+    PlayerAction
 }

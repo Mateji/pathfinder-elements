@@ -25,7 +25,7 @@
                         {{ entry.beforeRound === 0 ? m.turn.surprise : m.turn.round(entry.beforeRound) }}
                         {{ names().get(entry.beforeCombatantId) }}
                         →
-                        @if ((entry.action === 'playerDamage' || entry.action === 'npcAttack') && entry.target) {
+                        @if ((entry.action === 'playerDamage' || entry.action === 'playerAction' || entry.action === 'npcAttack') && entry.target) {
                             {{ names().get(entry.target) }}
                         } @else {
                             {{ entry.afterRound === 0 ? m.turn.surprise : m.turn.round(entry.afterRound) }}
@@ -36,7 +36,7 @@
                         <p>
                             @if (entry.attackSequenceName) {
                                 {{ entry.attackSequenceName }} ·
-                            } @else if (entry.action !== 'playerDamage' && entry.target) {
+                            } @else if (entry.action !== 'playerDamage' && entry.action !== 'playerAction' && entry.target) {
                                 {{ names().get(entry.target) }} ·
                             }
                             @if (entry.action !== 'undo') {
@@ -47,8 +47,13 @@
                             {{ m.temporaryHitPoints }} {{ hp.beforeTemporary }} → {{ hp.afterTemporary }}</p>
                     }
                     @if (entry.condition; as condition) {
-                        @let name = condition.kind;
-                        <p>{{ names().get(entry.target ?? '') }} · {{ condition.isApplied ? m.conditions.applied(name) : m.conditions.removed(name) }}</p>
+                        @let name = m.conditions.names[condition.kind] ?? condition.kind;
+                        <p>
+                            @if (entry.action !== 'playerAction' && entry.target) {
+                                {{ names().get(entry.target) }} ·
+                            }
+                            {{ condition.isApplied ? m.conditions.applied(name) : m.conditions.removed(name) }}
+                        </p>
                     }
                     @if (entry.actionDescription) {
                         <p>{{ entry.actionDescription }} · {{ m.waiting.trigger }} {{ entry.trigger }}</p>

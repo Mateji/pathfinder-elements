@@ -41,7 +41,7 @@ internal static partial class CombatEndpoints
                 stateOfTurns.ChangedInitiative, stateOfTurns.ManualOrder, stateOfTurns.IsInterrupting)
             : null;
         var detail = new CombatResponse(combat.Id, combat.SourceEncounterId, combat.Name, combat.Status,
-            combat.StartedAt, combat.ClosedAt, combat.Participants, initiative, turn);
+            combat.StartedAt, combat.ClosedAt, combat.Participants, initiative, turn, CombatConditionCatalog.Kinds);
         return created
             ? Results.CreatedAtRoute(DetailRoute, new { id = combat.Id }, detail)
             : Results.Ok(detail);
@@ -209,7 +209,7 @@ internal static partial class CombatEndpoints
 
     private sealed record CombatResponse(Guid Id, Guid SourceEncounterId, string Name, CombatStatus Status,
         DateTimeOffset StartedAt, DateTimeOffset? ClosedAt, IReadOnlyList<CombatantSnapshot> Participants, InitiativeResponse? Initiative,
-        TurnResponse? Turn);
+        TurnResponse? Turn, ImmutableArray<string> ConditionKinds);
 
     private sealed record InitiativeResponse(IReadOnlyList<InitiativeEntry> NpcRolls, DateTimeOffset? ConfirmedAt,
         IReadOnlyList<InitiativeEntry>? Order);

@@ -61,7 +61,7 @@
                         } @else {
                             @if (damageTargets().length) {
                                 <button type="button" class="player-damage-button" [disabled]="store.busy()"
-                                    (click)="openPlayerDamage(playerDamageDialog)">
+                                    (click)="openPlayerAction(playerDamageDialog)">
                                     <span class="material-symbols-outlined" aria-hidden="true">swords</span>
                                     {{ m.playerDamage.title }}
                                 </button>
@@ -75,11 +75,11 @@
                                     @if (feedback) {
                                         <p role="alert" class="library-feedback failure">{{ m[feedback] }}</p>
                                     }
-                                    <form (ngSubmit)="applyPlayerDamage(playerDamageDialog)" [attr.aria-busy]="store.busy()">
+                                    <form (ngSubmit)="applyPlayerAction(playerDamageDialog)" [attr.aria-busy]="store.busy()">
                                         <label class="form-field">
                                             {{ m.playerDamage.target }}
                                             <select name="damageTarget" autofocus required [ngModel]="damageTarget()"
-                                                (ngModelChange)="damageTarget.set($event)" [disabled]="store.busy()">
+                                                (ngModelChange)="selectDamageTarget($event)" [disabled]="store.busy()">
                                                 <option value="" disabled>{{ m.playerDamage.chooseTarget }}</option>
                                                 @for (target of damageTargets(); track target.id) {
                                                     <option [value]="target.id">#{{ target.number }} {{ target.name }}</option>
@@ -88,15 +88,28 @@
                                         </label>
                                         <label class="form-field">
                                             {{ m.playerDamage.amount }}
-                                            <input name="damageAmount" type="number" min="1" max="2147483647" step="1" required
+                                            <input name="damageAmount" type="number" min="1" max="2147483647" step="1" inputmode="numeric"
                                                 [ngModel]="damageAmount()" (ngModelChange)="damageAmount.set($event)" [disabled]="store.busy()" />
                                         </label>
+                                        @if (conditionKinds().length) {
+                                            <label class="form-field">
+                                                {{ m.conditions.select }}
+                                                <select name="playerCondition" aria-describedby="player-condition-help" [ngModel]="conditionSelection()"
+                                                    (ngModelChange)="conditionSelection.set($event)" [disabled]="store.busy() || !availableConditions().length">
+                                                    <option value="">{{ m.conditions.none }}</option>
+                                                    @for (kind of availableConditions(); track kind) {
+                                                        <option [value]="kind">{{ m.conditions.names[kind] ?? kind }}</option>
+                                                    }
+                                                </select>
+                                            </label>
+                                            <p id="player-condition-help" class="condition-help">{{ m.conditions.manualHelp }}</p>
+                                        }
                                         <div class="combat-actions">
                                             @if (feedback === 'stale') {
                                                 <button type="button" class="primary-button" [disabled]="store.busy()"
                                                     (click)="playerDamageDialog.close(); reload()">{{ m.loadCurrent }}</button>
                                             } @else {
-                                                <button type="submit" class="primary-button" [disabled]="store.busy() || !playerDamage()">
+                                                <button type="submit" class="primary-button" [disabled]="store.busy() || !playerAction()">
                                                     {{ m.playerDamage.confirm }}
                                                 </button>
                                             }
@@ -164,7 +177,7 @@
                             @if (participant.conditions?.length) {
                                 <ul class="combat-conditions" [attr.aria-label]="m.conditions.title">
                                     @for (condition of participant.conditions ?? []; track condition.kind) {
-                                        @let name = condition.kind;
+                                        @let name = m.conditions.names[condition.kind] ?? condition.kind;
                                         <li>
                                             @if (playing && turn) {
                                                 <button type="button" [disabled]="store.busy() || store.feedback() === 'stale'"

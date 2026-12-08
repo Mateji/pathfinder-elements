@@ -255,6 +255,7 @@ Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit
 | `resumeDelay` | `combatantId` | Beendet den aktuellen Zug. Die abwartende Figur handelt jetzt und übernimmt den aktuellen Initiativewert. |
 | `hitPoints` | `combatantId`, `operation`, `amount` | Ändert die TP einer einzelnen Figur. [Manuelle Trefferpunkte](#manuelle-trefferpunkte) |
 | `playerDamage` | `combatantId`, `amount` | Verbucht den vom aktiven SC gemeldeten Schaden für die gewählte Figur. [SC-Schaden](#sc-schaden) |
+| `playerAction` | `combatantId`, `condition`, optional `amount` | Fügt einen Zustand hinzu und verbucht optional den gemeldeten Schaden in derselben Aktion. [SC-Aktion mit Zustand](#sc-aktion-mit-zustand) |
 | `npcAttack` | `confirmationToken` | Verbucht den vom GM geprüften TP-Schaden eines NSC-Angriffs. [NSC-Angriff bestätigen](#nsc-angriff-bestätigen) |
 | `undo` | `undoSequence` | Stellt den gespeicherten Stand vor dem jüngsten Kampfbefehl wieder her. [Jüngsten Kampfbefehl rückgängig machen](#jüngsten-kampfbefehl-rückgängig-machen) |
 | `removeCondition` | `combatantId`, `condition` | Entfernt einen gespeicherten Zustand. [Gespeicherten Kampfzustand entfernen](#gespeicherten-kampfzustand-entfernen) |
@@ -275,6 +276,12 @@ Die Antwort enthält den aktualisierten Kampf samt ETag. Im paginierten Kampfpro
 `POST /api/combats/{id}/turn-commands` verarbeitet `playerDamage` mit `requestId`, der Ziel-ID als `combatantId` und einer positiven Int32-Zahl als `amount`. Der Server entnimmt den handelnden SC dem aktuellen Zug. Der Befehl setzt einen laufenden Kampf mit bestätigter Initiative, einen SC am Zug und eine andere Figur aus demselben Kampf als Ziel voraus. Der Server verwendet dieselbe Berechnung wie für `damage` in `hitPoints`. Runde und aktive Figur bleiben erhalten. Es gelten dieselben Regeln für Besitzer, CSRF, If-Match und Wiederholung wie bei Zugwechseln.
 
 Der Protokolleintrag hat die Aktion `playerDamage`, den handelnden SC als `beforeCombatantId`, das Ziel als `target` und die TP-Daten unter `hitPoints`. Der Befehl nutzt das bestehende Protokollschema und benötigt keine Migration.
+
+### SC-Aktion mit Zustand
+
+`POST /api/combats/{id}/turn-commands` verarbeitet `playerAction` mit `requestId`, `combatantId` und `condition` (`shaken` oder `sickened`). Ein optionales `amount` ist der gemeldete Schaden als positive Int32-Zahl. Ein ausgelassenes oder auf `null` gesetztes `amount` erfasst nur den Zustand. Der Server verlangt einen aktiven SC und eine andere Figur aus demselben Kampf als Ziel. Eine unbekannte oder bereits aktive Zustandskennung ergibt 400. Kampfantworten stellen die auswählbaren Kennungen in `conditionKinds` bereit.
+
+Der bestätigte Befehl und beide Änderungen werden atomar und mit demselben Versions- und Wiederholungsschutz wie Zugbefehle gespeichert. Der private Logeintrag enthält `condition` mit `kind` und `isApplied` sowie bei Schaden die `hitPoints`. Undo stellt beide vorherigen Zustände wieder her. JSONB-Felder am Kampf und Log nehmen diese Angaben auf.
 
 ### NSC-Angriffsvorschau
 

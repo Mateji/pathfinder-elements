@@ -139,14 +139,9 @@ internal sealed class Combat
     }
 
     internal CombatTurnCommand? ChangeHitPoints(Guid requestId, DateTimeOffset executedAt, Guid target,
-        string operation, int amount, CombatTurnAction action = CombatTurnAction.HitPoints)
+        string operation, int amount)
     {
         if (Status != CombatStatus.Active || TurnState is not { } turn)
-        {
-            return null;
-        }
-        if (action == CombatTurnAction.PlayerDamage && (operation != "damage" || target == turn.ActiveCombatantId ||
-            !Participants.Any(entry => entry.Id == turn.ActiveCombatantId && entry.Kind == "characters")))
         {
             return null;
         }
@@ -158,7 +153,50 @@ internal sealed class Combat
         }
 
         ApplyHitPointChange(participant, change);
-        return new CombatTurnCommand(Id, requestId, action, executedAt, turn, turn, target, null, null, change);
+        return new CombatTurnCommand(Id, requestId, CombatTurnAction.HitPoints, executedAt, turn, turn, target, null, null, change);
+    }
+
+    internal CombatTurnCommand? ApplyPlayerAction(Guid requestId, DateTimeOffset executedAt, Guid target, int? amount, string? kind)
+    {
+        if (Status != CombatStatus.Active || TurnState is not { } turn || target == turn.ActiveCombatantId ||
+            !Participants.Any(entry => entry.Id == turn.ActiveCombatantId && entry.Kind == "characters"))
+        {
+            return null;
+        }
+        var participant = Participants.FirstOrDefault(entry => entry.Id == target);
+        if (participant is null || (amount is null && kind is null))
+        {
+            return null;
+        }
+
+        var updated = participant;
+        CombatConditionChange? condition = null;
+        if (kind is not null)
+        {
+            var conditions = participant.Conditions ?? [];
+            if (!CombatConditionCatalog.Kinds.Contains(kind) || conditions.Any(entry => entry.Kind == kind))
+            {
+                return null;
+            }
+            condition = new CombatConditionChange(kind, participant.Conditions, conditions.Add(new AppliedCondition(kind)));
+            updated = updated with { Conditions = condition.After };
+        }
+
+        HitPointChange? hitPoints = null;
+        if (amount is int damage)
+        {
+            hitPoints = HitPointChange.Calculate("damage", damage, participant.CurrentHitPoints,
+                participant.TemporaryHitPoints, participant.Statistics.MaxHitPoints);
+            if (hitPoints is null)
+            {
+                return null;
+            }
+            updated = WithHitPointChange(updated, hitPoints);
+        }
+
+        ReplaceParticipant(participant, updated);
+        var action = condition is null ? CombatTurnAction.PlayerDamage : CombatTurnAction.PlayerAction;
+        return new CombatTurnCommand(Id, requestId, action, executedAt, turn, turn, target, null, null, hitPoints, condition: condition);
     }
 
     internal CombatTurnCommand? RemoveCondition(Guid requestId, DateTimeOffset executedAt, Guid target, string kind)

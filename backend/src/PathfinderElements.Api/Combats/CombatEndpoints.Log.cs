@@ -79,6 +79,7 @@ internal static partial class CombatEndpoints
         {
             CombatTurnAction.HitPoints => "hitPoints",
             CombatTurnAction.PlayerDamage => "playerDamage",
+            CombatTurnAction.PlayerAction => "playerAction",
             CombatTurnAction.RemoveCondition => "removeCondition",
             CombatTurnAction.NpcAttack => "npcAttack",
             CombatTurnAction.Undo => "undo",

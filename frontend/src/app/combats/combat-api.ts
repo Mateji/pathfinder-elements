@@ -34,6 +34,7 @@ export interface CombatantSnapshot {
 export interface CombatDetail extends CombatSummary {
     sourceEncounterId: string;
     participants: CombatantSnapshot[];
+    conditionKinds?: string[];
     initiative: CombatInitiative | null;
     turn: CombatTurn | null;
 }
@@ -75,6 +76,7 @@ export type HitPointOperation = 'damage' | 'heal' | 'addTemporary' | 'removeTemp
 export type CombatTurnChange =
     | { action: 'hitPoints'; combatantId: string; operation: HitPointOperation; amount: number }
     | { action: 'playerDamage'; combatantId: string; amount: number }
+    | { action: 'playerAction'; combatantId: string; condition: string; amount?: number }
     | { action: 'removeCondition'; combatantId: string; condition: string }
     | { action: 'npcAttack'; confirmationToken: string }
     | { action: 'undo'; undoSequence: string }

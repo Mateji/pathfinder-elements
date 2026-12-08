@@ -126,6 +126,8 @@ Der Server prüft unter der Kampfsperre, ob die übergebene Sequenz der jüngste
 
 `CombatantSnapshot.Conditions` speichert angewandte Zustände anhand ihrer stabilen `kind`-Kennung. Ein fehlendes, leeres oder auf `null` gesetztes Feld entspricht einer Figur ohne gespeicherte Zustände. Die Daten gehören zur Kampf-Instanz und nutzen ihr vorhandenes JSONB-Feld. Beim Entfernen speichert der Befehl den vorherigen und den neuen Zustandssatz. Undo kann den vollständigen vorherigen Zustandssatz wiederherstellen und protokolliert die Umkehrung. [HTTP-Vertrag](../backend/README.md#gespeicherten-kampfzustand-entfernen)
 
+Eine bestätigte SC-Aktion kann den Zustandssatz um `shaken` oder `sickened` und zugleich die TP derselben Figur ändern. Der Befehl speichert beide vorherigen und neuen Datenstände gemeinsam. Undo stellt bei diesem Befehl beide Änderungen gemeinsam wieder her. Die manuell verwalteten Einträge halten fest, welche Zustände aktiv sind. [D-040](DECISIONS.md#d-040--sc-aktion-mit-manuell-verwalteten-zuständen--08122026--f)
+
 ## Domain-Invarianten
 
 1. Jede `Combatant.id` ist innerhalb/über Kämpfe eindeutig; gleiche Monster teilen **keinen** Kampfzustand.
