@@ -46,6 +46,12 @@
     </form>
     @if (result(); as rolled) {
         <section aria-live="polite" [attr.aria-label]="preview.result">
+            @if (rolled.conditionAttackPenalty; as penalty) {
+                <p>{{ preview.conditionAttackPenalty(penalty) }}</p>
+            }
+            @if (rolled.manualWeaponDamagePenalty; as penalty) {
+                <p>{{ preview.manualWeaponDamagePenalty(penalty) }}</p>
+            }
             <ol>
                 @for (step of rolled.attacks; track $index; let attackIndex = $index) {
                     @let adjustment = adjustments().get(attackIndex);
@@ -79,7 +85,7 @@
                                 </label>
                                 <label class="form-field">
                                     {{ preview.confirmationDie }}
-                                    <input type="number" min="1" max="20" step="1" [placeholder]="step.confirmation?.die.toString() ?? ''"
+                                    <input type="number" min="1" max="20" step="1" [placeholder]="step.confirmation ? step.confirmation.die.toString() : ''"
                                         [ngModel]="adjustment?.confirmationDie ?? null" [disabled]="store.busy()"
                                         (ngModelChange)="editAdjustment(attackIndex, 'confirmationDie', $event)" />
                                 </label>

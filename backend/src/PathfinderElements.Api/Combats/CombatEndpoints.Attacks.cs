@@ -53,6 +53,7 @@ internal static partial class CombatEndpoints
         }
         context.Response.Headers.CacheControl = "no-store";
         return Results.Ok(new { preview.AttackerId, preview.TargetId, preview.SequenceName, preview.Attacks,
+            preview.ConditionAttackPenalty, preview.ManualWeaponDamagePenalty,
             PreviewToken = ProtectNpcAttack(protection, proof with { RollSeed = seed }) });
     }
 

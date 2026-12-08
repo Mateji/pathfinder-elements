@@ -35,8 +35,16 @@ export interface CombatDetail extends CombatSummary {
     sourceEncounterId: string;
     participants: CombatantSnapshot[];
     conditionKinds?: string[];
+    effectiveSavingThrows?: Record<string, EffectiveSavingThrows>;
     initiative: CombatInitiative | null;
     turn: CombatTurn | null;
+}
+
+export interface EffectiveSavingThrows {
+    fortitudeSave: number;
+    reflexSave: number;
+    willSave: number;
+    conditionPenalty: number;
 }
 
 export interface CombatTurn {
@@ -115,6 +123,8 @@ export interface NpcAttackPreview {
     targetId: string;
     sequenceName: string;
     previewToken: string;
+    conditionAttackPenalty?: number;
+    manualWeaponDamagePenalty?: number;
     attacks: {
         name: string;
         notes: string | null;

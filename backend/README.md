@@ -261,7 +261,7 @@ Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit
 | `removeCondition` | `combatantId`, `condition` | Entfernt einen gespeicherten Zustand. [Gespeicherten Kampfzustand entfernen](#gespeicherten-kampfzustand-entfernen) |
 | `triggerReady` | `combatantId` | Unterbricht den aktuellen Zug. Die bereitgehaltene Aktion wird vor diesem Zug ausgeführt. Der nächste `next`-Befehl setzt den unterbrochenen Zug fort. |
 
-`turn.waiting` und `turn.changedInitiative` sind nach Kampfteilnehmer-ID indiziert. `turn.isInterrupting` zeigt eine laufende Unterbrechung an. Währenddessen stehen `next` und gegebenenfalls weitere `triggerReady`-Befehle zur Verfügung. Beim regulären Zugbeginn verfällt ausstehendes Abwarten oder Bereithalten der eintretenden Figur.
+`turn.waiting` und `turn.changedInitiative` sind nach Kampfteilnehmer-ID indiziert. `turn.isInterrupting` zeigt eine laufende Unterbrechung an. Zum Zugwechsel während der Unterbrechung stehen `next` und gegebenenfalls weitere `triggerReady`-Befehle zur Verfügung. Beim regulären Zugbeginn verfällt ausstehendes Abwarten oder Bereithalten der eintretenden Figur.
 
 Erfolg gibt den aktuellen Kampf mit 200 zurück. Die API schreibt den Zustandswechsel und seinen Protokolleintrag atomar. Eine bereits verarbeitete Request-ID liefert den aktuellen Kampf zurück. Eine neue Anfrage mit veraltetem `ETag` ergibt 412, bei fehlendem `If-Match` 428. Unzulässige Übergänge sowie Befehle vor der bestätigten Initiative oder nach Kampfende ergeben 409. [D-035](../docs/DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#surprise)
 
@@ -289,7 +289,9 @@ Der bestätigte Befehl und beide Änderungen werden atomar und mit demselben Ver
 
 Die Antwort enthält `attackerId`, `targetId`, `sequenceName`, `previewToken` und `attacks` in der gespeicherten Reihenfolge. Jeder Schritt enthält die verwendete RK, den Angriffswurf, gegebenenfalls den Bestätigungswurf, das Ergebnis (`miss`, `hit` oder `critical`) und die Schadenswürfe je Anteil. `damageTotal` gibt die auf mindestens 0 begrenzte Summe an. `nonlethalMinimum` kennzeichnet einen Treffer mit 1 Punkt nichttödlichem Mindestschaden. Die Vorschau liest den Kampf-Snapshot. Version, Trefferpunkte, Zugfolge und Protokoll bleiben erhalten. Ein neuer Aufruf ohne `previewToken` würfelt erneut.
 
-Für eine Neuberechnung sendet der Client dieselbe Sequenz und dasselbe Ziel mit `previewToken` und `adjustments`. Jeder Eintrag enthält einen eindeutigen `attackIndex` ab 0 und optional `attackDie`, `confirmationDie` (jeweils 1 bis 20) oder `attackBonus` (Int32). Weggelassene oder auf `null` gesetzte Werte verwenden die ursprünglichen Würfe und Boni. Der Server behält die übrigen Würfe bei. Bei neu entstandenen Treffern und Krits zeigt er die zusätzlich benötigten Würfe an. Eine ungültige Zuordnung oder ein ungültiger Wert ergibt 400.
+`conditionAttackPenalty` nennt den Zustandsmalus für Angriff und Kritbestätigung. `attackBonus` je Schritt enthält den wirksamen Gesamtbonus einschließlich einer eventuellen GM-Korrektur. `manualWeaponDamagePenalty` weist den bei Kränkelnd vom GM zu berücksichtigenden Waffenschadensmalus aus. Beide Malusfelder sind ohne jeweils wirksamen Malus 0.
+
+Für eine Neuberechnung sendet der Client dieselbe Sequenz und dasselbe Ziel mit `previewToken` und `adjustments`. Jeder Eintrag enthält einen eindeutigen `attackIndex` ab 0 und optional `attackDie`, `confirmationDie` (jeweils 1 bis 20) oder `attackBonus` (Int32). Ein manuell gesetzter Bonus ersetzt den berechneten Gesamtbonus. Weggelassene oder auf `null` gesetzte Werte verwenden die ursprünglichen Würfe und den berechneten Bonus. Der Server behält die übrigen Würfe bei. Bei neu entstandenen Treffern und Krits zeigt er die zusätzlich benötigten Würfe an. Eine ungültige Zuordnung oder ein ungültiger Wert ergibt 400.
 
 ### NSC-Angriff bestätigen
 
@@ -306,6 +308,10 @@ Eine erfolgreiche Rücknahme schreibt den wiederhergestellten Stand und den Loge
 ### Gespeicherten Kampfzustand entfernen
 
 `POST /api/combats/{id}/turn-commands` verarbeitet `action: removeCondition`, `requestId`, `combatantId` und `condition` als gespeicherte `kind`-Kennung. Der Zielteilnehmer muss zum laufenden Kampf gehören und den Zustand führen. Ist der Zustand nicht vorhanden, antwortet der Server mit 409. Kampfantworten führen vorhandene Zustände je Teilnehmer unter `conditions`. Im Protokoll enthält `condition` die `kind`-Kennung und `isApplied` nach der Änderung. Undo stellt den vorherigen Zustandssatz wieder her. Version, CSRF, Besitzprüfung und Wiederholung verwenden den gemeinsamen Zugbefehlspfad.
+
+### Wirksame Rettungswurf-Modifikatoren
+
+Kampfantworten liefern zusätzlich `effectiveSavingThrows` als Objekt mit Kampfteilnehmer-IDs als Schlüsseln. Je Figur enthält es `fortitudeSave`, `reflexSave`, `willSave` und den eingerechneten `conditionPenalty`. Die `statistics` am Teilnehmer enthalten die gespeicherten Basiswerte. Der Server leitet die wirksamen Werte beim Antworten aus dem Zustandssatz ab. Entfernen und Undo wirken sich damit direkt auf die nächste Kampfantwort aus. Die Berechnung verwendet das vorhandene Schema. [D-041](../docs/DECISIONS.md#d-041--angriffs--und-rettungswurf-mali-aus-zuständen--08122026--f)
 
 ### Laufende Kämpfe und Kampfprotokoll
 

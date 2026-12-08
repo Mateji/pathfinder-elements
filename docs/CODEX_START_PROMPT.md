@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. In M5 sind TP-Editor, SC-Aktion mit Schaden und Zustand, NSC-Bestätigung für ein Ziel und Undo für den jüngsten Befehl umgesetzt. [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo)
+**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. Der M5-Kernablauf und die ersten Zustandsmali aus M6 wurden gemeinsam gebaut und geprüft. [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik)
 
 ## Repository übernehmen
 
@@ -21,10 +21,10 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-TP-Editor, SC-Aktion mit Schaden und Zustand, NSC-Bestätigung für ein Ziel
-und Undo für den jüngsten Befehl sind umgesetzt. Build und Tests sind auf
-Wunsch zurückgestellt. Kläre vor der Zustandsautomatik OQ-04 und OQ-05.
-Wähle einen kleinen Umsetzungsschritt.
+TP-Editor, SC-Aktion, NSC-Bestätigung für ein Ziel und Undo sind umgesetzt.
+Erschüttert und Kränkelnd wirken auf Angriffs- und Rettungswürfe. Build,
+Tests und Browserprüfung sind für diesen Stand gelaufen. Kläre vor
+automatischen Laufzeiten und weiteren Zustandswirkungen OQ-04 und OQ-05.
 Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
 
@@ -47,6 +47,7 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und eine andere Figur. Er kann die W20-Werte und den Angriffsbonus je Schritt sowie den Gesamtschaden korrigieren, beide TP-Stände prüfen und den Angriff bestätigen. Das private Protokoll enthält das bestätigte Ergebnis. |
 | M5 · Undo | Der GM kann im laufenden Kampf den jüngsten rücknehmbaren Protokolleintrag einmal zurücknehmen. Das Log referenziert den ursprünglichen Befehl. |
 | Kampfzustände · Manuelle Verwaltung | Gespeicherte Zustände gehören zur Kampffigur und erscheinen neben den TP. Der GM entfernt sie manuell. Entfernen und Undo verwenden denselben Protokollpfad. |
+| M6 · Zustandsmali | Erschüttert und Kränkelnd wirken auf NSC-Angriffe und Kritbestätigungen. Die Kampfansicht zeigt die wirksamen Rettungswurf-Modifikatoren. Dauer und Waffenschaden verwaltet der GM. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -60,7 +61,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Weitere NSC-Sonderfälle bleiben in OQ-03 offen. Für die Zustandsautomatik sind OQ-04 und OQ-05 zu klären. Die Build-, Test- und Browserabnahme der jüngsten M5-Änderungen steht aus. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Roadmap](ROADMAP.md#m5--kampfaktionen-hp-undo) · [Offene Fragen](OPEN_QUESTIONS.md)
+Weitere NSC-Sonderfälle bleiben in OQ-03 offen. Für M6 sind insbesondere die Ablaufregeln und weitere Effekte in OQ-04 und OQ-05 zu klären. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-06-zustände-und-zeitliche-effekte) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
@@ -81,6 +82,8 @@ Git überträgt Quellcode, Migrationen und Dokumentation. `.env`, PostgreSQL-Vol
 Verwende für den wiederhergestellten Stack denselben Projektnamen bei den nachfolgenden Compose-Befehlen. `docker compose -p <Projektname> port api 8080` zeigt den Host-Port. Diesen gibst du beim Frontend-Start als `PATHFINDER_API_PORT` an, falls der Restore einen dynamischen Port verwendet.
 
 ## Verifikation
+
+Für den gemeinsamen M5/M6-Stand liefen 17 Angular-Tests, der Produktionsbuild, 44 Backend-Tests im .NET-10-SDK-Container sowie 29 Tests im isolierten PostgreSQL-Lauf einschließlich Backup und Restore. Chrome prüfte den Produktionsbuild mit echter API und PostgreSQL über HTTPS bei 320, 768 und 1280 px auf Deutsch und Englisch. [Verifikation in der Roadmap](ROADMAP.md#gemeinsame-verifikation-von-m5-und-m6)
 
 Für den TP-Editor in M5 liefen 17 Angular-Tests, der Produktionsbuild, 35 Backend-Tests im Standardlauf und 24 Tests im isolierten PostgreSQL-Lauf einschließlich des parallelen Schadensbefehls. Backup und Restore wurden geprüft. Chromium prüfte den Editor mit simulierten API-Antworten in DE und EN bei 320, 768 und 1280 px.
 

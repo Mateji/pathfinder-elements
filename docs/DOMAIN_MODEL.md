@@ -44,13 +44,13 @@ Jede Vorlage speichert den Archivstatus und eine Version für konkurrierende Sch
 
 Initiative und Rettungswürfe können auch negative Modifikatoren haben. Die drei RK-Werte werden einzeln aus dem Charakterbogen oder Statblock übernommen. [PF1E-Bestiary zur Struktur von Statblocks](https://legacy.aonprd.com/bestiary/introduction.html)
 
-Ausgewürfelte Initiative, aktuelle und temporäre HP, Zustände und Zugfolge gehören zur Kampf-Instanz. Die Angular-Demo enthält bereits ausgewürfelte Initiative und keine Max-HP. Ihre Daten sind ein Beispiel für die Tracker-Anzeige. Welche Attributswerte, Bonustypen und situativen Modifikatoren die Zustandsautomatik braucht, bleibt in OQ-05 für M6 offen.
+Ausgewürfelte Initiative, aktuelle und temporäre HP, Zustände und Zugfolge gehören zur Kampf-Instanz. Die Daten der Angular-Demo zeigen den Tracker mit bereits ausgewürfelter Initiative. Für die Angriffs- und Rettungswurf-Mali aus Erschüttert und Kränkelnd genügen die gespeicherten Gesamtwerte. Weitere Attributswerte, Bonustypen und situative Modifikatoren bleiben in OQ-05 offen. [D-041](DECISIONS.md#d-041--angriffs--und-rettungswurf-mali-aus-zuständen--08122026--f)
 
 ### Angriffssequenzen von Monstervorlagen
 
 Eine `AttackSequence` benennt eine Auswahl aus einem oder mehreren geordneten `AttackDefinition`-Schritten. Ein Einzelangriff hat einen Schritt, ein voller Angriff kann mehrere Schritte mit unterschiedlichen Boni enthalten. Jeder Schritt speichert Nah- oder Fernkampf, das Merkmal natürlicher Angriff, den Gesamt-Angriffsbonus, die Ziel-RK (normal oder Berührung), die untere Grenze des Kritbereichs und den Kritmultiplikator.
 
-Jeder Schadensanteil speichert Würfelanzahl, Seitenzahl, festen Modifikator, die Schadensart als eingegebenen Text und die Angabe, ob der Anteil bei einem Krit multipliziert wird. Damit bleiben Grundschaden und zusätzliche Anteile wie Feuerschaden getrennt. Hinweise des GM können Sonderfälle festhalten. Die Angriffsberechnung und die unterstützten Sonderfälle folgen in M5 (OQ-03). [PF1E-Regeln zu Angriff und kritischem Schaden](https://legacy.aonprd.com/coreRulebook/combat.html)
+Jeder Schadensanteil speichert Würfelanzahl, Seitenzahl, festen Modifikator, die Schadensart als eingegebenen Text und die Angabe, ob der Anteil bei einem Krit multipliziert wird. Damit bleiben Grundschaden und zusätzliche Anteile wie Feuerschaden getrennt. Hinweise des GM können Sonderfälle festhalten. Die M5-Angriffsberechnung verwendet die gespeicherte Sequenz für ein Ziel. Weitere Sonderfälle bleiben in OQ-03 offen. [NSC-Angriffsvorschau](#nsc-angriffsvorschau-in-m5) · [PF1E-Regeln zu Angriff und kritischem Schaden](https://legacy.aonprd.com/coreRulebook/combat.html)
 
 Die Sequenzen gehören zum Aggregat der Monstervorlage. PostgreSQL speichert sie geordnet in `monster_templates.attack_sequences`. Eine Änderung der Sequenzen ändert die Vorlagenversion. Beim Kampfstart gehören die Angriffsdefinitionen zum Snapshot der Kampf-Instanz.
 
@@ -108,7 +108,7 @@ Ein manueller TP-Befehl aktualisiert ausschließlich die aktuellen und temporär
 
 ## NSC-Angriffsvorschau in M5
 
-`NpcAttackPreview` ist ein berechnetes Ergebnis aus dem Kampf-Snapshot. Der GM wählt eine gespeicherte Sequenz des aktiven NSC. Jeder Schritt verwendet den eingetragenen Gesamt-Angriffsbonus und die dafür modellierte normale oder Berührungs-RK derselben Zielfigur. Ein Treffer kann einen weiteren W20 zur Kritbestätigung auslösen. Bei einem bestätigten Krit werden die markierten Schadensanteile so oft unabhängig gewürfelt, wie der Multiplikator angibt. Ein durch Abzüge unter 1 gesunkener Schadenswurf wird als nichttödlicher Mindestschaden ausgewiesen. Die Vorschau schreibt keine Kampfdaten. Situative Modifikatoren und Sonderfälle bleiben in OQ-03 offen. [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#attack)
+`NpcAttackPreview` ist ein berechnetes Ergebnis aus dem Kampf-Snapshot. Der GM wählt eine gespeicherte Sequenz des aktiven NSC. Jeder Schritt verwendet den wirksamen Gesamt-Angriffsbonus und die dafür modellierte normale oder Berührungs-RK derselben Zielfigur. Ein Treffer kann einen weiteren W20 zur Kritbestätigung auslösen. Bei einem bestätigten Krit werden die markierten Schadensanteile so oft unabhängig gewürfelt, wie der Multiplikator angibt. Ein durch Abzüge unter 1 gesunkener Schadenswurf wird als nichttödlicher Mindestschaden ausgewiesen. Die Vorschau arbeitet lesend. Weitere situative Modifikatoren und Sonderfälle bleiben in OQ-03 offen. [Wirksame Werte](#wirksame-angriffswerte-und-rettungswürfe) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#attack)
 
 Für die manuelle Korrektur trägt der GM bei Bedarf einen anderen Angriffs-W20, Bestätigungs-W20 oder Gesamtbonus je Angriffsschritt ein. Der geschützte Nachweis der Vorschau enthält den Zufallsstartwert. Angriffe, Bestätigungswürfe und Schadensanteile verwenden getrennte Folgen. Dadurch bleiben bereits angezeigte Würfe reproduzierbar, auch wenn ein korrigierter Treffer zusätzliche Würfe benötigt. [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
 
@@ -127,6 +127,10 @@ Der Server prüft unter der Kampfsperre, ob die übergebene Sequenz der jüngste
 `CombatantSnapshot.Conditions` speichert angewandte Zustände anhand ihrer stabilen `kind`-Kennung. Ein fehlendes, leeres oder auf `null` gesetztes Feld entspricht einer Figur ohne gespeicherte Zustände. Die Daten gehören zur Kampf-Instanz und nutzen ihr vorhandenes JSONB-Feld. Beim Entfernen speichert der Befehl den vorherigen und den neuen Zustandssatz. Undo kann den vollständigen vorherigen Zustandssatz wiederherstellen und protokolliert die Umkehrung. [HTTP-Vertrag](../backend/README.md#gespeicherten-kampfzustand-entfernen)
 
 Eine bestätigte SC-Aktion kann den Zustandssatz um `shaken` oder `sickened` und zugleich die TP derselben Figur ändern. Der Befehl speichert beide vorherigen und neuen Datenstände gemeinsam. Undo stellt bei diesem Befehl beide Änderungen gemeinsam wieder her. Die manuell verwalteten Einträge halten fest, welche Zustände aktiv sind. [D-040](DECISIONS.md#d-040--sc-aktion-mit-manuell-verwalteten-zuständen--08122026--f)
+
+### Wirksame Angriffswerte und Rettungswürfe
+
+Der Server leitet die Mali aus dem aktuellen Zustandssatz ab. Die NSC-Vorschau verwendet den wirksamen Gesamt-Angriffsbonus sowohl für den Angriff als auch für die Kritbestätigung. Eine manuelle Eingabe ersetzt den Gesamtbonus. Die Kampfantwort liefert die wirksamen Rettungswurf-Modifikatoren pro Teilnehmer. Die vorliegenden Basiseinträge bleiben die Quellen der Berechnung. Waffenschaden und Zustandsdauer verwaltet der GM. [D-041](DECISIONS.md#d-041--angriffs--und-rettungswurf-mali-aus-zuständen--08122026--f) · [PF1E-Zustände](https://legacy.aonprd.com/coreRulebook/glossary.html)
 
 ## Domain-Invarianten
 

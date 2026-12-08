@@ -58,6 +58,8 @@ Unter **Encounters** kannst du mit derselben Anmeldung PCs und Monster hinzufüg
 
 In der Bibliothek kannst du PC- und Monstervorlagen anlegen, bearbeiten, archivieren, wiederherstellen, löschen und aus einer JSON-Datei importieren. Die Angriffssequenzen gehören zum Monsterformular. [JSON-Beispiel](backend/README.md#versionierter-json-import)
 
+Nach bestätigter Initiative kannst du die TP jeder Figur bearbeiten. Im Zug eines SC erfasst du Schaden und/oder einen Zustand für ein Ziel. Im Zug eines NSC kannst du die Würfe prüfen, den Gesamtschaden korrigieren und die TP-Änderung bestätigen. Im Kampfprotokoll kannst du den jüngsten rücknehmbaren Befehl einmal zurücknehmen. Die Kampfansicht zeigt die Verteidigungswerte einschließlich der wirksamen Rettungswürfe. [Kampfaktionen und Verifikation](docs/ROADMAP.md#m5--kampfaktionen-hp-undo)
+
 ## Build, Lint und Tests
 
 | Bereich | Verzeichnis | Befehle |
@@ -70,7 +72,7 @@ In der Bibliothek kannst du PC- und Monstervorlagen anlegen, bearbeiten, archivi
 
 Frontend-Specs liegen als `*.spec.ts` neben dem getesteten Code. Beim gezielten Biome-Lauf ersetzt die Dateiliste den Ignore-Filter, weil `.gitignore` im Repository-Root liegt. Backend-Tests liegen unter `backend/tests/`. Der Compose-Test verwendet eigene Projekte, Volumes und synthetische Daten. Er gehört zur Prüfung von Änderungen an Migrationen, Persistenz oder Backups. [Backend und Persistenztest](backend/README.md#automatischer-persistenztest)
 
-Tests wachsen mit den Features. Die Bibliothekstests decken das Speichern und Wiederladen von Vorlagen, die Besitzerprüfung, die atomare Ablehnung ungültiger Importe und die Übersetzung des Formulars ab. Neue PF1E-Regeln erhalten gezielte Unit-Tests für die vereinbarten Regelfälle.
+Die Tests decken unter anderem Bibliothek, Besitzerprüfung, Kampfzustand, bestätigte Aktionen und Undo ab. Der gemeinsame M5/M6-Durchlauf verwendete zusätzlich den Produktionsbuild in Chrome mit einer echten API und einer isolierten PostgreSQL-Datenbank. [Ergebnisse der Verifikation](docs/ROADMAP.md#gemeinsame-verifikation-von-m5-und-m6)
 
 ## Lesereihenfolge
 

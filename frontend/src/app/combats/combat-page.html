@@ -1,6 +1,7 @@
 @let messages = i18n.messages();
 @let m = messages.combats;
 @let encounterMessages = messages.encounters;
+@let statisticLabels = messages.library.fields;
 @let combat = store.combat();
 @let confirmation = closeConfirmation();
 @let enteringInitiative = collectingInitiative();
@@ -153,6 +154,8 @@
             <ul class="combat-roster">
                 @for (row of roster(); track row.participant.id; let index = $index, first = $first, last = $last) {
                     @let participant = row.participant;
+                    @let effectiveSaves = combat.effectiveSavingThrows?.[participant.id];
+                    @let savingThrows = effectiveSaves ?? participant.statistics;
                     @let isActive = turn?.activeCombatantId === participant.id;
                     <li [class.active-combatant]="isActive" [attr.aria-current]="isActive ? 'true' : null">
                         <div class="combatant">
@@ -170,7 +173,21 @@
                                     <span>{{ m.hitPoints(participant.currentHitPoints, participant.statistics.maxHitPoints) }}</span>
                                 }
                                 <span>{{ m.temporaryHitPointsValue(participant.temporaryHitPoints) }}</span>
+                                <span>{{ messages.library.armorShort }} {{ participant.statistics.armorClass }}</span>
                             </div>
+                            <details class="combat-defense">
+                                <summary>{{ m.defense.title }}</summary>
+                                <dl>
+                                    <div><dt>{{ statisticLabels.touchArmorClass }}</dt><dd>{{ participant.statistics.touchArmorClass }}</dd></div>
+                                    <div><dt>{{ statisticLabels.flatFootedArmorClass }}</dt><dd>{{ participant.statistics.flatFootedArmorClass }}</dd></div>
+                                    <div><dt>{{ statisticLabels.fortitudeSave }}</dt><dd>{{ m.defense.modifier(savingThrows.fortitudeSave) }}</dd></div>
+                                    <div><dt>{{ statisticLabels.reflexSave }}</dt><dd>{{ m.defense.modifier(savingThrows.reflexSave) }}</dd></div>
+                                    <div><dt>{{ statisticLabels.willSave }}</dt><dd>{{ m.defense.modifier(savingThrows.willSave) }}</dd></div>
+                                </dl>
+                                @if (effectiveSaves?.conditionPenalty; as penalty) {
+                                    <p class="condition-help">{{ m.defense.conditionPenalty(penalty) }}</p>
+                                }
+                            </details>
                             @if (participant.currentHitPoints <= 0) {
                                 <strong class="surprise-label">{{ m.hp.checkStatus }}</strong>
                             }

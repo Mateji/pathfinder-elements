@@ -111,6 +111,12 @@ Der Auftraggeber hat für den SC-Dialog in M5 ein Ziel mit gemeldetem Schaden, e
 
 Der erste auswählbare Katalog besteht aus Erschüttert (`shaken`) und Kränkelnd (`sickened`). Der GM entscheidet über die Wirkung und entfernt die Zustände manuell. Je Figur und Kennung zeigt die App einen aktiven Zustand. Zeit- und Regelautomatik folgen nach Klärung von OQ-04 und OQ-05. [PF1E-Zustände](https://prd.5footstep.de/Grundregelwerk/Anhang/Zust%C3%A4nde)
 
+### D-041 · Angriffs- und Rettungswurf-Mali aus Zuständen · 08.12.2026 · F
+
+Der Auftraggeber hat die Mali auf Angriffs- und Rettungswürfe als ersten automatischen Regelschritt gewählt. Der Server leitet für Erschüttert und Kränkelnd je −2 ab und addiert die Mali der beiden gleichzeitig aktiven Zustände auf −4. Jede aktive Zustandskennung zählt einmal. Für diese Berechnungen genügen die gespeicherten Gesamtwerte. Ein im NSC-Dialog manuell gesetzter Gesamt-Angriffsbonus ersetzt den berechneten Gesamtwert.
+
+Dauer und Waffenschaden bleiben vorerst manuell. Bei Kränkelnd weist die NSC-Vorschau auf den Malus für Waffenschaden hin. Die Alternative hätte zuerst automatische Ablaufzeitpunkte eingeführt. [PF1E-Zustände](https://legacy.aonprd.com/coreRulebook/glossary.html) · [PF1E-Angaben zum Stapeln](https://legacy.aonprd.com/coreRulebook/gettingStarted.html)
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.

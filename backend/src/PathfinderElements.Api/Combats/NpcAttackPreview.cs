@@ -5,7 +5,7 @@ using PathfinderElements.Api.Library;
 namespace PathfinderElements.Api.Combats;
 
 internal sealed record NpcAttackPreview(Guid AttackerId, Guid TargetId, string SequenceName,
-    ImmutableArray<NpcAttackStepPreview> Attacks)
+    ImmutableArray<NpcAttackStepPreview> Attacks, int ConditionAttackPenalty, int ManualWeaponDamagePenalty)
 {
     private const int AttackRollIndex = 0;
     private const int ConfirmationRollIndex = 1;
@@ -41,16 +41,17 @@ internal sealed record NpcAttackPreview(Guid AttackerId, Guid TargetId, string S
     internal static NpcAttackPreview Roll(CombatantSnapshot attacker, CombatantSnapshot target,
         AttackSequence sequence, NpcAttackDie rollDie, IReadOnlyDictionary<int, NpcAttackAdjustment>? adjustments = null)
     {
+        var modifiers = CombatConditionCatalog.GetModifiers(attacker.Conditions);
         var attacks = sequence.Attacks.Select((attack, attackIndex) => RollAttack(attack, target.Statistics, attackIndex,
-            rollDie, adjustments?.GetValueOrDefault(attackIndex))).ToImmutableArray();
-        return new NpcAttackPreview(attacker.Id, target.Id, sequence.Name, attacks);
+            rollDie, adjustments?.GetValueOrDefault(attackIndex), modifiers.AttackPenalty)).ToImmutableArray();
+        return new NpcAttackPreview(attacker.Id, target.Id, sequence.Name, attacks, modifiers.AttackPenalty, modifiers.ManualWeaponDamagePenalty);
     }
 
     private static NpcAttackStepPreview RollAttack(AttackDefinition attack, CombatStatistics defense, int attackIndex,
-        NpcAttackDie rollDie, NpcAttackAdjustment? adjustment)
+        NpcAttackDie rollDie, NpcAttackAdjustment? adjustment, int conditionAttackPenalty)
     {
         var armorClass = attack.TargetsTouchArmorClass ? defense.TouchArmorClass : defense.ArmorClass;
-        var bonus = adjustment?.AttackBonus ?? attack.AttackBonus;
+        var bonus = adjustment?.AttackBonus is int manualBonus ? manualBonus : (long)attack.AttackBonus + conditionAttackPenalty;
         var die = adjustment?.AttackDie ?? rollDie(attackIndex, AttackRollIndex, 20);
         var attackRoll = RollAgainstArmorClass(die, bonus, armorClass);
         AttackRoll? confirmation = null;
@@ -73,9 +74,9 @@ internal sealed record NpcAttackPreview(Guid AttackerId, Guid TargetId, string S
             Math.Max(0, damageTotal), nonlethalMinimum);
     }
 
-    private static AttackRoll RollAgainstArmorClass(int die, int bonus, int armorClass)
+    private static AttackRoll RollAgainstArmorClass(int die, long bonus, int armorClass)
     {
-        var total = (long)die + bonus;
+        var total = die + bonus;
         return new AttackRoll(die, total, die == 20 || (die != 1 && total >= armorClass));
     }
 
@@ -103,7 +104,7 @@ internal sealed record NpcAttackAdjustment([property: JsonRequired] int AttackIn
 
 internal sealed record AttackRoll(int Die, long Total, bool Hits);
 
-internal sealed record NpcAttackStepPreview(string Name, string? Notes, int AttackBonus, int ArmorClass, bool TargetsTouchArmorClass,
+internal sealed record NpcAttackStepPreview(string Name, string? Notes, long AttackBonus, int ArmorClass, bool TargetsTouchArmorClass,
     AttackRoll Roll, AttackRoll? Confirmation, string Outcome, ImmutableArray<NpcAttackDamagePreview> Damage,
     long DamageTotal, bool NonlethalMinimum);
 

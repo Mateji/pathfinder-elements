@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. In M5 sind TP-Editor, SC-Aktion mit Schaden und Zustand, NSC-Bestätigung für ein Ziel und Undo für den jüngsten Befehl umgesetzt. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. Der umgesetzte M5-Kernablauf und die ersten Zustandsmali aus M6 sind gemeinsam geprüft. Weitere Sonderfälle und Zustandsabläufe bleiben offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -104,36 +104,45 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 - [x] PC-Aktion: ein Ziel, bestätigter Schaden und/oder manuell verwalteter Zustand (D-040).
 - [ ] NPC-Aktion: Vorschau, Korrektur von Angriffs- und Bestätigungswürfen, Angriffsbonus und Gesamtschaden sowie Bestätigung einer Sequenz gegen ein Ziel umgesetzt (D-038). Sonderfälle bleiben offen (OQ-03).
 - [x] Jüngsten Kampfbefehl rückgängig machen, inklusive exakter Wiederherstellung und eigenem Protokolleintrag (D-039).
-- [ ] Regeltests für Angriff, Krits, Schaden und Undo; mobile Bedienung.
+- [x] Regeltests für Angriff, Krits, Schaden und Undo sowie Browserprüfung des M5-Kernablaufs bei Smartphone-, Tablet- und Laptop-Breite.
 
 **TP-Editor (07.12.2026).** Nach der Initiativebestätigung öffnet ein Klick auf die TP einer Figur den Editor. Schaden, Heilung und manuelle Korrekturen werden mit Ziel und beiden TP-Ständen protokolliert. [Akzeptanzfälle](REQUIREMENTS.md#fr-04-hp-heilung-und-kampfunfähigkeit)
 
-**SC-Schaden (08.12.2026).** Im Zug eines SC kann der GM eine andere Figur auswählen und gemeldeten Schaden bestätigen. Das Protokoll nennt die handelnde Figur und das Ziel. Aktionen gegen sich selbst, Aktionen außerhalb des aktuellen Zugs und der weitere Dialogumfang bleiben offen. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Offene Fragen](OPEN_QUESTIONS.md)
+**SC-Schaden (08.12.2026).** Im Zug eines SC kann der GM eine andere Figur auswählen und gemeldeten Schaden bestätigen. Das Protokoll nennt die handelnde Figur und das Ziel. Aktionen gegen sich selbst und Aktionen außerhalb des aktuellen Zugs bleiben offen. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 Der Angular-Produktionsbuild, 17 Frontend-Tests, 35 Backend-Tests im .NET-10-SDK-Container und 25 Tests im isolierten PostgreSQL-Lauf waren erfolgreich. Der Compose-Lauf prüfte auch Backup und Restore. Chrome prüfte Zielwahl, Abbruch, Wiederholung nach einem Speicherfehler und Protokoll mit simulierten API-Antworten auf Deutsch und Englisch bei 320, 768 und 1280 px.
 
-**NSC-Angriffsvorschau (08.12.2026).** Der GM wählt im Zug eines NSC eine modellierte Sequenz und eine andere Figur als Ziel. Die Vorschau würfelt die gespeicherten Schritte in Reihenfolge, zeigt RK, Kritbestätigung und Schadensanteile und verändert den Kampfzustand nicht. Regel- und API-Tests sind ergänzt. Build, Testläufe und Browserabnahme sind auf Wunsch zurückgestellt. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
+**NSC-Angriffsvorschau (08.12.2026).** Der GM wählt im Zug eines NSC eine modellierte Sequenz und eine andere Figur als Ziel. Die Vorschau würfelt die gespeicherten Schritte in Reihenfolge und zeigt RK, Kritbestätigung und Schadensanteile. Sie arbeitet lesend. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
 
-**NSC-Bestätigung (08.12.2026).** Der GM kann den Gesamtschaden korrigieren, die TP-Änderung für das Ziel prüfen und den Angriff bestätigen. Das private Protokoll speichert das bestätigte Ergebnis. Der Integrationstest deckt die Prüfung ohne Änderung, die Bindung an die Kampfversion und die parallele Wiederholung ab. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) · [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine)
+**NSC-Bestätigung (08.12.2026).** Der GM kann den Gesamtschaden korrigieren, die TP-Änderung für das Ziel prüfen und den Angriff bestätigen. Das private Protokoll speichert das bestätigte Ergebnis. Der Integrationstest deckt die lesende Prüfung, die Bindung an die Kampfversion und die parallele Wiederholung ab. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) · [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine)
 
-**Undo (08.12.2026).** Im Protokoll kann der GM den jüngsten rücknehmbaren Befehl einmal zurücknehmen. Das Backend stellt die TP oder den vorherigen Zugstand wieder her und erzeugt einen neuen Protokolleintrag. Der Integrationstest deckt die Rücknahme eines unterbrechenden Zugs, beide TP-Vorräte, parallele Wiederholung und den Umgang mit älteren Logeinträgen ab. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) · [HTTP-Vertrag](../backend/README.md#jüngsten-kampfbefehl-rückgängig-machen)
+**Undo (08.12.2026).** Im Protokoll kann der GM den jüngsten rücknehmbaren Befehl einmal zurücknehmen. Das Backend stellt je nach Befehl beide TP-Vorräte, den vorherigen Zugstand oder den vorherigen Zustandssatz wieder her und erzeugt einen Protokolleintrag. Der Integrationstest deckt einen unterbrechenden Zug, beide TP-Vorräte, parallele Wiederholungen und ältere Logeinträge ab. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) · [HTTP-Vertrag](../backend/README.md#jüngsten-kampfbefehl-rückgängig-machen)
 
-**NSC-Wurfkorrektur (08.12.2026).** Der GM kann pro Angriff den Angriffs-W20, Bestätigungs-W20 und Gesamtbonus korrigieren. Die Vorschau berechnet den betroffenen Treffer, Krit und Schaden neu und behält die übrigen Würfe bei. Regel- und API-Tests sind ergänzt. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
+**NSC-Wurfkorrektur (08.12.2026).** Der GM kann pro Angriff den Angriffs-W20, Bestätigungs-W20 und Gesamtbonus korrigieren. Die Vorschau berechnet den betroffenen Treffer, Krit und Schaden neu und behält die übrigen Würfe bei. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
 
 **Grundlage für Kampfzustände (08.12.2026).** Der Kampf-Snapshot kann Zustände speichern, anzeigen, entfernen und eine Entfernung rückgängig machen. Der API-Test verwendet einen synthetischen gespeicherten Zustand. [Datenmodell](DOMAIN_MODEL.md#gespeicherte-kampfzustände)
 
-**SC-Aktion mit Zustand (08.12.2026).** Im SC-Dialog können Erschüttert oder Kränkelnd allein oder zusammen mit Schaden für dasselbe Ziel bestätigt werden. Der Integrationstest deckt die gemeinsame Speicherung und Rücknahme, doppelte Requests und eine Aktion ohne Schaden ab. Build, Testläufe und Browserabnahme bleiben auf Wunsch zurückgestellt. [D-040](DECISIONS.md#d-040--sc-aktion-mit-manuell-verwalteten-zuständen--08122026--f) · [HTTP-Vertrag](../backend/README.md#sc-aktion-mit-zustand)
+**SC-Aktion mit Zustand (08.12.2026).** Im SC-Dialog können Erschüttert oder Kränkelnd allein oder zusammen mit Schaden für dasselbe Ziel bestätigt werden. Der Integrationstest deckt die gemeinsame Speicherung und Rücknahme, doppelte Requests und eine Aktion ohne Schaden ab. [D-040](DECISIONS.md#d-040--sc-aktion-mit-manuell-verwalteten-zuständen--08122026--f) · [HTTP-Vertrag](../backend/README.md#sc-aktion-mit-zustand)
 
 **Abnahme:** Gesamter Beispielkampf spielbar, beliebiger NPC-Schadenswert vor Bestätigung korrigierbar; Abbruch ohne Zustandsänderung; Undo stellt konsistent wieder her.
 
 ## M6 — Conditions und Zeitautomatik
 
+- [x] Angriffs- und Rettungswurf-Mali für Erschüttert und Kränkelnd aus den gespeicherten Gesamtwerten berechnen (D-041).
 - [ ] Basiseinzelwerte/Bonustypen ausreichend für den vereinbarten Zustandskatalog.
 - [ ] Zustände hinzufügen/entfernen, Dauer automatisch entlang Kampfzeitachse aktualisieren.
 - [ ] Regelmodifikatoren korrekt ableiten und manuelle Sonderfälle abbilden.
 - [ ] GM-gesteuerte Entscheidungen bei Sterben/Tod.
 
+**Zustandsmali (08.12.2026).** Der Server berücksichtigt Erschüttert und Kränkelnd im Angriff, bei der Kritbestätigung und in den angezeigten Rettungswurf-Modifikatoren. Der GM kann den Angriffsbonus korrigieren. Waffenschaden und Dauer werden manuell geführt. Die Regel- und Integrationstests prüfen die Addition, die Korrektur und die Neuberechnung nach Undo. [D-041](DECISIONS.md#d-041--angriffs--und-rettungswurf-mali-aus-zuständen--08122026--f) · [HTTP-Vertrag](../backend/README.md#wirksame-rettungswurf-modifikatoren)
+
 **Abnahme:** Definierter Zustand verändert einen berechneten Kampfwert testbar und läuft genau zum richtigen Zeitpunkt aus.
+
+### Gemeinsame Verifikation von M5 und M6
+
+Am 08.12.2026 liefen der Angular-Produktionsbuild, 17 Frontend-Tests, 44 Backend-Tests im .NET-10-SDK-Container und 29 Tests im isolierten PostgreSQL-Lauf erfolgreich. Der Build lief nach einer Korrektur am Platzhalter für den optionalen Kritbestätigungswurf. Biome prüfte sechs Frontend-Dateien. Der Compose-Lauf prüfte auch Backup und Restore.
+
+Chrome prüfte den Produktionsbuild über einen lokalen HTTPS-Proxy mit echter API und einer isolierten PostgreSQL-Datenbank. Auf Deutsch und Englisch bei 320, 768 und 1280 px wurden Kampfstart, Initiative, SC-Aktionen mit und ohne Schaden, Zustandsmali, NSC-Wurfkorrektur und Bestätigung, Undo, Wiederöffnen und Historie geprüft. Weitere Szenarien umfassten den TP-Editor, das manuelle Entfernen eines Zustands, Bereithalten mit Unterbrechung, das Laden nach einem Versionskonflikt sowie Anmeldung und Abmeldung. Der Browserdurchlauf verwendete synthetische Daten.
 
 ## M7 — Spieltisch-Härtung und Release-1-Abnahme
 

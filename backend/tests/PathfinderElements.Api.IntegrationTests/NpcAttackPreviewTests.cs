@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using PathfinderElements.Api.Combats;
 using PathfinderElements.Api.Library;
 using Xunit;
@@ -85,6 +86,40 @@ public sealed class NpcAttackPreviewTests
         Assert.Null(NpcAttackPreview.RollFromSeed(attacker, target, sequence, 73, [new(0, 21, null, null)]));
         Assert.Null(NpcAttackPreview.RollFromSeed(attacker, target, sequence, 73, [new(2, null, null, null)]));
         Assert.Null(NpcAttackPreview.RollFromSeed(attacker, target, sequence, 73, [new(0, null, null, 1), new(0, 1, null, null)]));
+    }
+
+    [Fact]
+    public void AppliesEachConditionOnceToAttackAndConfirmationAndLetsTheGmOverrideTheTotal()
+    {
+        var (attacker, target, sequence) = CreateSequence([Bite with { AttackBonus = 5 }], TargetStatistics);
+        attacker = attacker with
+        {
+            Conditions = ImmutableArray.Create(new AppliedCondition("shaken"), new AppliedCondition("sickened"), new AppliedCondition("shaken"))
+        };
+        static int RollDie(int attackIndex, int rollIndex, int sides)
+        {
+            return rollIndex switch { 0 => 19, 1 => 18, _ => 2 };
+        }
+
+        var preview = NpcAttackPreview.Roll(attacker, target, sequence, RollDie);
+        var attack = Assert.Single(preview.Attacks);
+        Assert.Equal(-4, preview.ConditionAttackPenalty);
+        Assert.Equal(-2, preview.ManualWeaponDamagePenalty);
+        Assert.Equal(1L, attack.AttackBonus);
+        Assert.Equal(20L, attack.Roll.Total);
+        Assert.Equal(19L, attack.Confirmation!.Total);
+        Assert.Equal("hit", attack.Outcome);
+        Assert.Equal(6L, attack.DamageTotal);
+
+        var corrected = NpcAttackPreview.Roll(attacker, target, sequence, RollDie,
+            new Dictionary<int, NpcAttackAdjustment> { [0] = new(0, null, null, 5) });
+        Assert.Equal("critical", Assert.Single(corrected.Attacks).Outcome);
+        var saves = EffectiveSavingThrows.For(attacker with
+        {
+            Statistics = attacker.Statistics with { FortitudeSave = int.MinValue, ReflexSave = 4, WillSave = 0 }
+        });
+        Assert.Equal(((long)int.MinValue - 4, 0L, -4L, -4),
+            (saves.FortitudeSave, saves.ReflexSave, saves.WillSave, saves.ConditionPenalty));
     }
 
     private static NpcAttackPreview Preview(AttackDefinition[] attacks, int[] dice, CombatStatistics defense)

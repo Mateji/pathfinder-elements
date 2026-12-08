@@ -1,4 +1,4 @@
-const englishConditionNames: Readonly<Record<string, string>> = { shaken: 'Shaken', sickened: 'Sickened' };
+const englishConditionNames: Readonly<Partial<Record<string, string>>> = { shaken: 'Shaken', sickened: 'Sickened' };
 
 const english = {
     startTitle: 'Prepare combat start',
@@ -17,6 +17,10 @@ const english = {
     closed: 'Ended',
     hitPoints: (current: number, maximum: number) => `${current} / ${maximum} HP`,
     temporaryHitPointsValue: (value: number) => `${value} temporary HP`,
+    defense: {
+        title: 'Defenses', modifier: (value: number) => `${value >= 0 ? '+' : ''}${value}`,
+        conditionPenalty: (value: number) => `Condition penalty on saving throws ${value}`
+    },
     hp: {
         checkStatus: 'HP at or below zero · check condition', edit: 'Edit HP', operation: 'Operation', amount: 'Amount / value', apply: 'Apply', current: 'Current HP',
         operations: { damage: 'Damage', heal: 'Healing', addTemporary: 'Add temporary HP',
@@ -28,7 +32,7 @@ const english = {
     },
     conditions: {
         title: 'Conditions', select: 'Condition', none: 'No condition', names: englishConditionNames,
-        manualHelp: 'Leave damage blank for a condition-only action. The GM handles condition effects and removal.',
+        manualHelp: 'Leave damage blank for a condition-only action. The GM handles duration and any additional effects.',
         remove: (condition: string, number: number, name: string) => `Remove ${condition} from #${number} ${name}`,
         applied: (condition: string) => `${condition} applied`, removed: (condition: string) => `${condition} removed`
     },
@@ -43,7 +47,9 @@ const english = {
         armorClass: 'AC', touchArmorClass: 'Touch AC', confirmation: 'Critical confirmation',
         attackRoll: (die: number, bonus: number, total: number) => `d20 ${die} ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)} = ${total}`,
         outcome: { miss: 'Miss', hit: 'Hit', critical: 'Critical hit' },
-        damageTotal: (value: number) => `${value} damage`, nonlethalMinimum: '1 nonlethal damage (minimum)'
+        damageTotal: (value: number) => `${value} damage`, nonlethalMinimum: '1 nonlethal damage (minimum)',
+        conditionAttackPenalty: (value: number) => `Condition penalty on attack rolls ${value}`,
+        manualWeaponDamagePenalty: (value: number) => `Apply the ${value} weapon damage penalty from Sickened manually when relevant.`
     },
     back: 'Back to encounter preparation',
     finish: 'Complete combat',
@@ -132,6 +138,10 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         closed: 'Beendet',
         hitPoints: (current, maximum) => `${current} / ${maximum} TP`,
         temporaryHitPointsValue: (value) => `${value} temporäre TP`,
+        defense: {
+            title: 'Verteidigung', modifier: (value) => `${value >= 0 ? '+' : ''}${value}`,
+            conditionPenalty: (value) => `Zustandsmalus auf Rettungswürfe ${value}`
+        },
         hp: {
             checkStatus: 'TP bei null oder darunter · Zustand prüfen', edit: 'TP bearbeiten', operation: 'Änderung', amount: 'Betrag / Wert', apply: 'Anwenden', current: 'Aktuelle TP',
             operations: { damage: 'Schaden', heal: 'Heilung', addTemporary: 'Temporäre TP hinzufügen',
@@ -143,7 +153,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         },
         conditions: {
             title: 'Zustände', select: 'Zustand', none: 'Kein Zustand', names: { shaken: 'Erschüttert', sickened: 'Kränkelnd' },
-            manualHelp: 'Für einen Zustand ohne Schaden bleibt das Schadensfeld leer. Der GM verwaltet Wirkung und Ende der Zustände.',
+            manualHelp: 'Für einen Zustand ohne Schaden bleibt das Schadensfeld leer. Der GM verwaltet Dauer und weitere Wirkungen.',
             remove: (condition, number, name) => `${condition} bei #${number} ${name} entfernen`,
             applied: (condition) => `${condition} hinzugefügt`, removed: (condition) => `${condition} entfernt`
         },
@@ -158,7 +168,9 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             armorClass: 'RK', touchArmorClass: 'Berührungs-RK', confirmation: 'Kritbestätigung',
             attackRoll: (die, bonus, total) => `W20 ${die} ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)} = ${total}`,
             outcome: { miss: 'Verfehlt', hit: 'Treffer', critical: 'Kritischer Treffer' },
-            damageTotal: (value) => `${value} Schaden`, nonlethalMinimum: '1 Punkt nichttödlicher Schaden (Minimum)'
+            damageTotal: (value) => `${value} Schaden`, nonlethalMinimum: '1 Punkt nichttödlicher Schaden (Minimum)',
+            conditionAttackPenalty: (value) => `Zustandsmalus auf Angriffswürfe ${value}`,
+            manualWeaponDamagePenalty: (value) => `Berücksichtige den Malus von ${value} auf Waffenschaden durch Kränkelnd bei Bedarf manuell.`
         },
         back: 'Zur Encounter-Vorbereitung',
         finish: 'Kampf abschließen',

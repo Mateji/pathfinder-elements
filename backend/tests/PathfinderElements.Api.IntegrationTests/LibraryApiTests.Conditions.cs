@@ -55,9 +55,15 @@ public sealed partial class LibraryApiTests
         Assert.Equal(GetTag(applied), GetTag(replayed));
 
         using var reopened = await client.GetAsync(combatPath);
-        var saved = (await reopened.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("participants")[1];
+        var savedCombat = await reopened.Content.ReadFromJsonAsync<JsonElement>();
+        var saved = savedCombat.GetProperty("participants")[1];
         Assert.Equal((-3, 0), (saved.GetProperty("currentHitPoints").GetInt32(), saved.GetProperty("temporaryHitPoints").GetInt32()));
         Assert.Equal("shaken", Assert.Single(saved.GetProperty("conditions").EnumerateArray()).GetProperty("kind").GetString());
+        Assert.Equal(Statistics.FortitudeSave, saved.GetProperty("statistics").GetProperty("fortitudeSave").GetInt32());
+        var effective = savedCombat.GetProperty("effectiveSavingThrows").GetProperty(target.ToString());
+        Assert.Equal((Statistics.FortitudeSave - 2, Statistics.ReflexSave - 2, Statistics.WillSave - 2, -2),
+            (effective.GetProperty("fortitudeSave").GetInt32(), effective.GetProperty("reflexSave").GetInt32(),
+                effective.GetProperty("willSave").GetInt32(), effective.GetProperty("conditionPenalty").GetInt32()));
         using var duplicate = await SendAsync(client, HttpMethod.Post, commandUrl, command with { requestId = Guid.NewGuid() }, csrf, GetTag(reopened));
         Assert.Equal(HttpStatusCode.BadRequest, duplicate.StatusCode);
         var log = await client.GetFromJsonAsync<JsonElement>($"{combatPath}/log");
@@ -73,9 +79,11 @@ public sealed partial class LibraryApiTests
             requestId = Guid.NewGuid(), action = "undo", undoSequence = entry.GetProperty("sequence").GetString()
         }, csrf, GetTag(reopened));
         Assert.Equal(HttpStatusCode.OK, undone.StatusCode);
-        var restored = (await undone.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("participants")[1];
+        var restoredCombat = await undone.Content.ReadFromJsonAsync<JsonElement>();
+        var restored = restoredCombat.GetProperty("participants")[1];
         Assert.Equal((2, 3), (restored.GetProperty("currentHitPoints").GetInt32(), restored.GetProperty("temporaryHitPoints").GetInt32()));
         Assert.Equal(JsonValueKind.Null, restored.GetProperty("conditions").ValueKind);
+        Assert.Equal(0, restoredCombat.GetProperty("effectiveSavingThrows").GetProperty(target.ToString()).GetProperty("conditionPenalty").GetInt32());
 
         using var conditionOnly = await SendAsync(client, HttpMethod.Post, commandUrl, new
         {
