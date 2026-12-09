@@ -31,6 +31,7 @@ export class CombatLog {
     readonly failed = signal(false);
     readonly loaded = signal(false);
     readonly undoDraft = signal<string | null>(null);
+    readonly firstPreInitiativeEntry = computed(() => this.entries().find((entry) => entry.beforeRound === null)?.sequence);
     readonly names = computed(() => new Map(this.combat().participants.map((participant) => [
         participant.id, `#${participant.number} ${participant.name}`
     ])));
@@ -60,9 +61,9 @@ export class CombatLog {
     }
 
     async undo(): Promise<void> {
-        const latest = this.entries()[0];
-        if (latest?.canUndo && this.undoDraft() === latest.sequence && this.store.feedback() !== 'stale' &&
-            await this.store.changeTurn({ action: 'undo', undoSequence: latest.sequence })) {
+        const entry = this.entries().find((item) => item.canUndo && item.sequence === this.undoDraft());
+        if (entry && this.store.feedback() !== 'stale' &&
+            await this.store.changeTurn({ action: 'undo', undoSequence: entry.sequence })) {
             this.undoDraft.set(null);
         }
     }

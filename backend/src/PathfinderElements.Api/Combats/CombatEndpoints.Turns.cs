@@ -43,15 +43,22 @@ internal static partial class CombatEndpoints
         {
             return error;
         }
-        if (combat.Status != CombatStatus.Active || combat.TurnState is null)
+        CombatTurnCommand? command;
+        if (action is CombatTurnAction.Pause or CombatTurnAction.Resume)
+        {
+            command = combat.ChangePause(request.RequestId, UtcNow(), action.Value);
+            if (command is null)
+            {
+                return Results.Conflict(new { code = "invalidPauseChange" });
+            }
+        }
+        else if (combat.Status != CombatStatus.Active || combat.TurnState is null)
         {
             return Results.Conflict(new { code = "turnNotAvailable" });
         }
-        CombatTurnCommand? command;
-        if (action == CombatTurnAction.Undo)
+        else if (action == CombatTurnAction.Undo)
         {
-            var latest = await database.CombatTurnCommands.AsNoTracking().Where(entry => entry.CombatId == id)
-                .OrderByDescending(entry => entry.Sequence).FirstOrDefaultAsync(cancellationToken);
+            var latest = await LatestGameplayCommand(database, id).FirstOrDefaultAsync(cancellationToken);
             if (latest is null || latest.Sequence != undoSequence ||
                 combat.UndoTurnCommand(request.RequestId, UtcNow(), latest) is not { } undo)
             {
@@ -151,6 +158,8 @@ internal static partial class CombatEndpoints
                 && request.ConfirmationToken is { Length: > 0 and <= MaximumNpcAttackTokenLength } => CombatTurnAction.NpcAttack,
             "next" when request.CombatantId is null && request.Order is null => CombatTurnAction.Next,
             "previous" when request.CombatantId is null && request.Order is null => CombatTurnAction.Previous,
+            "pause" when request.CombatantId is null && request.Order is null => CombatTurnAction.Pause,
+            "resume" when request.CombatantId is null && request.Order is null => CombatTurnAction.Resume,
             "jump" when request.CombatantId is Guid target && target != Guid.Empty && request.Order is null => CombatTurnAction.Jump,
             "reorder" when request.CombatantId is null && request.Order is not null => CombatTurnAction.Reorder,
             "delay" when request.CombatantId is null && request.Order is null => CombatTurnAction.Delay,

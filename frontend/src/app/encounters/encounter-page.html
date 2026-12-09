@@ -26,12 +26,12 @@
     } @else if (session === 'ready') {
         <div class="encounter-layout" [attr.aria-busy]="store.busy()">
             <div class="encounter-sidebar">
-                @if (store.activeCombats().length > 0) {
-                    <section class="library-panel" aria-labelledby="active-combats-heading">
-                        <h2 id="active-combats-heading">{{ combatMessages.activeCombats }}</h2>
+                @if (store.openCombats().length > 0) {
+                    <section class="library-panel" aria-labelledby="open-combats-heading">
+                        <h2 id="open-combats-heading">{{ combatMessages.openCombats }}</h2>
                         <ul class="encounter-list">
-                            @for (fight of store.activeCombats(); track fight.id) {
-                                <li><a [routerLink]="['/combats', fight.id]">{{ fight.name }}</a></li>
+                            @for (fight of store.openCombats(); track fight.id) {
+                                <li><a [routerLink]="['/combats', fight.id]">{{ fight.name }} · {{ combatMessages.status[fight.status] }}</a></li>
                             }
                         </ul>
                     </section>
@@ -97,8 +97,10 @@
                     </header>
 
                     <section class="encounter-combat" [attr.aria-label]="combatMessages.startTitle">
-                        @if (store.activeCombat(); as activeCombat) {
-                            <a class="combat-link" [routerLink]="['/combats', activeCombat.id]">{{ combatMessages.openActive }}</a>
+                        @if (store.openCombat(); as openCombat) {
+                            <a class="combat-link" [routerLink]="['/combats', openCombat.id]">
+                                {{ openCombat.status === 'paused' ? combatMessages.openPaused : combatMessages.openActive }}
+                            </a>
                         } @else if (startOpen()) {
                             <app-combat-start-form [participants]="encounter.participants" [busy]="store.busy()"
                                 (confirm)="startCombat($event)" (cancel)="startOpen.set(false)" />

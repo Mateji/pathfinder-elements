@@ -13,7 +13,7 @@ internal static partial class CombatEndpoints
     {
         var ownerId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
         var active = await database.Combats.AsNoTracking()
-            .Where(combat => combat.OwnerUserId == ownerId && combat.Status == CombatStatus.Active)
+            .Where(combat => combat.OwnerUserId == ownerId && combat.ClosedAt == null)
             .OrderByDescending(combat => combat.StartedAt).ThenBy(combat => combat.Id)
             .Select(combat => new { combat.Id, combat.Name, combat.Status, combat.StartedAt, combat.ClosedAt })
             .ToListAsync(context.RequestAborted);
@@ -43,8 +43,12 @@ internal static partial class CombatEndpoints
 
         var page = await commands.OrderByDescending(command => command.Sequence)
             .Take(LogPageSize + 1).ToListAsync(cancellationToken);
-        var undoableSequence = before is null && combat.Status == CombatStatus.Active && page.FirstOrDefault() is { CanUndo: true } latest
-            ? latest.Sequence : (long?)null;
+        long? undoableSequence = null;
+        if (combat.Status == CombatStatus.Active && await LatestGameplayCommand(database, id).FirstOrDefaultAsync(cancellationToken)
+            is { CanUndo: true } latest)
+        {
+            undoableSequence = latest.Sequence;
+        }
         return Results.Ok(new
         {
             entries = page.Take(LogPageSize).Select(command => new
@@ -73,6 +77,13 @@ internal static partial class CombatEndpoints
         });
     }
 
+    private static IQueryable<CombatTurnCommand> LatestGameplayCommand(PathfinderDbContext database, Guid id)
+    {
+        return database.CombatTurnCommands.AsNoTracking()
+            .Where(command => command.CombatId == id && command.Action != CombatTurnAction.Pause && command.Action != CombatTurnAction.Resume)
+            .OrderByDescending(command => command.Sequence);
+    }
+
     private static string LogAction(CombatTurnAction action)
     {
         return action switch
@@ -91,6 +102,8 @@ internal static partial class CombatEndpoints
             CombatTurnAction.Ready => "ready",
             CombatTurnAction.ResumeDelay => "resumeDelay",
             CombatTurnAction.TriggerReady => "triggerReady",
+            CombatTurnAction.Pause => "pause",
+            CombatTurnAction.Resume => "resume",
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         };
     }

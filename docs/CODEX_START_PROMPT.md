@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 08.12.2026.** M0 bis M4 sind abgeschlossen. Der M5-Kernablauf und die ersten Zustandsmali aus M6 wurden gemeinsam gebaut und geprüft. [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik)
+**Stand 09.12.2026.** M0 bis M4 sind abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf und die ersten Zustandsmali aus M6 sind umgesetzt. [Roadmap](ROADMAP.md)
 
 ## Repository übernehmen
 
@@ -22,8 +22,8 @@ in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidun
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
 TP-Editor, SC-Aktion, NSC-Bestätigung für ein Ziel und Undo sind umgesetzt.
-Erschüttert und Kränkelnd wirken auf Angriffs- und Rettungswürfe. Build,
-Tests und Browserprüfung sind für diesen Stand gelaufen. Kläre vor
+Erschüttert und Kränkelnd wirken auf Angriffs- und Rettungswürfe.
+Offene Kämpfe lassen sich ausdrücklich pausieren und fortsetzen. Kläre vor
 automatischen Laufzeiten und weiteren Zustandswirkungen OQ-04 und OQ-05.
 Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
@@ -41,7 +41,7 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M4 · Initiative | Beim neuen Kampf würfelt die API die NSC-Initiative. Der GM erfasst die gemeldeten SC-Gesamtergebnisse. Die Bestätigung speichert die Startreihenfolge samt Entscheidungswürfen. Wiederöffnen erhält Würfe und Reihenfolge. |
 | M4 · Zugsteuerung | Runde, aktive Figur und aktuelle Zugfolge sind gespeichert. Der GM kann vor- und zurückschalten, Figuren anspringen und frei umsortieren. Eine Überraschungsrunde lässt sich bei der Initiative mit teilnahmeberechtigten Figuren festlegen. Das Protokoll erfasst bestätigte Zugänderungen. |
 | M4 · Abwarten und Bereithalten | Der GM löst beide Aktionen manuell aus. Bereithalten speichert Aktion und Auslöser. Auslösen verschiebt die Initiative. Beim Wiederöffnen bleiben ausstehende Aktionen und unterbrochene Züge erhalten. |
-| M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt laufende Kämpfe. Die Kampfansicht zeigt die bestätigten Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
+| M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt aktive und pausierte Kämpfe. Die Kampfansicht pausiert und setzt den gespeicherten Kampf fort und protokolliert beide Übergänge. Sie zeigt bestätigte Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
 | M5 · Manueller TP-Editor | Nach bestätigter Initiative kann der GM je Figur Schaden, Heilung und TP-Korrekturen bestätigen. Der TP-Stand und der Eintrag mit Ziel und beiden TP-Ständen werden zusammen gespeichert. |
 | M5 · SC-Aktion | Während des Zugs eines SC kann der GM für eine andere Figur Schaden, einen Zustand oder beides bestätigen. Der Startkatalog umfasst Erschüttert und Kränkelnd. Das Protokoll erfasst beide Änderungen, die sich gemeinsam rückgängig machen lassen. |
 | M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und eine andere Figur. Er kann die W20-Werte und den Angriffsbonus je Schritt sowie den Gesamtschaden korrigieren, beide TP-Stände prüfen und den Angriff bestätigen. Das private Protokoll enthält das bestätigte Ergebnis. |

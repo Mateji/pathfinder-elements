@@ -11,8 +11,9 @@ const english = {
     invalidCurrent: (maximum: number) => `Enter a whole number up to ${maximum}.`,
     invalidTemporary: 'Enter a whole number between 0 and 2,147,483,647.',
     openActive: 'Open active combat',
+    openPaused: 'Open paused combat',
     history: 'Combat history',
-    status: { active: 'Active', completed: 'Completed', aborted: 'Aborted' },
+    status: { active: 'Active', paused: 'Paused', completed: 'Completed', aborted: 'Aborted' },
     started: 'Started',
     closed: 'Ended',
     hitPoints: (current: number, maximum: number) => `${current} / ${maximum} HP`,
@@ -65,7 +66,9 @@ const english = {
     attackPreviewFailed: 'Could not calculate the attack preview. Try again.',
     attackReviewFailed: 'Could not calculate the HP change. Check the damage or roll the attack again.',
     undoFailed: 'Could not undo the action. Try again.',
-    activeCombats: 'Active combats',
+    openCombats: 'Open combats',
+    pause: 'Pause combat',
+    resume: 'Resume combat',
     loadCurrent: 'Load current combat',
     log: {
         title: 'Combat log', loading: 'Loading combat log…', failed: 'Could not load the combat log.',
@@ -75,6 +78,7 @@ const english = {
         actions: {
             hitPoints: 'HP changed', playerDamage: 'PC attack', playerAction: 'PC action', npcAttack: 'NPC attack confirmed', undo: 'Action undone',
             removeCondition: 'Condition removed',
+            pause: 'Combat paused', resume: 'Combat resumed',
             next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
             delay: 'Delayed', ready: 'Action readied', resumeDelay: 'Delay ended', triggerReady: 'Readied action triggered'
         }
@@ -132,8 +136,9 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         invalidCurrent: (maximum) => `Gib eine ganze Zahl bis ${maximum} ein.`,
         invalidTemporary: 'Gib eine ganze Zahl zwischen 0 und 2.147.483.647 ein.',
         openActive: 'Laufenden Kampf öffnen',
+        openPaused: 'Pausierten Kampf öffnen',
         history: 'Kampfhistorie',
-        status: { active: 'Läuft', completed: 'Abgeschlossen', aborted: 'Abgebrochen' },
+        status: { active: 'Läuft', paused: 'Pausiert', completed: 'Abgeschlossen', aborted: 'Abgebrochen' },
         started: 'Begonnen',
         closed: 'Beendet',
         hitPoints: (current, maximum) => `${current} / ${maximum} TP`,
@@ -186,7 +191,9 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         attackPreviewFailed: 'Die Angriffsvorschau konnte nicht berechnet werden. Versuche es erneut.',
         attackReviewFailed: 'Die TP-Änderung konnte nicht berechnet werden. Prüfe den Schaden oder würfle den Angriff erneut.',
         undoFailed: 'Die Aktion konnte nicht rückgängig gemacht werden. Versuche es erneut.',
-        activeCombats: 'Laufende Kämpfe',
+        openCombats: 'Offene Kämpfe',
+        pause: 'Kampf pausieren',
+        resume: 'Kampf fortsetzen',
         loadCurrent: 'Aktuellen Kampfstand laden',
         log: {
             title: 'Kampfprotokoll', loading: 'Kampfprotokoll wird geladen…', failed: 'Das Kampfprotokoll konnte nicht geladen werden.',
@@ -196,6 +203,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             actions: {
                 hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', playerAction: 'SC-Aktion', npcAttack: 'NSC-Angriff bestätigt', undo: 'Aktion rückgängig gemacht',
                 removeCondition: 'Zustand entfernt',
+                pause: 'Kampf pausiert', resume: 'Kampf fortgesetzt',
                 next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
                 delay: 'Abgewartet', ready: 'Aktion bereitgehalten', resumeDelay: 'Abwarten beendet', triggerReady: 'Bereitgehaltene Aktion ausgelöst'
             }

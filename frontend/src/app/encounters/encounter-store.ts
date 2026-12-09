@@ -25,9 +25,9 @@ export class EncounterStore {
     private readonly monsters = signal<LibraryTemplate[]>([]);
 
     readonly encounter = computed(() => this.active()?.encounter ?? null);
-    readonly activeCombat = computed(() => this.combats().find((combat) => combat.status === 'active'));
-    readonly activeCombats = this.ongoing.asReadonly();
-    readonly closedCombats = computed(() => this.combats().filter((combat) => combat.status !== 'active'));
+    readonly openCombat = computed(() => this.combats().find((combat) => combat.closedAt === null));
+    readonly openCombats = this.ongoing.asReadonly();
+    readonly closedCombats = computed(() => this.combats().filter((combat) => combat.closedAt !== null));
     readonly savedEncounters = computed(() => [...this.summaries()].sort((left, right) => left.name.localeCompare(right.name)));
     readonly choices = computed(() => ({ characters: this.characters(), monsters: this.monsters() }));
     readonly session = this.status.asReadonly();

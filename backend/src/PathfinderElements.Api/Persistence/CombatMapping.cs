@@ -15,7 +15,7 @@ internal static class CombatMapping
     {
         var combats = modelBuilder.Entity<Combat>();
         combats.ToTable("combats", table => table.HasCheckConstraint("ck_combats_status",
-            "(status = 'Active' AND closed_at IS NULL) OR (status IN ('Completed', 'Aborted') AND closed_at IS NOT NULL)"));
+            "(status IN ('Active', 'Paused') AND closed_at IS NULL) OR (status IN ('Completed', 'Aborted') AND closed_at IS NOT NULL)"));
         combats.HasKey(combat => combat.Id);
         combats.Property(combat => combat.Id).HasColumnName("id").ValueGeneratedNever();
         combats.Property(combat => combat.OwnerUserId).HasColumnName("owner_user_id").IsConcurrencyToken();

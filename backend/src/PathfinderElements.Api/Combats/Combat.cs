@@ -81,14 +81,32 @@ internal sealed class Combat
 
     internal void Close(CombatStatus status, DateTimeOffset closedAt)
     {
-        if (Status != CombatStatus.Active || status is not (CombatStatus.Completed or CombatStatus.Aborted))
+        if (ClosedAt is not null || status is not (CombatStatus.Completed or CombatStatus.Aborted))
         {
-            throw new InvalidOperationException("Only an active combat can be completed or aborted.");
+            throw new InvalidOperationException("Only an open combat can be completed or aborted.");
         }
 
         Status = status;
         ClosedAt = closedAt;
         Version = Guid.NewGuid();
+    }
+
+    internal CombatTurnCommand? ChangePause(Guid requestId, DateTimeOffset executedAt, CombatTurnAction action)
+    {
+        var status = (Status, action) switch
+        {
+            (CombatStatus.Active, CombatTurnAction.Pause) => CombatStatus.Paused,
+            (CombatStatus.Paused, CombatTurnAction.Resume) => CombatStatus.Active,
+            _ => (CombatStatus?)null
+        };
+        if (status is null)
+        {
+            return null;
+        }
+
+        Status = status.Value;
+        Version = Guid.NewGuid();
+        return new CombatTurnCommand(Id, requestId, action, executedAt, TurnState, TurnState, null, null, null);
     }
 
     internal void ConfirmInitiative(Guid requestId, DateTimeOffset confirmedAt, IReadOnlyDictionary<Guid, long> playerResults,
@@ -369,7 +387,9 @@ internal enum CombatStatus
     [JsonStringEnumMemberName("completed")]
     Completed,
     [JsonStringEnumMemberName("aborted")]
-    Aborted
+    Aborted,
+    [JsonStringEnumMemberName("paused")]
+    Paused
 }
 
 internal readonly record struct StartingHitPoints(int? Current, int? Temporary);

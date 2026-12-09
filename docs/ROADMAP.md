@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 08.12.2026 · **Status:** M0 bis M4 abgeschlossen. Der umgesetzte M5-Kernablauf und die ersten Zustandsmali aus M6 sind gemeinsam geprüft. Weitere Sonderfälle und Zustandsabläufe bleiben offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 09.12.2026 · **Status:** M0 bis M4 abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf und die ersten Zustandsmali aus M6 sind geprüft. Weitere Sonderfälle und Zustandsabläufe sind offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -17,7 +17,7 @@
 
 **Entwicklerkonventionen, festgehalten am 25.11.2026.** Das README dokumentiert Build, gezieltes Linting und Testläufe für Frontend, Backend und PostgreSQL. Neue Tests decken die Akzeptanzfälle des jeweiligen Features ab. [Build, Lint und Tests](../README.md#build-lint-und-tests)
 
-**Dokumentationsabgleich am 08.12.2026.** README und Übergabe erfassen den Stand bis zum manuellen TP-Editor in M5. Die Architekturübersicht ordnet den lokalen HTTPS-Entwicklungsproxy, die Caddy-Vorlage für API-Routen und den statischen UI-Build der Zieltopologie ein. Bei Konflikten zwischen Tabs gilt D-037. Ein laufender Kampf lässt sich erneut öffnen. Das ausdrückliche Pausieren nach FR-07.1 bleibt offen. [Architektur](ARCHITECTURE.md) · [Datenmodell](DOMAIN_MODEL.md) · [FR-07](REQUIREMENTS.md#fr-07-kampf-speichern-protokoll-undo)
+**Dokumentationsabgleich am 08.12.2026.** README und Übergabe erfassten den Stand bis zum manuellen TP-Editor in M5. Die Architekturübersicht ordnet den lokalen HTTPS-Entwicklungsproxy, die Caddy-Vorlage für API-Routen und den statischen UI-Build der Zieltopologie ein. Bei Konflikten zwischen Tabs gilt D-037. [Architektur](ARCHITECTURE.md) · [Datenmodell](DOMAIN_MODEL.md) · [FR-07](REQUIREMENTS.md#fr-07-kampf-speichern-protokoll-undo)
 
 Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationsprüfung waren erfolgreich. Für den Backend-Testlauf fehlte lokal das .NET-10-SDK, für den PostgreSQL-Testlauf der Zugriff auf den Docker-Daemon.
 
@@ -87,6 +87,7 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 - [x] Abwarten und Bereithalten mit manuellem Auslösen, gespeicherten Unterbrechungen und dynamischer Initiativefolge. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f)
 - [x] Initiative und Zugbefehle transaktional speichern. Laufende Kämpfe nach Schließen des Tabs aus der Encounter-Übersicht wieder öffnen.
 - [x] Kampfprotokoll der bestätigten Zugbefehle mit Zeit, Runde und Figur. Duplikatschutz und manuelles Nachladen bei Versionskonflikten. [D-037](DECISIONS.md#d-037--versionskonflikte-im-kampf--02122026--f)
+- [x] Kampf ausdrücklich pausieren und aus der Encounter-Übersicht am gespeicherten Stand fortsetzen. [FR-07.1](REQUIREMENTS.md#fr-07-kampf-speichern-protokoll-undo)
 
 **Abnahme:** Kampfrunden inklusive Ready/Delay korrekt; Tab schließen/neu öffnen setzt am letzten bestätigten Stand fort.
 
@@ -98,11 +99,14 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 
 **Wiederaufnahme und Protokoll, geprüft am 02.12.2026.** Chromium öffnete einen laufenden Kampf nach Schließen des Tabs aus der Encounter-Übersicht am zuletzt bestätigten Zug. Ein veralteter Befehl im zweiten Tab wurde abgelehnt. Der GM konnte den aktuellen Stand gezielt laden. Das Protokoll zeigte Initiative, Zugwechsel und Abschluss auf Deutsch und Englisch bei 320, 768 und 1280 px. PostgreSQL prüfte Besitzerisolation, die laufende Liste nach dem Abschluss und das lückenlose Nachladen über 32 Befehle. Der Produktionsbuild, 17 Frontend-Tests, 23 Backend-Tests im Standardlauf und 23 Tests im isolierten PostgreSQL-Compose-Lauf waren erfolgreich. [HTTP-Vertrag](../backend/README.md#laufende-kämpfe-und-kampfprotokoll)
 
+**Pausieren und Fortsetzen, geprüft am 09.12.2026.** Chrome prüfte den Produktionsbuild mit echter API und PostgreSQL über HTTPS auf Deutsch und Englisch bei 320, 768 und 1280 px. Der Browserdurchlauf deckte die Pause vor Initiativebestätigung, die Rückkehr über die Encounter-Übersicht, die erhaltene aktive Figur, die Reihenfolge im Log und die wieder verfügbare Rücknahme ab. Der Integrationstest prüft zusätzlich Besitz und CSRF, konkurrierende Wiederholungen, gesperrte Spielbefehle und Kampfstarts sowie die erhaltenen TP, Zustände und Zugunterbrechungen. Der Angular-Produktionsbuild, 18 Frontend-Tests, 44 Backend-Tests im Standardlauf und 30 Tests im isolierten PostgreSQL-Lauf waren erfolgreich. Der Compose-Lauf prüfte auch Backup und Restore in einem separaten Projekt. [Akzeptanzfälle](REQUIREMENTS.md#fr-07-kampf-speichern-protokoll-undo) · [HTTP-Vertrag](../backend/README.md#kampf-pausieren-und-fortsetzen)
+
 ## M5 — Kampfaktionen, HP, Undo
 
 - [x] Aktuelle/maximale/temporäre/negative HP, Heilung und direkter HP-Editor.
 - [x] PC-Aktion: ein Ziel, bestätigter Schaden und/oder manuell verwalteter Zustand (D-040).
-- [ ] NPC-Aktion: Vorschau, Korrektur von Angriffs- und Bestätigungswürfen, Angriffsbonus und Gesamtschaden sowie Bestätigung einer Sequenz gegen ein Ziel umgesetzt (D-038). Sonderfälle bleiben offen (OQ-03).
+- [x] NPC-Aktion: Vorschau, Korrektur von Angriffs- und Bestätigungswürfen, Angriffsbonus und Gesamtschaden sowie Bestätigung einer Sequenz gegen ein Ziel (D-038).
+- [ ] Weitere Zielverteilungen und NSC-Sonderfälle nach Klärung von OQ-03.
 - [x] Jüngsten Kampfbefehl rückgängig machen, inklusive exakter Wiederherstellung und eigenem Protokolleintrag (D-039).
 - [x] Regeltests für Angriff, Krits, Schaden und Undo sowie Browserprüfung des M5-Kernablaufs bei Smartphone-, Tablet- und Laptop-Breite.
 

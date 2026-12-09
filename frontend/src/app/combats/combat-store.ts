@@ -50,7 +50,7 @@ export class CombatStore {
 
     async close(status: ClosedCombatStatus): Promise<boolean> {
         const saved = this.active();
-        if (!saved || saved.combat.status !== 'active' || this.busy()) {
+        if (!saved || saved.combat.closedAt !== null || this.busy()) {
             return false;
         }
         return this.save(saved, this.api.close(saved, status), 'saveFailed');
@@ -66,7 +66,15 @@ export class CombatStore {
 
     async changeTurn(change: CombatTurnChange): Promise<boolean> {
         const saved = this.active();
-        if (!saved || saved.combat.status !== 'active' || !saved.combat.turn || this.busy()) {
+        if (!saved || this.busy()) {
+            return false;
+        }
+
+        const action = change.action;
+        const canApply = action === 'pause' ? saved.combat.status === 'active' :
+            action === 'resume' ? saved.combat.status === 'paused' :
+            saved.combat.status === 'active' && saved.combat.turn !== null;
+        if (!canApply) {
             return false;
         }
 
@@ -75,7 +83,8 @@ export class CombatStore {
         this.turnRetry = { key, requestId };
         const changesCombatant = change.action === 'hitPoints' || change.action === 'playerDamage' || change.action === 'npcAttack' ||
             change.action === 'removeCondition' || change.action === 'playerAction';
-        const fallback = change.action === 'undo' ? 'undoFailed' : changesCombatant ? 'saveFailed' : 'turnSaveFailed';
+        const fallback = change.action === 'undo' ? 'undoFailed' :
+            changesCombatant || action === 'pause' || action === 'resume' ? 'saveFailed' : 'turnSaveFailed';
         const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change), fallback);
         if (applied) {
             this.turnRetry = null;

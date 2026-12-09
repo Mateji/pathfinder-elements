@@ -1,5 +1,7 @@
 @let m = i18n.messages().combats;
 @let fight = combat();
+@let confirmedAt = fight.initiative?.confirmedAt;
+@let firstPreInitiative = firstPreInitiativeEntry();
 <details #panel (toggle)="opened.set(panel.open)">
     <summary>{{ m.log.title }}</summary>
     @if (loading()) {
@@ -15,23 +17,27 @@
                 <li><strong>{{ m.status[fight.status] }}</strong> · <time [attr.datetime]="closedAt">{{ i18n.formatDateTime(closedAt) }}</time></li>
             }
             @for (entry of entries(); track entry.sequence) {
+                @if (confirmedAt && entry.sequence === firstPreInitiative) {
+                    <li><strong>{{ m.log.confirmed }}</strong> · <time [attr.datetime]="confirmedAt">{{ i18n.formatDateTime(confirmedAt) }}</time></li>
+                }
                 <li>
                     <strong>{{ m.log.actions[entry.action] }}</strong> · #{{ entry.sequence }} ·
                     <time [attr.datetime]="entry.executedAt">{{ i18n.formatDateTime(entry.executedAt) }}</time>
                     @if (entry.undoneSequence; as sequence) {
                         <p>{{ m.log.undoneSequence(sequence) }}</p>
                     }
-                    <p>
-                        {{ entry.beforeRound === 0 ? m.turn.surprise : m.turn.round(entry.beforeRound) }}
-                        {{ names().get(entry.beforeCombatantId) }}
-                        →
-                        @if ((entry.action === 'playerDamage' || entry.action === 'playerAction' || entry.action === 'npcAttack') && entry.target) {
-                            {{ names().get(entry.target) }}
-                        } @else {
-                            {{ entry.afterRound === 0 ? m.turn.surprise : m.turn.round(entry.afterRound) }}
-                            {{ names().get(entry.afterCombatantId) }}
-                        }
-                    </p>
+                    @if (entry.beforeRound !== null && entry.beforeCombatantId) {
+                        <p>
+                            {{ entry.beforeRound === 0 ? m.turn.surprise : m.turn.round(entry.beforeRound) }}
+                            {{ names().get(entry.beforeCombatantId) }}
+                            @if ((entry.action === 'playerDamage' || entry.action === 'playerAction' || entry.action === 'npcAttack') && entry.target) {
+                                → {{ names().get(entry.target) }}
+                            } @else if (entry.action !== 'pause' && entry.action !== 'resume' && entry.afterRound !== null && entry.afterCombatantId) {
+                                → {{ entry.afterRound === 0 ? m.turn.surprise : m.turn.round(entry.afterRound) }}
+                                {{ names().get(entry.afterCombatantId) }}
+                            }
+                        </p>
+                    }
                     @if (entry.hitPoints; as hp) {
                         <p>
                             @if (entry.attackSequenceName) {
@@ -83,7 +89,7 @@
                 </li>
             }
             @if (!nextBefore()) {
-                @if (fight.initiative?.confirmedAt; as confirmedAt) {
+                @if (confirmedAt && !firstPreInitiative) {
                     <li><strong>{{ m.log.confirmed }}</strong> · <time [attr.datetime]="confirmedAt">{{ i18n.formatDateTime(confirmedAt) }}</time></li>
                 }
                 <li><strong>{{ m.started }}</strong> · <time [attr.datetime]="fight.startedAt">{{ i18n.formatDateTime(fight.startedAt) }}</time></li>

@@ -63,7 +63,7 @@ Keine eigenständigen Deployments pro Modul. Fachlogik sitzt weder im Controller
 
 ## API-Verträge und Konsistenz
 
-- Die HTTP-Verträge für `/api/characters`, `/api/monsters`, `/api/encounters` und `/api/combats` dokumentieren Felder, Besitzprüfung und Versionsschutz. Die Zielarchitektur sieht zusätzlich eine OpenAPI-Spezifikation vor. Die Kampfressource unterstützt Start, Lesen, Initiative, Kampfbefehle, Protokoll und Abschluss oder Abbruch. [HTTP-Verträge](../backend/README.md#http-vertrag-der-bibliothek) · [Kampfressource](../backend/README.md#http-vertrag-des-kampfstarts)
+- Die HTTP-Verträge für `/api/characters`, `/api/monsters`, `/api/encounters` und `/api/combats` dokumentieren Felder, Besitzprüfung und Versionsschutz. Die Zielarchitektur sieht zusätzlich eine OpenAPI-Spezifikation vor. Die Kampfressource unterstützt Start, Lesen, Initiative, Kampfbefehle, Protokoll, Pausieren, Fortsetzen und Abschluss oder Abbruch. [HTTP-Verträge](../backend/README.md#http-vertrag-der-bibliothek) · [Kampfressource](../backend/README.md#http-vertrag-des-kampfstarts)
 - Der Bibliotheksimport verwendet eine explizite Schemaversion. PostgreSQL speichert importierte Vorlagen und den eindeutigen Importbeleg des Besitzers atomar. [HTTP-Vertrag des Imports](../backend/README.md#versionierter-json-import)
 - Autorisierung bei jeder ID-Ressource anhand eingeloggtem Owner prüfen.
 - Mutationen am Kampf erfolgen über explizite serverseitige Befehle wie `hitPoints`, `playerAction`, `npcAttack` und `undo`. [Zugbefehle](../backend/README.md#zugbefehle)
@@ -72,7 +72,7 @@ Keine eigenständigen Deployments pro Modul. Fachlogik sitzt weder im Controller
 - Angriffs- und Rettungswurf-Mali entstehen aus den gespeicherten Zuständen und Basiswerten. Die API liefert die wirksamen Werte an Angular. [Wirksame Werte](DOMAIN_MODEL.md#wirksame-angriffswerte-und-rettungswürfe)
 - Bei Versionskonflikten in laufenden Kämpfen lädt der GM den aktuellen Stand ausdrücklich. Wiederholungen einer bereits bestätigten Request-ID lösen den Befehl nur einmal aus. [D-037](DECISIONS.md#d-037--versionskonflikte-im-kampf--02122026--f)
 - Nicht gestartete Entwürfe, laufender Combat und abgeschlossene Aufzeichnung werden getrennt modelliert.
-- Beim Kampfstart sperrt die Datenbank die Vorbereitung und ihre referenzierten Vorlagen während Versionsprüfung und Snapshot-Erstellung. Die Start-ID schützt auch nach Abschluss vor doppelter Ausführung. Ein Datenbankindex sichert die Beschränkung auf einen laufenden Kampf je Vorbereitung ab.
+- Beim Kampfstart sperrt die Datenbank die Vorbereitung und ihre referenzierten Vorlagen während Versionsprüfung und Snapshot-Erstellung. Die Start-ID schützt auch nach Abschluss vor doppelter Ausführung. Ein Datenbankindex sichert die Beschränkung auf einen offenen Kampf je Vorbereitung ab. Das schließt aktive und pausierte Kämpfe ein.
 - Migrationsprozess, Healthchecks und Log-Ausgabe für Docker dokumentieren.
 - PostgreSQL-Backups und Restore in ein separates Compose-Projekt sind dokumentiert. [Runbook](../backend/BACKUP_RESTORE.md)
 

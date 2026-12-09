@@ -312,7 +312,7 @@
         </form>
 
         <app-combat-log [combat]="combat" />
-        @if (playing && !editingOrder && !preparingReady) {
+        @if (!combat.closedAt && !editingOrder && !preparingReady) {
             @if (confirmation) {
                 <p>{{ confirmation === 'completed' ? m.confirmFinish : m.confirmAbort }}</p>
                 <div class="combat-actions">
@@ -323,6 +323,10 @@
                 </div>
             } @else {
                 <div class="combat-actions">
+                    <button type="button" [disabled]="store.busy() || store.feedback() === 'stale'"
+                        (click)="store.changeTurn({ action: playing ? 'pause' : 'resume' })">
+                        {{ playing ? m.pause : m.resume }}
+                    </button>
                     <button type="button" [disabled]="store.busy()" (click)="closeConfirmation.set('completed')">{{ m.finish }}</button>
                     <button type="button" [disabled]="store.busy()" (click)="closeConfirmation.set('aborted')">{{ m.abort }}</button>
                 </div>

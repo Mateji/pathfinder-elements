@@ -5,6 +5,41 @@ import type { CombatDetail } from './combat-api';
 import { CombatStore } from './combat-store';
 
 describe('CombatStore', () => {
+    it('saves pause and resume before initiative and blocks gameplay while paused', async () => {
+        TestBed.configureTestingModule({ providers: [CombatStore, provideHttpClient(), provideHttpClientTesting()] });
+        const store = TestBed.inject(CombatStore);
+        const http = TestBed.inject(HttpTestingController);
+        const combat: CombatDetail = {
+            id: 'combat-id', sourceEncounterId: 'preparation', name: 'At the gate', status: 'active',
+            startedAt: '2026-12-02T10:00:00Z', closedAt: null, participants: [], initiative: null, turn: null
+        };
+        const opened = store.open(combat.id);
+        http.expectOne('/api/combats/combat-id').flush(combat, { headers: new HttpHeaders().set('ETag', '"first"') });
+        await opened;
+
+        const pausing = store.changeTurn({ action: 'pause' });
+        http.expectOne('/api/auth/csrf').flush({ token: 'csrf-token' });
+        const pause = http.expectOne({ method: 'POST', url: '/api/combats/combat-id/turn-commands' });
+        expect(pause.request.headers.get('If-Match')).toBe('"first"');
+        expect(pause.request.body).toEqual({ requestId: expect.any(String), action: 'pause' });
+        expect(store.combat()?.status).toBe('active');
+        pause.flush({ ...combat, status: 'paused' }, { headers: new HttpHeaders().set('ETag', '"paused"') });
+        expect(await pausing).toBe(true);
+        expect(store.combat()?.status).toBe('paused');
+        expect(await store.changeTurn({ action: 'next' })).toBe(false);
+        expect(await store.confirmInitiative({ requestId: 'initiative', characters: [] })).toBe(false);
+
+        const resuming = store.changeTurn({ action: 'resume' });
+        http.expectOne('/api/auth/csrf').flush({ token: 'csrf-token' });
+        const resume = http.expectOne({ method: 'POST', url: '/api/combats/combat-id/turn-commands' });
+        expect(resume.request.headers.get('If-Match')).toBe('"paused"');
+        expect(resume.request.body).toEqual({ requestId: expect.any(String), action: 'resume' });
+        resume.flush(combat, { headers: new HttpHeaders().set('ETag', '"resumed"') });
+        expect(await resuming).toBe(true);
+        expect(store.combat()).toEqual(combat);
+        http.verify();
+    });
+
     it('sends an initiative command with the current version and keeps the loaded rolls on conflict', async () => {
         TestBed.configureTestingModule({ providers: [CombatStore, provideHttpClient(), provideHttpClientTesting()] });
         const store = TestBed.inject(CombatStore);

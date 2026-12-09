@@ -70,7 +70,7 @@ Eine Encounter-Kopie erhält eine neue UUID und Version für denselben Besitzer.
 
 ## Gespeicherter Kampfstart in M3
 
-`Combat` speichert Besitzer, UUID, Quell-Encounter-ID, den übernommenen Namen, Startzeit, Status, gegebenenfalls Endzeit und eine Version. Die Start-Request-ID ist je Quell-Encounter eindeutig. Ein partieller Datenbankindex begrenzt laufende Kämpfe pro Vorbereitung auf einen. Der Status wechselt von `active` zu `completed` oder `aborted`. Beides ist endgültig für diese Kampf-ID. Die Vorbereitung kann danach einen neuen Kampf starten. [D-033](DECISIONS.md#d-033--kampfstart-und-erneutes-vorbereiten--02122026--f)
+`Combat` speichert Besitzer, UUID, Quell-Encounter-ID, den übernommenen Namen, Startzeit, Status, gegebenenfalls Endzeit und eine Version. Die Start-Request-ID ist je Quell-Encounter eindeutig. Ein partieller Datenbankindex begrenzt offene Kämpfe pro Vorbereitung auf einen. Offene Kämpfe haben den Status `active` oder `paused` und eine leere Endzeit. `completed` und `aborted` setzen die Endzeit und sind für diese Kampf-ID endgültig. Die Vorbereitung kann danach einen neuen Kampf starten. [D-033](DECISIONS.md#d-033--kampfstart-und-erneutes-vorbereiten--02122026--f)
 
 Beim Start entsteht je Teilnehmer ein `CombatantSnapshot` mit eigener UUID, Quellteilnehmer- und Vorlagen-ID, Kennzeichnung, Teilnehmerart, wirksamem Namen, wirksamen Maximal-TP und den übrigen Kampfwerten samt Angriffssequenzen. Die Quell-IDs dienen der Zuordnung. Der Kampf speichert diese Werte selbst und liest sie beim Wiederöffnen aus seinem JSONB-Snapshot. Die Start-TP und temporären TP werden pro Teilnehmer erfasst und bleiben im Snapshot getrennt. [HTTP-Vertrag](../backend/README.md#http-vertrag-des-kampfstarts)
 
@@ -97,6 +97,8 @@ Jeder bestätigte Zugbefehl schreibt gemeinsam mit dem neuen Kampfstand einen Ei
 Der Zugstand enthält optional ausstehende Aktionen, geänderte Initiativewerte und unterbrochene Teilnehmer. Beim Auslösen wird die handelnde Figur an ihrem neuen Platz in die bestehende Reihenfolge eingefügt und ihr alter Platz entfernt. Unterbrechungen werden von innen nach außen fortgesetzt. Diese Felder erweitern die bestehenden JSONB-Daten. Alte Datensätze ohne diese Felder werden als leer gelesen. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f)
 
 Die Protokollansicht liest die vorhandenen Zugbefehle in absteigender Sequenz. Start, Initiativebestätigung und Endstatus werden aus den gespeicherten Zeitpunkten am Kampf ergänzt. Damit stehen auch gespeicherte M4-Kämpfe ohne Datenmigration in der Protokollansicht zur Verfügung. [HTTP-Vertrag](../backend/README.md#laufende-kämpfe-und-kampfprotokoll)
+
+Pausieren und Fortsetzen ändern den Kampfstatus und die Version gemeinsam mit einem Eintrag in `combat_turn_commands`. Initiative, Teilnehmer und Zugstand bleiben gespeichert. Vor der Initiativebestätigung haben die Einträge keine Runde und keine aktive Figur. Für Undo zählt der jüngste Spielbefehl. Die Migration `AddCombatPause` erweitert die Statusbedingung in PostgreSQL. [HTTP-Vertrag](../backend/README.md#kampf-pausieren-und-fortsetzen)
 
 ## Manuelle Trefferpunkte in M5
 

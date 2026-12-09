@@ -54,7 +54,7 @@ Liegt dein lokal vertrauenswürdiges Zertifikat unter `~/.config/pathfinder-elem
 
 Öffne [https://localhost:4200/library](https://localhost:4200/library) und melde dich mit dem administrativ angelegten Konto an. Im Menü erreichst du auch den Tracker. Wenn Port 4200 belegt ist, startet `npm start -- --port 4201` den Server mit deinem lokalen Zertifikat auf Port 4201.
 
-Unter **Encounters** kannst du mit derselben Anmeldung PCs und Monster hinzufügen und den Kampf starten. Im Startformular sind die Start-TP und temporären TP pro Teilnehmer einstellbar. Die Vorbereitung führt zum laufenden Kampf und zur Historie der abgeschlossenen oder abgebrochenen Kämpfe. Für ein vorhandenes Compose-Projekt baut `docker compose up --build -d api` die API neu und wendet beim Start die ausstehenden Migrationen an. [Encounter-Vorbereitung öffnen](https://localhost:4200/encounters)
+Unter **Encounters** kannst du mit derselben Anmeldung PCs und Monster hinzufügen und den Kampf starten. Im Startformular sind die Start-TP und temporären TP pro Teilnehmer einstellbar. Du kannst einen Kampf in der Kampfansicht pausieren und später über die Liste offener Kämpfe wieder öffnen und fortsetzen. Die Vorbereitung führt auch zur Historie der abgeschlossenen oder abgebrochenen Kämpfe. Für ein vorhandenes Compose-Projekt baut `docker compose up --build -d api` die API neu und wendet beim Start die ausstehenden Migrationen an. [Encounter-Vorbereitung öffnen](https://localhost:4200/encounters)
 
 In der Bibliothek kannst du PC- und Monstervorlagen anlegen, bearbeiten, archivieren, wiederherstellen, löschen und aus einer JSON-Datei importieren. Die Angriffssequenzen gehören zum Monsterformular. [JSON-Beispiel](backend/README.md#versionierter-json-import)
 

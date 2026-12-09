@@ -5,7 +5,7 @@ import { loadCsrfHeaders } from '../api/csrf-headers';
 import type { VersionedEncounter } from '../encounters/encounter-api';
 import type { AttackSequence, CombatStatistics, TemplateKind } from '../library/library-model';
 
-export type CombatStatus = 'active' | ClosedCombatStatus;
+export type CombatStatus = 'active' | 'paused' | ClosedCombatStatus;
 export type ClosedCombatStatus = 'completed' | 'aborted';
 
 export interface CombatSummary {
@@ -88,6 +88,7 @@ export type CombatTurnChange =
     | { action: 'removeCondition'; combatantId: string; condition: string }
     | { action: 'npcAttack'; confirmationToken: string }
     | { action: 'undo'; undoSequence: string }
+    | { action: 'pause' | 'resume' }
     | { action: 'next' | 'previous' | 'delay' }
     | { action: 'jump' | 'resumeDelay' | 'triggerReady'; combatantId: string }
     | { action: 'ready'; actionDescription: string; trigger: string }
@@ -158,10 +159,10 @@ export interface CombatLogEntry {
     sequence: string;
     action: CombatTurnChange['action'];
     executedAt: string;
-    beforeRound: number;
-    beforeCombatantId: string;
-    afterRound: number;
-    afterCombatantId: string;
+    beforeRound: number | null;
+    beforeCombatantId: string | null;
+    afterRound: number | null;
+    afterCombatantId: string | null;
     actionDescription: string | null;
     trigger: string | null;
     afterOrder: string[] | null;

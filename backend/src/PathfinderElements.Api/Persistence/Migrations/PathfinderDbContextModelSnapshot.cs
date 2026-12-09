@@ -223,7 +223,7 @@ namespace PathfinderElements.Api.Persistence.Migrations
 
                     b.ToTable("combats", null, t =>
                         {
-                            t.HasCheckConstraint("ck_combats_status", "(status = 'Active' AND closed_at IS NULL) OR (status IN ('Completed', 'Aborted') AND closed_at IS NOT NULL)");
+                            t.HasCheckConstraint("ck_combats_status", "(status IN ('Active', 'Paused') AND closed_at IS NULL) OR (status IN ('Completed', 'Aborted') AND closed_at IS NOT NULL)");
                         });
                 });
 

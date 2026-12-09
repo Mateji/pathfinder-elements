@@ -85,7 +85,7 @@ internal static partial class CombatEndpoints
         {
             return ToResult(context, combat);
         }
-        if (combat.Status != CombatStatus.Active)
+        if (combat.ClosedAt is not null)
         {
             return Results.Conflict(new { code = "combatAlreadyClosed" });
         }
@@ -140,7 +140,7 @@ internal static partial class CombatEndpoints
         }
         if (combat.Status != CombatStatus.Active)
         {
-            return Results.Conflict(new { code = "combatAlreadyClosed" });
+            return Results.Conflict(new { code = combat.Status == CombatStatus.Paused ? "combatPaused" : "combatAlreadyClosed" });
         }
         if (combat.Initiative?.Confirmation is not null)
         {
