@@ -22,6 +22,40 @@ const copy: PreparedEncounter = {
 };
 
 describe('EncounterStore', () => {
+    it('hides private data after the session check is rejected and retains the encounter to reopen', async () => {
+        TestBed.configureTestingModule({ providers: [EncounterStore, provideHttpClient(), provideHttpClientTesting()] });
+        const store = TestBed.inject(EncounterStore);
+        const http = TestBed.inject(HttpTestingController);
+        const loaded = store.reload();
+        http.expectOne('/api/auth/session').flush({ userId: 'owner', username: 'gm' });
+        await Promise.resolve();
+        http.expectOne('/api/encounters').flush([{ id: source.id, name: source.name, participantCount: 1 }]);
+        http.expectOne('/api/combats/active').flush([]);
+        for (const kind of ['characters', 'monsters']) {
+            http.expectOne(`/api/${kind}?includeArchived=false`).flush([]);
+        }
+        expect(await loaded).toBe(true);
+
+        const opened = store.open(source.id);
+        http.expectOne('/api/encounters/source').flush(source, { headers: new HttpHeaders().set('ETag', '"source"') });
+        http.expectOne('/api/encounters/source/combats').flush([]);
+        await opened;
+
+        const unavailable = store.checkSession();
+        http.expectOne('/api/auth/session').flush(null, { status: 503, statusText: 'Service Unavailable' });
+        await unavailable;
+        expect(store.encounter()).toEqual(source);
+
+        const rejected = store.checkSession();
+        http.expectOne('/api/auth/session').flush(null, { status: 401, statusText: 'Unauthorized' });
+        await rejected;
+        expect(store.session()).toBe('sessionExpired');
+        expect(store.encounterToReopen()).toBe(source.id);
+        expect(store.encounter()).toBeNull();
+        expect(store.savedEncounters()).toEqual([]);
+        http.verify();
+    });
+
     it('opens the saved copy and uses its version when resetting a local value', async () => {
         TestBed.configureTestingModule({
             providers: [

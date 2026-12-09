@@ -1,9 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, DOCUMENT, effect, inject, type OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { checkSessionOnReturn } from '../api/session-on-return';
 import { I18nService } from '../i18n/i18n.service';
 import { issueDescription } from '../i18n/library-messages';
 import { LibraryEditor } from './library-editor';
 import { LibraryStore } from './library-store';
+
+const resourceId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
 @Component({
     selector: 'app-library-page',
@@ -15,6 +19,8 @@ import { LibraryStore } from './library-store';
 })
 export class LibraryPage implements OnInit {
     private readonly i18n = inject(I18nService);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
 
     readonly store = inject(LibraryStore);
     readonly secureOrigin = inject(DOCUMENT).location?.protocol === 'https:';
@@ -48,6 +54,7 @@ export class LibraryPage implements OnInit {
     });
 
     constructor() {
+        checkSessionOnReturn(() => this.store.recheckSession());
         effect(() => {
             if (this.store.session().state !== 'signedIn') {
                 this.selectedFile.set(null);
@@ -57,17 +64,38 @@ export class LibraryPage implements OnInit {
 
     ngOnInit(): void {
         if (this.secureOrigin) {
-            void this.store.checkSession();
+            void this.initialize();
         }
     }
 
-    signIn(): void {
+    private async initialize(): Promise<void> {
+        await this.store.checkSession();
+        await this.reopenPrivatePage();
+    }
+
+    async signIn(): Promise<void> {
         if (!this.secureOrigin || this.loginForm.invalid || this.store.busy()) {
             return;
         }
         const { username, password } = this.loginForm.getRawValue();
         this.loginForm.controls.password.reset();
-        void this.store.login(username, password);
+        await this.store.login(username, password);
+        await this.reopenPrivatePage();
+    }
+
+    private async reopenPrivatePage(): Promise<void> {
+        if (this.store.session().state !== 'signedIn') {
+            return;
+        }
+        const query = this.route.snapshot.queryParamMap;
+        const combat = query.get('combat');
+        if (combat && resourceId.test(combat)) {
+            await this.router.navigate(['/combats', combat], { replaceUrl: true });
+        } else if (query.get('returnTo') === 'encounters') {
+            const encounter = query.get('encounter');
+            const queryParams = encounter && resourceId.test(encounter) ? { encounter } : undefined;
+            await this.router.navigate(['/encounters'], { queryParams, replaceUrl: true });
+        }
     }
 
     selectFile(input: HTMLInputElement): void {

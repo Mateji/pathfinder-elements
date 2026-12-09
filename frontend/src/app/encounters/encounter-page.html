@@ -21,8 +21,11 @@
         <p>{{ i18n.messages().library.httpsRequired }}</p>
     } @else if (session === 'checking') {
         <p role="status">{{ i18n.messages().library.checkingSession }}</p>
-    } @else if (session === 'signedOut') {
-        <a routerLink="/library">{{ m.signIn }}</a>
+    } @else if (session === 'signedOut' || session === 'sessionExpired') {
+        @if (session === 'sessionExpired') {
+            <p class="library-feedback failure" role="alert">{{ i18n.messages().library.feedback.sessionExpired }}</p>
+        }
+        <a routerLink="/library" [queryParams]="{ returnTo: 'encounters', encounter: encounterToReopen() }">{{ m.signIn }}</a>
     } @else if (session === 'ready') {
         <div class="encounter-layout" [attr.aria-busy]="store.busy()">
             <div class="encounter-sidebar">

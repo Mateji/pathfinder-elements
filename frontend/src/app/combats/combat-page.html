@@ -26,7 +26,7 @@
 
         @if (store.feedback(); as feedback) {
             <p class="library-feedback failure" role="alert">{{ m[feedback] }}</p>
-            @if (feedback === 'stale') {
+            @if (feedback === 'stale' || feedback === 'saveUnconfirmed') {
                 <button type="button" class="primary-button" [disabled]="store.busy()" (click)="reload()">{{ m.loadCurrent }}</button>
             }
         }
@@ -349,8 +349,11 @@
         }
     } @else if (!secureOrigin) {
         <p>{{ i18n.messages().library.httpsRequired }}</p>
-    } @else if (store.status() === 'signedOut') {
-        <a routerLink="/library">{{ encounterMessages.signIn }}</a>
+    } @else if (store.status() === 'signedOut' || store.status() === 'sessionExpired') {
+        @if (store.status() === 'sessionExpired') {
+            <p class="library-feedback failure" role="alert">{{ messages.library.feedback.sessionExpired }}</p>
+        }
+        <a routerLink="/library" [queryParams]="{ combat: combatToReopen() }">{{ encounterMessages.signIn }}</a>
     } @else if (store.status() === 'missing') {
         <p role="alert">{{ m.missing }}</p>
         <a routerLink="/encounters">{{ m.back }}</a>

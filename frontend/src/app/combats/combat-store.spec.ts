@@ -5,6 +5,28 @@ import type { CombatDetail } from './combat-api';
 import { CombatStore } from './combat-store';
 
 describe('CombatStore', () => {
+    it('clears loaded combat data when an older log page rejects the session', async () => {
+        TestBed.configureTestingModule({ providers: [CombatStore, provideHttpClient(), provideHttpClientTesting()] });
+        const store = TestBed.inject(CombatStore);
+        const http = TestBed.inject(HttpTestingController);
+        const combat: CombatDetail = {
+            id: 'combat-id', sourceEncounterId: 'preparation', name: 'At the gate', status: 'active',
+            startedAt: '2026-12-02T10:00:00Z', closedAt: null, participants: [], initiative: null, turn: null
+        };
+        const opened = store.open(combat.id);
+        http.expectOne('/api/combats/combat-id').flush(combat, { headers: new HttpHeaders().set('ETag', '"first"') });
+        await opened;
+
+        const log = store.loadLog(combat.id, '31');
+        http.expectOne('/api/combats/combat-id/log?before=31').flush(null, { status: 401, statusText: 'Unauthorized' });
+
+        await expect(log).rejects.toMatchObject({ status: 401 });
+        expect(store.status()).toBe('sessionExpired');
+        expect(store.combat()).toBeNull();
+        await store.checkSession();
+        http.verify();
+    });
+
     it('saves pause and resume before initiative and blocks gameplay while paused', async () => {
         TestBed.configureTestingModule({ providers: [CombatStore, provideHttpClient(), provideHttpClientTesting()] });
         const store = TestBed.inject(CombatStore);
@@ -108,6 +130,7 @@ describe('CombatStore', () => {
         expect(command.request.body).toEqual({ requestId: expect.any(String), action: 'next' });
         command.flush(null, { status: 503, statusText: 'Service Unavailable' });
         expect(await first).toBe(false);
+        expect(store.feedback()).toBe('saveUnconfirmed');
         expect(store.combat()?.turn?.activeCombatantId).toBe('first');
 
         const retried = store.changeTurn({ action: 'next' });

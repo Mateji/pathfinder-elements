@@ -60,6 +60,7 @@ Keine eigenständigen Deployments pro Modul. Fachlogik sitzt weder im Controller
 - Eingaben für ausstehende Angriffe lokal halten, bestätigte Serverantwort ist autoritativ. Erfolg/Fehler sichtbar anzeigen.
 - UI-Texte aus dem typisierten Katalog der aktiven Sprache beziehen. Locale-sensitive Zahlen und Datumsangaben mit der aktiven Sprache explizit formatieren. [D-027](DECISIONS.md#d-027--ui-sprache-zur-laufzeit--25112026--v)
 - Die Bibliotheksseite lädt Vorlagen nach erfolgreicher Sitzungsprüfung. Der Angular-HTTPS-Entwicklungsproxy bindet die Compose-API auf derselben Origin ein. Änderungen verwenden das ETag der geöffneten Vorlage. Bei einem Konflikt bleibt der Formularentwurf erhalten und die aktuelle Version kann ausdrücklich neu geöffnet werden. [Lokaler Start](../README.md#bibliothek-mit-anmeldung)
+- Bibliothek, Encounter und Kampf prüfen die Sitzung erneut, wenn ein Tab sichtbar oder eine Seite aus dem Verlauf wiederhergestellt wird. HTTP 401 blendet die privaten Inhalte der Ansicht aus. Nach erneuter Anmeldung erstellt Angular die Route aus den internen Zielpfaden und den validierten Ressourcen-IDs. [Akzeptanzfälle](REQUIREMENTS.md#fr-08-ui--bedienung--mehrsprachigkeit)
 
 ## API-Verträge und Konsistenz
 

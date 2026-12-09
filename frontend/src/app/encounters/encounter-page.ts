@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DOCUMENT, inject, type OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { checkSessionOnReturn } from '../api/session-on-return';
 import type { StartCombatRequest } from '../combats/combat-api';
 import { I18nService } from '../i18n/i18n.service';
 import type { TemplateKind } from '../library/library-model';
@@ -43,6 +44,14 @@ export class EncounterPage implements OnInit {
         const maxHitPoints = this.overrideEdit()?.maxHitPoints ?? '';
         return maxHitPoints === '' || (/^\d+$/.test(maxHitPoints) && Number(maxHitPoints) >= 1 && Number(maxHitPoints) <= 2147483647);
     });
+
+    constructor() {
+        checkSessionOnReturn(() => this.store.checkSession());
+    }
+
+    encounterToReopen(): string | null {
+        return this.store.encounterToReopen() ?? this.route.snapshot.queryParamMap.get('encounter');
+    }
 
     ngOnInit(): void {
         if (this.secureOrigin) {

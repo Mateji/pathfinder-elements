@@ -85,7 +85,7 @@ const en = {
         deleted: 'Template permanently deleted.',
         unavailable: 'Could not reach the library. Check the connection and try again.',
         invalidLogin: 'Sign-in failed. Check your username and password.',
-        sessionExpired: 'Your session ended. Sign in again to access the library.',
+        sessionExpired: 'Your session ended. Sign in again.',
         loadFailed: 'Could not load the library data.',
         saveFailed: 'The server did not confirm the save. Your entries are still in the form.',
         actionFailed: 'The server did not confirm the action.',

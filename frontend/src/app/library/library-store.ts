@@ -46,6 +46,20 @@ export class LibraryStore {
         });
     }
 
+    async recheckSession(): Promise<void> {
+        const session = this.sessionState();
+        if (session.state !== 'signedIn') {
+            return;
+        }
+        try {
+            await firstValueFrom(this.api.session());
+        } catch (error) {
+            if (this.sessionState() === session && error instanceof HttpErrorResponse && error.status === 401) {
+                this.reportFailure(error, 'load');
+            }
+        }
+    }
+
     async login(username: string, password: string): Promise<void> {
         await this.run('login', async () => {
             await firstValueFrom(this.api.login(username, password));

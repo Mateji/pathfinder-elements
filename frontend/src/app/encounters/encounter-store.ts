@@ -6,7 +6,7 @@ import { LibraryApi } from '../library/library-api';
 import type { LibraryTemplate } from '../library/library-model';
 import { EncounterApi, type EncounterSummary, type ParticipantOverrides, type ParticipantSelection, type VersionedEncounter } from './encounter-api';
 
-type SessionState = 'checking' | 'ready' | 'signedOut' | 'unavailable';
+type SessionState = 'checking' | 'ready' | 'signedOut' | 'sessionExpired' | 'unavailable';
 type Feedback = 'saved' | 'loadFailed' | 'saveFailed' | 'unavailableTemplate' | 'stale' | 'startFailed';
 
 @Injectable()
@@ -15,6 +15,7 @@ export class EncounterStore {
     private readonly library = inject(LibraryApi);
     private readonly combatApi = inject(CombatApi);
     private readonly status = signal<SessionState>('checking');
+    private readonly lastEncounterId = signal<string | null>(null);
     private readonly pending = signal(false);
     private readonly currentFeedback = signal<Feedback | null>(null);
     private readonly summaries = signal<EncounterSummary[]>([]);
@@ -31,6 +32,7 @@ export class EncounterStore {
     readonly savedEncounters = computed(() => [...this.summaries()].sort((left, right) => left.name.localeCompare(right.name)));
     readonly choices = computed(() => ({ characters: this.characters(), monsters: this.monsters() }));
     readonly session = this.status.asReadonly();
+    readonly encounterToReopen = this.lastEncounterId.asReadonly();
     readonly busy = this.pending.asReadonly();
     readonly feedback = this.currentFeedback.asReadonly();
 
@@ -65,6 +67,19 @@ export class EncounterStore {
             this.active.set(selected.encounter);
             this.combats.set(selected.combats);
         });
+    }
+
+    async checkSession(): Promise<void> {
+        if (this.status() !== 'ready') {
+            return;
+        }
+        try {
+            await firstValueFrom(this.library.session());
+        } catch (error) {
+            if (this.status() === 'ready' && error instanceof HttpErrorResponse && error.status === 401) {
+                this.reportFailure(error, 'loadFailed');
+            }
+        }
     }
 
     async startCombat(request: StartCombatRequest): Promise<string | null> {
@@ -161,13 +176,15 @@ export class EncounterStore {
 
     private reportFailure(error: unknown, fallback: Feedback): void {
         if (error instanceof HttpErrorResponse && error.status === 401) {
+            const wasReady = this.status() === 'ready' || this.status() === 'sessionExpired';
+            this.lastEncounterId.set(this.active()?.encounter.id ?? this.lastEncounterId());
             this.active.set(null);
             this.combats.set([]);
             this.ongoing.set([]);
             this.summaries.set([]);
             this.characters.set([]);
             this.monsters.set([]);
-            this.status.set('signedOut');
+            this.status.set(wasReady ? 'sessionExpired' : 'signedOut');
             return;
         }
         if (this.status() === 'checking') {

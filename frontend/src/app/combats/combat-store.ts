@@ -1,17 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
+import { LibraryApi } from '../library/library-api';
 import {
-    CombatApi, type ClosedCombatStatus, type CombatTurnChange, type ConfirmInitiativeRequest,
+    CombatApi, type ClosedCombatStatus, type CombatLogPage, type CombatTurnChange, type ConfirmInitiativeRequest,
     type NpcAttackPreview, type NpcAttackPreviewRequest, type NpcAttackReview, type VersionedCombat
 } from './combat-api';
 
-type State = 'loading' | 'ready' | 'missing' | 'signedOut' | 'loadFailed';
-type Feedback = 'saveFailed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'attackPreviewFailed' | 'attackReviewFailed' | 'undoFailed' | 'stale';
+type State = 'loading' | 'ready' | 'missing' | 'signedOut' | 'sessionExpired' | 'loadFailed';
+type Feedback = 'saveFailed' | 'saveUnconfirmed' | 'initiativeSaveFailed' | 'turnSaveFailed' | 'attackPreviewFailed'
+    | 'attackReviewFailed' | 'undoFailed' | 'stale';
 
 @Injectable()
 export class CombatStore {
     private readonly api = inject(CombatApi);
+    private readonly libraryApi = inject(LibraryApi);
     private readonly active = signal<VersionedCombat | null>(null);
     private readonly state = signal<State>('loading');
     private readonly pending = signal(false);
@@ -31,6 +34,7 @@ export class CombatStore {
     }
 
     async open(id: string): Promise<void> {
+        const wasOpen = this.active()?.combat.id === id;
         const requestNumber = ++this.loadNumber;
         this.active.set(null);
         this.state.set('loading');
@@ -43,8 +47,35 @@ export class CombatStore {
             }
         } catch (error) {
             if (requestNumber === this.loadNumber) {
-                this.reportLoadFailure(error);
+                this.reportLoadFailure(error, wasOpen);
             }
+        }
+    }
+
+    async checkSession(): Promise<void> {
+        if (!this.active()) {
+            return;
+        }
+        const requestNumber = this.loadNumber;
+        try {
+            await firstValueFrom(this.libraryApi.session());
+        } catch (error) {
+            if (requestNumber === this.loadNumber && error instanceof HttpErrorResponse && error.status === 401) {
+                this.endSession(true);
+            }
+        }
+    }
+
+    async loadLog(id: string, before?: string): Promise<CombatLogPage> {
+        const requestNumber = this.loadNumber;
+        try {
+            return await firstValueFrom(this.api.log(id, before));
+        } catch (error) {
+            if (requestNumber === this.loadNumber && this.active()?.combat.id === id &&
+                error instanceof HttpErrorResponse && error.status === 401) {
+                this.endSession(true);
+            }
+            throw error;
         }
     }
 
@@ -132,7 +163,8 @@ export class CombatStore {
             return true;
         } catch (error) {
             if (this.active() === saved) {
-                this.reportSaveFailure(error, fallback);
+                const unconfirmed = error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500);
+                this.reportSaveFailure(error, unconfirmed ? 'saveUnconfirmed' : fallback);
             }
             return false;
         } finally {
@@ -140,9 +172,17 @@ export class CombatStore {
         }
     }
 
-    private reportLoadFailure(error: unknown): void {
+    private endSession(wasOpen: boolean): void {
+        ++this.loadNumber;
+        this.active.set(null);
+        this.turnRetry = null;
+        this.currentFeedback.set(null);
+        this.state.set(wasOpen ? 'sessionExpired' : 'signedOut');
+    }
+
+    private reportLoadFailure(error: unknown, wasOpen: boolean): void {
         if (error instanceof HttpErrorResponse && error.status === 401) {
-            this.state.set('signedOut');
+            this.endSession(wasOpen);
         } else if (error instanceof HttpErrorResponse && error.status === 404) {
             this.state.set('missing');
         } else {
@@ -153,7 +193,7 @@ export class CombatStore {
     private reportSaveFailure(error: unknown, fallback: Feedback): void {
         if (error instanceof HttpErrorResponse && [401, 404].includes(error.status)) {
             this.active.set(null);
-            this.reportLoadFailure(error);
+            this.reportLoadFailure(error, true);
             return;
         }
         this.currentFeedback.set(error instanceof HttpErrorResponse && [409, 412].includes(error.status) ? 'stale' : fallback);

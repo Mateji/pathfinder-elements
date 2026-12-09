@@ -2,6 +2,8 @@
 
 **Stand 09.12.2026.** M0 bis M4 sind abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf und die ersten Zustandsmali aus M6 sind umgesetzt. [Roadmap](ROADMAP.md)
 
+Aus M7 sind die mobile Figurenliste, die erneute Anmeldung mit Rückkehr zur privaten Ansicht und das Fehlerfeedback geprüft. [Verifikation](ROADMAP.md#m7--spieltisch-härtung-und-release-1-abnahme)
+
 ## Repository übernehmen
 
 Klone das Repository auf dem anderen Rechner oder öffne deinen vorhandenen Checkout. Prüfe bei einem vorhandenen Checkout zuerst `git status --short` und sichere eigene Änderungen, falls welche vorliegen. Aktualisiere anschließend `main`.

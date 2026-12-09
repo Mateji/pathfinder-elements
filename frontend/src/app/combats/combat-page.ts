@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, inj
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { checkSessionOnReturn } from '../api/session-on-return';
 import { I18nService } from '../i18n/i18n.service';
 import type { ClosedCombatStatus, CombatTurnChange, HitPointOperation } from './combat-api';
 import { CombatLog } from './combat-log';
@@ -124,6 +125,14 @@ export class CombatPage implements OnInit {
         return !!this.orderDraft()?.some((combatantId, index) => order?.[index] !== combatantId);
     });
 
+    constructor() {
+        checkSessionOnReturn(() => this.store.checkSession());
+    }
+
+    combatToReopen(): string | null {
+        return this.route.snapshot.paramMap.get('id');
+    }
+
     ngOnInit(): void {
         if (this.secureOrigin) {
             this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.reload());
@@ -131,7 +140,7 @@ export class CombatPage implements OnInit {
     }
 
     reload(): void {
-        const id = this.route.snapshot.paramMap.get('id');
+        const id = this.combatToReopen();
         if (id) {
             if (id !== this.combatId) {
                 this.combatId = id;

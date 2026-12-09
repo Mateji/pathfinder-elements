@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 09.12.2026 · **Status:** M0 bis M4 abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf, die ersten Zustandsmali aus M6 und die mobile Figurenliste aus M7 sind geprüft. Weitere Sonderfälle und Zustandsabläufe sind offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 09.12.2026 · **Status:** M0 bis M4 abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf, die ersten Zustandsmali aus M6 sowie Figurenliste, Sitzungsprüfung und Fehlerfeedback aus M7 sind geprüft. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -152,11 +152,13 @@ Chrome prüfte den Produktionsbuild über einen lokalen HTTPS-Proxy mit echter A
 ## M7 — Spieltisch-Härtung und Release-1-Abnahme
 
 - [x] Kompakte Figurenliste für Smartphone und Tablet, kontrastreiche Teilnehmernummern und ausreichend große Touchflächen. [FR-08](REQUIREMENTS.md#fr-08-ui--bedienung--mehrsprachigkeit)
-- [ ] DE/EN-End-to-End, sichere Session und Fehlerfeedback.
+- [x] An- und Abmeldung, Rückkehr zur privaten Ansicht und Fehlerfeedback auf Deutsch und Englisch. [FR-08](REQUIREMENTS.md#fr-08-ui--bedienung--mehrsprachigkeit)
 - [ ] Sichere Docker-Produktionskonfiguration, Backup/Restore-Test und Migrationsstrategie.
 - [ ] Umfangreiche End-to-End-Sitzung mit gespeichertem und wieder aufgenommenem Kampf.
 
 **Figurenliste, geprüft am 09.12.2026.** Die Kampfzeile zeigt die aktuelle Initiative, normale RK und beide TP-Vorräte. Temporäre TP erscheinen bei einem Wert über null. Würfeldetails und weitere Verteidigungswerte lassen sich mit Touch oder Tastatur öffnen. Die Teilnehmernummer steht in der Vorbereitung, im Startformular und im Kampf auf einer kontrastreichen Fläche neben der gespeicherten Farbe. Chrome prüfte den Produktionsbuild über HTTPS mit isolierter API und PostgreSQL auf Deutsch und Englisch bei 320, 768 und 1280 px. Der Durchlauf deckte gleichnamige Gegner mit weißen und schwarzen Markern, den Sprachwechsel bei geöffneten Details, die Touchflächen, den TP-Editor und das Anspringen einer bestimmten Figur ab. Der Angular-Produktionsbuild, 19 Frontend-Tests und 44 Backend-Tests im Standardlauf waren erfolgreich. [Akzeptanzfälle](REQUIREMENTS.md#fr-08-ui--bedienung--mehrsprachigkeit)
+
+**Sitzung und Fehlerfeedback, geprüft am 09.12.2026.** Chrome prüfte den Produktionsbuild über HTTPS mit isolierter API und PostgreSQL auf Deutsch und Englisch bei 320, 768 und 1280 px. Der Durchlauf deckte die Ablehnung anonymer Kampf- und Protokollanfragen, die Abmeldung in einem anderen Tab, die erneute Anmeldung mit Rückkehr zum selben Kampf oder Encounter und das Entfernen der privaten Bibliotheksdaten aus der Ansicht ab. Eine im Browser simulierte verlorene Speicherantwort nach erfolgreicher Verarbeitung führte zu einem Hinweis. Die Wiederholung derselben Request-ID erzeugte genau einen Protokolleintrag. Ein Versionskonflikt erforderte das ausdrückliche Nachladen. Der Angular-Produktionsbuild, 21 Frontend-Tests und 44 Backend-Tests im Standardlauf waren erfolgreich. [Akzeptanzfälle](REQUIREMENTS.md#fr-08-ui--bedienung--mehrsprachigkeit)
 
 **Abnahme:** Vollständiger Durchlauf von Encounter-Vorbereitung bis Kampfende mit Mobilgerät, ohne verlorene bestätigte Aktionen.
 

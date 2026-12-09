@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 import { I18nService } from '../i18n/i18n.service';
-import { CombatApi, type CombatDetail, type CombatLogEntry } from './combat-api';
+import type { CombatDetail, CombatLogEntry } from './combat-api';
 import { CombatStore } from './combat-store';
 
 @Component({
@@ -19,7 +18,6 @@ import { CombatStore } from './combat-store';
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CombatLog {
-    private readonly api = inject(CombatApi);
     private requestNumber = 0;
     readonly combat = input.required<CombatDetail>();
     readonly i18n = inject(I18nService);
@@ -73,7 +71,7 @@ export class CombatLog {
         this.loading.set(true);
         this.failed.set(false);
         try {
-            const page = await firstValueFrom(this.api.log(combatId, before));
+            const page = await this.store.loadLog(combatId, before);
             if (current === this.requestNumber) {
                 this.entries.update((entries) => [...entries, ...page.entries]);
                 this.nextBefore.set(page.nextBefore);
