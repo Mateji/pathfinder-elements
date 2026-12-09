@@ -21,7 +21,7 @@ a {
     font-weight: 600;
 }
 
-.heading, .combat-dates, .combat-actions, .combat-hp {
+.heading, .combat-dates, .combat-actions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -32,7 +32,7 @@ a {
     justify-content: space-between;
 }
 
-.combat-dates, .combat-hp, .initiative-entry span, .initiative-help {
+.combat-dates, .combat-hp, .initiative-breakdown, .initiative-help {
     color: var(--library-muted);
 }
 
@@ -46,11 +46,49 @@ a {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 14px;
-    padding-block: 10px;
-    padding-inline: 8px;
+    gap: 4px 12px;
+    min-width: 0;
+    padding: 6px 8px;
     border-block-start: 1px solid var(--library-border);
     overflow-wrap: anywhere;
+}
+
+.combat-roster > li > :not(.combatant-summary, .combatant-controls) {
+    flex: 1 1 100%;
+}
+
+.combatant-summary, .combatant-controls, .combat-hp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    min-width: 0;
+}
+
+.combatant-summary {
+    flex: 1 1 27rem;
+}
+
+.combatant-name {
+    display: inline-flex;
+    flex: 1 1 8rem;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+}
+
+.combatant-name > :last-child {
+    min-width: 0;
+}
+
+.active-label {
+    color: var(--library-accent);
+    font-size: 0.875rem;
+}
+
+.initiative-total {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
 }
 
 .combat-conditions {
@@ -62,11 +100,33 @@ a {
     list-style: none;
 }
 
+.combatant-controls {
+    flex: 0 1 auto;
+    align-items: start;
+    margin-inline-start: auto;
+}
+
+.combatant-controls:has(details[open]) {
+    flex: 1 1 100%;
+}
+
+.combat-defense {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.combat-defense[open] {
+    flex-basis: 100%;
+}
+
 .combat-defense summary {
     cursor: pointer;
+    width: fit-content;
+    max-width: 100%;
     min-height: 44px;
-    padding-block: 10px;
+    padding: 11px 6px;
     color: var(--library-accent);
+    font-weight: 600;
 }
 
 .combat-defense dl {
@@ -79,11 +139,6 @@ a {
 .combat-defense dd {
     margin: 0;
     font-weight: 650;
-}
-
-.combatant {
-    flex: 1 1 170px;
-    min-width: 0;
 }
 
 .player-damage-button {
@@ -131,13 +186,16 @@ a {
     max-width: 20rem;
 }
 
-.initiative-entry, .initiative-input {
+.initiative-input {
     flex: 0 1 11rem;
     min-width: 0;
 }
 
-.initiative-entry {
-    display: grid;
+.initiative-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-block: 8px 4px;
 }
 
 .initiative-error {
@@ -182,6 +240,16 @@ a {
     display: none;
 }
 
+.row-actions {
+    margin-inline-start: auto;
+    max-width: 100%;
+}
+
+.row-actions button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
 .surprise-setup {
     margin-block: 8px 16px;
 }
@@ -198,4 +266,10 @@ a {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
     gap: 4px 8px;
+}
+
+@media (max-width: 44rem) {
+    .combatant-controls {
+        flex: 1 1 100%;
+    }
 }

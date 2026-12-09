@@ -146,6 +146,8 @@
 
 **Akzeptanztests:** Kernablauf auf einem Smartphone ohne horizontales Pflichtscrollen bedienbar. Der Benutzer kann UI-Texte in DE/EN sehen; Einträge behalten beim Sprachwechsel ihre Daten. Temporärer Serverfehler wird klar kommuniziert.
 
+**Akzeptanz für die kompakte Figurenliste in M7.** Zwei gleichnamige Gegner mit identischer Farbe haben in Vorbereitung, Startformular und Kampf gut lesbare eigene Teilnehmernummern. Auch weiße und schwarze Marker bleiben erkennbar. Die geschlossene Kampfzeile zeigt die wirksame Initiative, aktuelle und maximale TP, vorhandene temporäre TP, normale RK sowie Zustände und die Markierung der aktiven Figur. Nach dem Aufklappen erscheinen Berührungs-RK, RK auf dem falschen Fuß, wirksame Rettungswürfe und die gespeicherten Initiativwürfe. Der TP-Editor und die Zugaktionen sind direkt erreichbar. Die Bedienelemente für Details, TP und Zugaktionen haben mindestens 44 CSS-Pixel Höhe. Aufklappen, Sprachwechsel und die Wahl einer Figur funktionieren bei 320, 768 und 1280 CSS-Pixeln ohne horizontales Pflichtscrollen. [D-031](DECISIONS.md#d-031--nummern-und-farben-für-encounter-teilnehmer--25112026--f)
+
 ## FR-09: Login und spätere Mandantenfähigkeit
 
 - **FR-09.1 MUSS:** Das System ist öffentlich über HTTPS erreichbar, private Inhalte ausschließlich nach erfolgreicher Anmeldung.

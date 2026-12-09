@@ -55,13 +55,28 @@ body {
     background: #193e34;
 }
 
+.participant-marker {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    border: 1px solid #87978b;
+    border-radius: 6px;
+    background: #eef2ed;
+    color: var(--library-ink);
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 .combat-color-swatch {
-    display: inline-block;
+    flex: none;
     width: 1em;
     height: 1em;
     border: 1px solid #59665d;
     border-radius: 4px;
-    vertical-align: text-bottom;
 }
 
 app-library-page button.text-button {

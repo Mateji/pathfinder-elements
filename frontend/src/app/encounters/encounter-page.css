@@ -141,23 +141,9 @@ button.encounter-row[aria-pressed='true'] {
     overflow-wrap: anywhere;
 }
 
-.participant-marker, .participant-actions, .participant-form {
+.participant-actions, .participant-form {
     display: flex;
     gap: 8px;
-}
-
-.participant-marker {
-    align-items: center;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.color-swatch {
-    width: 20px;
-    height: 20px;
-    border: 1px solid #59665d;
-    border-radius: 5px;
 }
 
 .participant-actions {

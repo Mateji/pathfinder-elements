@@ -158,11 +158,22 @@
                     @let savingThrows = effectiveSaves ?? participant.statistics;
                     @let isActive = turn?.activeCombatantId === participant.id;
                     <li [class.active-combatant]="isActive" [attr.aria-current]="isActive ? 'true' : null">
-                        <div class="combatant">
-                            <strong>
-                                <span class="combat-color-swatch" [style.background-color]="participant.color" aria-hidden="true"></span>
-                                #{{ participant.number }} {{ participant.name }}
+                        <div class="combatant-summary">
+                            <strong class="combatant-name">
+                                <span class="participant-marker">
+                                    <span class="combat-color-swatch" [style.background-color]="participant.color" aria-hidden="true"></span>
+                                    #{{ participant.number }}
+                                </span>
+                                <span>{{ participant.name }}</span>
                             </strong>
+                            @if (isActive) {
+                                <strong class="active-label">{{ playing ? m.turn.active : m.turn.lastActive }}</strong>
+                            }
+                            @if (row.entry; as entry) {
+                                <span class="initiative-total">
+                                    {{ row.changedInitiative === undefined ? m.initiative.result(entry.result) : m.waiting.currentInitiative(row.changedInitiative) }}
+                                </span>
+                            }
                             <div class="combat-hp">
                                 @if (playing && turn) {
                                     <button type="button" [disabled]="store.busy()" (click)="editHitPoints(participant.id)"
@@ -172,11 +183,78 @@
                                 } @else {
                                     <span>{{ m.hitPoints(participant.currentHitPoints, participant.statistics.maxHitPoints) }}</span>
                                 }
-                                <span>{{ m.temporaryHitPointsValue(participant.temporaryHitPoints) }}</span>
                                 <span>{{ messages.library.armorShort }} {{ participant.statistics.armorClass }}</span>
+                                @if (participant.temporaryHitPoints > 0) {
+                                    <span>{{ m.temporaryHitPointsValue(participant.temporaryHitPoints) }}</span>
+                                }
                             </div>
+                            @if (enteringInitiative && participant.kind === 'characters') {
+                                <label class="form-field initiative-input">
+                                    {{ m.initiative.input }}
+                                    <input [name]="participant.id" [ngModel]="row.draft" (ngModelChange)="editInitiative(participant.id, $event)"
+                                        [attr.aria-label]="m.initiative.inputName(participant.name, participant.number)"
+                                        [attr.aria-invalid]="row.draft !== '' && !row.valid" maxlength="17" required [disabled]="store.busy()" />
+                                    @if (row.draft !== '' && !row.valid) {
+                                        <span class="initiative-error">{{ m.initiative.invalid }}</span>
+                                    }
+                                </label>
+                            }
+                        </div>
+                        @if (participant.currentHitPoints <= 0) {
+                            <strong class="surprise-label">{{ m.hp.checkStatus }}</strong>
+                        }
+                        @if (participant.conditions?.length) {
+                            <ul class="combat-conditions" [attr.aria-label]="m.conditions.title">
+                                @for (condition of participant.conditions ?? []; track condition.kind) {
+                                    @let name = m.conditions.names[condition.kind] ?? condition.kind;
+                                    <li>
+                                        @if (playing && turn) {
+                                            <button type="button" [disabled]="store.busy() || store.feedback() === 'stale'"
+                                                [attr.aria-label]="m.conditions.remove(name, participant.number, participant.name)"
+                                                (click)="changeTurn({ action: 'removeCondition', combatantId: participant.id, condition: condition.kind })">
+                                                {{ name }} <span aria-hidden="true">×</span>
+                                            </button>
+                                        } @else {
+                                            {{ name }}
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        @if (turn?.round === 0 && !row.eligible) {
+                            <span class="surprise-label">{{ m.turn.surprised }}</span>
+                        }
+                        @if (row.waiting; as waiting) {
+                            <p class="waiting-label">
+                                <strong>{{ waiting.isReady ? m.waiting.readied : m.waiting.delayed }}</strong>
+                                @if (waiting.isReady) {
+                                    <span>{{ waiting.actionDescription }} · {{ m.waiting.trigger }}: {{ waiting.trigger }}</span>
+                                }
+                            </p>
+                        }
+                        @if (playing && turn && hpTarget() === participant.id) {
+                            <fieldset class="hp-editor" [disabled]="store.busy()">
+                                <legend>{{ m.hp.edit }} · #{{ participant.number }} {{ participant.name }}</legend>
+                                <label class="form-field">{{ m.hp.operation }}
+                                    <select name="hpOperation" [ngModel]="hpOperation()" (ngModelChange)="hpOperation.set($event)">
+                                        @for (operation of hpOperations; track operation) {
+                                            <option [value]="operation">{{ m.hp.operations[operation] }}</option>
+                                        }
+                                    </select>
+                                </label>
+                                <label class="form-field">{{ m.hp.amount }}
+                                    <input name="hpAmount" type="number" step="1" [ngModel]="hpAmount()"
+                                        (ngModelChange)="hpAmount.set($event)" (keydown.enter)="$event.preventDefault(); applyHitPoints()" />
+                                </label>
+                                <div class="combat-actions">
+                                    <button type="button" [disabled]="!validHitPoints()" (click)="applyHitPoints()">{{ m.hp.apply }}</button>
+                                    <button type="button" (click)="hpTarget.set(null)">{{ encounterMessages.cancel }}</button>
+                                </div>
+                            </fieldset>
+                        }
+                        <div class="combatant-controls">
                             <details class="combat-defense">
-                                <summary>{{ m.defense.title }}</summary>
+                                <summary [attr.aria-label]="m.detailsFor(participant.name, participant.number)">{{ m.details }}</summary>
                                 <dl>
                                     <div><dt>{{ statisticLabels.touchArmorClass }}</dt><dd>{{ participant.statistics.touchArmorClass }}</dd></div>
                                     <div><dt>{{ statisticLabels.flatFootedArmorClass }}</dt><dd>{{ participant.statistics.flatFootedArmorClass }}</dd></div>
@@ -187,105 +265,42 @@
                                 @if (effectiveSaves?.conditionPenalty; as penalty) {
                                     <p class="condition-help">{{ m.defense.conditionPenalty(penalty) }}</p>
                                 }
+                                @if (row.entry; as entry) {
+                                    <p class="initiative-breakdown">
+                                        @if (row.changedInitiative !== undefined) {
+                                            <strong>{{ m.initiative.result(entry.result) }}</strong>
+                                        }
+                                        <span>
+                                            @if (entry.dieRoll !== null) {
+                                                {{ m.initiative.die(entry.dieRoll) }} ·
+                                            }
+                                            {{ m.initiative.modifier(entry.modifier) }}
+                                        </span>
+                                        @if (entry.decidingRolls.length > 0) {
+                                            <span>{{ m.initiative.decidingRolls(entry.decidingRolls.join(', ')) }}</span>
+                                        }
+                                    </p>
+                                }
                             </details>
-                            @if (participant.currentHitPoints <= 0) {
-                                <strong class="surprise-label">{{ m.hp.checkStatus }}</strong>
-                            }
-                            @if (participant.conditions?.length) {
-                                <ul class="combat-conditions" [attr.aria-label]="m.conditions.title">
-                                    @for (condition of participant.conditions ?? []; track condition.kind) {
-                                        @let name = m.conditions.names[condition.kind] ?? condition.kind;
-                                        <li>
-                                            @if (playing && turn) {
-                                                <button type="button" [disabled]="store.busy() || store.feedback() === 'stale'"
-                                                    [attr.aria-label]="m.conditions.remove(name, participant.number, participant.name)"
-                                                    (click)="changeTurn({ action: 'removeCondition', combatantId: participant.id, condition: condition.kind })">
-                                                    {{ name }} <span aria-hidden="true">×</span>
-                                                </button>
-                                            } @else {
-                                                {{ name }}
-                                            }
-                                        </li>
+                            @if (turn && playing && !preparingReady) {
+                                <div class="combat-actions row-actions">
+                                    @if (editingOrder) {
+                                        <button type="button" [attr.aria-label]="m.turn.moveUp(participant.name, participant.number)"
+                                            [disabled]="store.busy() || first" (click)="moveInOrder(index, -1)">{{ m.turn.up }}</button>
+                                        <button type="button" [attr.aria-label]="m.turn.moveDown(participant.name, participant.number)"
+                                            [disabled]="store.busy() || last" (click)="moveInOrder(index, 1)">{{ m.turn.down }}</button>
+                                    } @else if (row.eligible && !isActive && row.waiting && (!turn.isInterrupting || row.waiting.isReady)) {
+                                        <button type="button" [disabled]="store.busy()"
+                                            (click)="changeTurn({ action: row.waiting.isReady ? 'triggerReady' : 'resumeDelay', combatantId: participant.id })">
+                                            {{ row.waiting.isReady ? m.waiting.activate : m.waiting.resume }}
+                                        </button>
+                                    } @else if (!turn.isInterrupting && row.eligible && !isActive && !row.waiting) {
+                                        <button type="button" [attr.aria-label]="m.turn.jumpTo(participant.name, participant.number)"
+                                            [disabled]="store.busy()" (click)="changeTurn({ action: 'jump', combatantId: participant.id })">{{ m.turn.jump }}</button>
                                     }
-                                </ul>
-                            }
-                            @if (playing && turn && hpTarget() === participant.id) {
-                                <fieldset class="hp-editor" [disabled]="store.busy()">
-                                    <legend>{{ m.hp.edit }} · #{{ participant.number }} {{ participant.name }}</legend>
-                                    <label class="form-field">{{ m.hp.operation }}
-                                        <select name="hpOperation" [ngModel]="hpOperation()" (ngModelChange)="hpOperation.set($event)">
-                                            @for (operation of hpOperations; track operation) {
-                                                <option [value]="operation">{{ m.hp.operations[operation] }}</option>
-                                            }
-                                        </select>
-                                    </label>
-                                    <label class="form-field">{{ m.hp.amount }}
-                                        <input name="hpAmount" type="number" step="1" [ngModel]="hpAmount()"
-                                            (ngModelChange)="hpAmount.set($event)" (keydown.enter)="$event.preventDefault(); applyHitPoints()" />
-                                    </label>
-                                    <div class="combat-actions">
-                                        <button type="button" [disabled]="!validHitPoints()" (click)="applyHitPoints()">{{ m.hp.apply }}</button>
-                                        <button type="button" (click)="hpTarget.set(null)">{{ encounterMessages.cancel }}</button>
-                                    </div>
-                                </fieldset>
-                            }
-                            @if (turn?.round === 0 && !row.eligible) {
-                                <span class="surprise-label">{{ m.turn.surprised }}</span>
-                            }
-                            @if (row.waiting; as waiting) {
-                                <p class="waiting-label">
-                                    <strong>{{ waiting.isReady ? m.waiting.readied : m.waiting.delayed }}</strong>
-                                    @if (waiting.isReady) {
-                                        <span>{{ waiting.actionDescription }} · {{ m.waiting.trigger }}: {{ waiting.trigger }}</span>
-                                    }
-                                </p>
+                                </div>
                             }
                         </div>
-                        @if (row.entry; as entry) {
-                            <div class="initiative-entry">
-                                <strong>{{ m.initiative.result(entry.result) }}</strong>
-                                @if (row.changedInitiative !== undefined) {
-                                    <strong>{{ m.waiting.currentInitiative(row.changedInitiative) }}</strong>
-                                }
-                                <span>
-                                    @if (entry.dieRoll !== null) {
-                                        {{ m.initiative.die(entry.dieRoll) }} ·
-                                    }
-                                    {{ m.initiative.modifier(entry.modifier) }}
-                                </span>
-                                @if (entry.decidingRolls.length > 0) {
-                                    <span>{{ m.initiative.decidingRolls(entry.decidingRolls.join(', ')) }}</span>
-                                }
-                            </div>
-                        } @else if (enteringInitiative && participant.kind === 'characters') {
-                            <label class="form-field initiative-input">
-                                {{ m.initiative.input }}
-                                <input [name]="participant.id" [ngModel]="row.draft" (ngModelChange)="editInitiative(participant.id, $event)"
-                                    [attr.aria-label]="m.initiative.inputName(participant.name, participant.number)"
-                                    [attr.aria-invalid]="row.draft !== '' && !row.valid" maxlength="17" required [disabled]="store.busy()" />
-                                @if (row.draft !== '' && !row.valid) {
-                                    <span class="initiative-error">{{ m.initiative.invalid }}</span>
-                                }
-                            </label>
-                        }
-                        @if (turn && playing && !preparingReady) {
-                            <div class="combat-actions row-actions">
-                                @if (editingOrder) {
-                                    <button type="button" [attr.aria-label]="m.turn.moveUp(participant.name, participant.number)"
-                                        [disabled]="store.busy() || first" (click)="moveInOrder(index, -1)">{{ m.turn.up }}</button>
-                                    <button type="button" [attr.aria-label]="m.turn.moveDown(participant.name, participant.number)"
-                                        [disabled]="store.busy() || last" (click)="moveInOrder(index, 1)">{{ m.turn.down }}</button>
-                                } @else if (row.eligible && !isActive && row.waiting && (!turn.isInterrupting || row.waiting.isReady)) {
-                                    <button type="button" [disabled]="store.busy()"
-                                        (click)="changeTurn({ action: row.waiting.isReady ? 'triggerReady' : 'resumeDelay', combatantId: participant.id })">
-                                        {{ row.waiting.isReady ? m.waiting.activate : m.waiting.resume }}
-                                    </button>
-                                } @else if (!turn.isInterrupting && row.eligible && !isActive && !row.waiting) {
-                                    <button type="button" [attr.aria-label]="m.turn.jumpTo(participant.name, participant.number)"
-                                        [disabled]="store.busy()" (click)="changeTurn({ action: 'jump', combatantId: participant.id })">{{ m.turn.jump }}</button>
-                                }
-                            </div>
-                        }
                     </li>
                 }
             </ul>

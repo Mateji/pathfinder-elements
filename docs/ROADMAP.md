@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 09.12.2026 · **Status:** M0 bis M4 abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf und die ersten Zustandsmali aus M6 sind geprüft. Weitere Sonderfälle und Zustandsabläufe sind offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 09.12.2026 · **Status:** M0 bis M4 abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf, die ersten Zustandsmali aus M6 und die mobile Figurenliste aus M7 sind geprüft. Weitere Sonderfälle und Zustandsabläufe sind offen. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -150,10 +150,12 @@ Chrome prüfte den Produktionsbuild über einen lokalen HTTPS-Proxy mit echter A
 
 ## M7 — Spieltisch-Härtung und Release-1-Abnahme
 
-- [ ] Smartphone-/Tablet-UX, kontrastreiche Gegnerkennzeichnung, kompakte Listen, große Touchflächen.
+- [x] Kompakte Figurenliste für Smartphone und Tablet, kontrastreiche Teilnehmernummern und ausreichend große Touchflächen. [FR-08](REQUIREMENTS.md#fr-08-ui--bedienung--mehrsprachigkeit)
 - [ ] DE/EN-End-to-End, sichere Session und Fehlerfeedback.
 - [ ] Sichere Docker-Produktionskonfiguration, Backup/Restore-Test und Migrationsstrategie.
 - [ ] Umfangreiche End-to-End-Sitzung mit gespeichertem und wieder aufgenommenem Kampf.
+
+**Figurenliste, geprüft am 09.12.2026.** Die Kampfzeile zeigt die aktuelle Initiative, normale RK und beide TP-Vorräte. Temporäre TP erscheinen bei einem Wert über null. Würfeldetails und weitere Verteidigungswerte lassen sich mit Touch oder Tastatur öffnen. Die Teilnehmernummer steht in der Vorbereitung, im Startformular und im Kampf auf einer kontrastreichen Fläche neben der gespeicherten Farbe. Chrome prüfte den Produktionsbuild über HTTPS mit isolierter API und PostgreSQL auf Deutsch und Englisch bei 320, 768 und 1280 px. Der Durchlauf deckte gleichnamige Gegner mit weißen und schwarzen Markern, den Sprachwechsel bei geöffneten Details, die Touchflächen, den TP-Editor und das Anspringen einer bestimmten Figur ab. Der Angular-Produktionsbuild, 19 Frontend-Tests und 44 Backend-Tests im Standardlauf waren erfolgreich. [Akzeptanzfälle](REQUIREMENTS.md#fr-08-ui--bedienung--mehrsprachigkeit)
 
 **Abnahme:** Vollständiger Durchlauf von Encounter-Vorbereitung bis Kampfende mit Mobilgerät, ohne verlorene bestätigte Aktionen.
 

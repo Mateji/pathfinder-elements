@@ -18,8 +18,10 @@ const english = {
     closed: 'Ended',
     hitPoints: (current: number, maximum: number) => `${current} / ${maximum} HP`,
     temporaryHitPointsValue: (value: number) => `${value} temporary HP`,
+    details: 'Details',
+    detailsFor: (name: string, number: number) => `Details for #${number} ${name}`,
     defense: {
-        title: 'Defenses', modifier: (value: number) => `${value >= 0 ? '+' : ''}${value}`,
+        modifier: (value: number) => `${value >= 0 ? '+' : ''}${value}`,
         conditionPenalty: (value: number) => `Condition penalty on saving throws ${value}`
     },
     hp: {
@@ -143,8 +145,10 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         closed: 'Beendet',
         hitPoints: (current, maximum) => `${current} / ${maximum} TP`,
         temporaryHitPointsValue: (value) => `${value} temporäre TP`,
+        details: 'Details',
+        detailsFor: (name, number) => `Details für #${number} ${name}`,
         defense: {
-            title: 'Verteidigung', modifier: (value) => `${value >= 0 ? '+' : ''}${value}`,
+            modifier: (value) => `${value >= 0 ? '+' : ''}${value}`,
             conditionPenalty: (value) => `Zustandsmalus auf Rettungswürfe ${value}`
         },
         hp: {

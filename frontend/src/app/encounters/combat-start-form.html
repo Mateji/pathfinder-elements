@@ -5,8 +5,11 @@
     @for (row of rows(); track row.participant.id) {
         <fieldset>
             <legend>
-                <span class="combat-color-swatch" [style.background-color]="row.participant.color" aria-hidden="true"></span>
-                #{{ row.participant.number }} {{ row.participant.name }}
+                <span class="participant-marker">
+                    <span class="combat-color-swatch" [style.background-color]="row.participant.color" aria-hidden="true"></span>
+                    #{{ row.participant.number }}
+                </span>
+                {{ row.participant.name }}
             </legend>
             <div class="hit-point-fields">
                 <label class="form-field">
