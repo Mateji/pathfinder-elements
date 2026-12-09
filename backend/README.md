@@ -129,8 +129,8 @@ Monstervorlagen unterstützen das zusätzliche Feld `attackSequences` im Body vo
           "criticalThreatMinimum": 19,
           "criticalMultiplier": 2,
           "damage": [
-            { "diceCount": 1, "dieSides": 6, "modifier": 4, "damageType": "piercing", "multipliesOnCritical": true },
-            { "diceCount": 1, "dieSides": 4, "modifier": 0, "damageType": "fire", "multipliesOnCritical": false }
+            { "diceCount": 1, "dieSides": 6, "modifier": 4, "damageType": "piercing", "multipliesOnCritical": true, "isWeaponDamage": true },
+            { "diceCount": 1, "dieSides": 4, "modifier": 0, "damageType": "fire", "multipliesOnCritical": false, "isWeaponDamage": false }
           ],
           "notes": "Gift separat abwickeln."
         }
@@ -141,6 +141,8 @@ Monstervorlagen unterstützen das zusätzliche Feld `attackSequences` im Body vo
 ```
 
 Eine Vorlage erlaubt bis zu 32 Sequenzen, jede Sequenz 1 bis 32 Angriffe. `mode` ist `melee` oder `ranged`. Kritgrenze und Multiplikator liegen in den Bereichen 2 bis 20 und 2 bis 10. `damage` ist eine Liste mit bis zu 16 Anteilen. Für einen festen Schadensanteil setzt der Client `diceCount` und `dieSides` auf 0 und gibt den Wert als `modifier` an. Für Würfel gelten 1 bis 100 Würfel mit jeweils 2 bis 100 Seiten. `notes` ist optional und erlaubt bis zu 1024 Zeichen.
+
+`isWeaponDamage` kennzeichnet je Angriff höchstens einen Anteil mit `true` als Waffenschaden. `false` kennzeichnet anderen Schaden. Ein fehlender oder auf `null` gesetzter Wert steht für eine unbestimmte Schadensquelle. In diesem Fall fehlt das Feld in der Antwort und in der kanonischen Importdarstellung. Vorhandene Bibliotheksimporte der Version 1 behalten dadurch ihren Fingerabdruck. Der Kampfstart übernimmt die Kennzeichnung in den Snapshot.
 
 ### Versionierter JSON-Import
 
@@ -287,6 +289,8 @@ Der Protokolleintrag hat die Aktion `playerDamage`, den handelnden SC als `befor
 
 `POST /api/combats/{id}/turn-commands` verarbeitet `playerAction` mit `requestId`, `combatantId` und `condition` (`shaken` oder `sickened`). Ein optionales `amount` ist der gemeldete Schaden als positive Int32-Zahl. Ein ausgelassenes oder auf `null` gesetztes `amount` erfasst nur den Zustand. Der Server verlangt einen aktiven SC und eine andere Figur aus demselben Kampf als Ziel. Eine unbekannte oder bereits aktive Zustandskennung ergibt 400. Kampfantworten stellen die auswählbaren Kennungen in `conditionKinds` bereit.
 
+`conditionDuration` ist optional und besteht aus `rounds` als positiver Ganzzahl, `combatantId` der Bezugsfigur im selben Kampf und `boundary` (`turnStart` oder `turnEnd`). Die Summe aus aktueller Runde und `rounds` muss in Int32 passen. Eine ungültige Dauer ergibt 400. Der Zustand wirkt sofort. Er endet ab der berechneten Runde an der ersten passenden Zuggrenze. Ein befristeter Zustand enthält in der Antwort `expiry` mit `earliestRound`, `combatantId` und `boundary`. Bei einem manuell geführten Zustand kann der GM ihn wie bisher entfernen.
+
 Der bestätigte Befehl und beide Änderungen werden atomar und mit demselben Versions- und Wiederholungsschutz wie Zugbefehle gespeichert. Der private Logeintrag enthält `condition` mit `kind` und `isApplied` sowie bei Schaden die `hitPoints`. Undo stellt beide vorherigen Zustände wieder her. JSONB-Felder am Kampf und Log nehmen diese Angaben auf.
 
 ### NSC-Angriffsvorschau
@@ -295,7 +299,7 @@ Der bestätigte Befehl und beide Änderungen werden atomar und mit demselben Ver
 
 Die Antwort enthält `attackerId`, `sequenceName`, `previewToken` und `attacks` in der gespeicherten Reihenfolge. Jeder Schritt enthält seine `targetId`, die verwendete RK, den Angriffswurf, gegebenenfalls den Bestätigungswurf, das Ergebnis (`miss`, `hit` oder `critical`) und die Schadenswürfe je Anteil. Die bisherige `targetId` auf oberster Ebene enthält die ID bei einem gemeinsamen Ziel und ist bei mehreren Zielen `null`. `damageTotal` gibt die auf mindestens 0 begrenzte Summe an. `nonlethalMinimum` kennzeichnet einen Treffer mit 1 Punkt nichttödlichem Mindestschaden. Die Vorschau liest den Kampf-Snapshot. Version, Trefferpunkte, Zugfolge und Protokoll bleiben erhalten. Ein neuer Aufruf ohne `previewToken` würfelt erneut.
 
-`conditionAttackPenalty` nennt den Zustandsmalus für Angriff und Kritbestätigung. `attackBonus` je Schritt enthält den wirksamen Gesamtbonus einschließlich einer eventuellen GM-Korrektur. `manualWeaponDamagePenalty` weist den bei Kränkelnd vom GM zu berücksichtigenden Waffenschadensmalus aus. Beide Malusfelder sind ohne jeweils wirksamen Malus 0.
+`conditionAttackPenalty` nennt den Zustandsmalus für Angriff und Kritbestätigung. `attackBonus` je Schritt enthält den wirksamen Gesamtbonus einschließlich einer eventuellen GM-Korrektur. Bei Kränkelnd zieht der Server am gekennzeichneten Waffenschadensanteil 2 vom Modifikator ab. `weaponDamagePenalty` am Schadensanteil macht den Abzug sichtbar. Bei einem multiplizierten Anteil gilt der wirksame Modifikator für jede Wiederholung des Wurfs. Fehlt bei einem Schritt die Waffenschaden-Kennzeichnung und hat der Schritt unbestimmte Anteile, meldet dessen `manualWeaponDamagePenalty` den vom GM zu prüfenden Betrag. Für die Kompatibilität enthält auch die gesamte Vorschau diesen Betrag, sobald ein Schritt eine manuelle Prüfung benötigt.
 
 Für eine Neuberechnung sendet der Client dieselbe Sequenz und geordnete Zielzuordnung mit `previewToken` und `adjustments`. Jeder Eintrag enthält einen eindeutigen `attackIndex` ab 0 und optional `attackDie`, `confirmationDie` (jeweils 1 bis 20) oder `attackBonus` (Int32). Ein manuell gesetzter Bonus ersetzt den berechneten Gesamtbonus. Weggelassene oder auf `null` gesetzte Werte verwenden die ursprünglichen Würfe und den berechneten Bonus. Der Server behält die übrigen Würfe bei. Bei neu entstandenen Treffern und Krits zeigt er die zusätzlich benötigten Würfe an. Eine ungültige Zuordnung oder ein ungültiger Wert ergibt 400.
 
@@ -309,7 +313,7 @@ Für eine Neuberechnung sendet der Client dieselbe Sequenz und geordnete Zielzuo
 
 `POST /api/combats/{id}/turn-commands` verarbeitet `action: undo`, `requestId` und `undoSequence`. Die Sequenz ist der positive Dezimalstring aus dem Kampfprotokoll. Bei aktivem Kampf steht `canUndo: true` am jüngsten Spielbefehl, sofern er rücknehmbar ist. Pause und Fortsetzen zählen für diese Auswahl nicht. Die aktuelle Version und die jüngste relevante Sequenz werden beim Speichern unter der Kampfsperre erneut geprüft. Bei fehlendem `If-Match` gilt 428, bei veralteter Kampfversion 412. Eine ältere Sequenz, ein nicht rücknehmbarer Eintrag oder eine abgeschlossene Rücknahme ergeben 409. Wiederholungen derselben Request-ID erhalten den aktuellen Stand. Sitzung, Besitzprüfung und CSRF gelten wie für andere Zugbefehle.
 
-Eine erfolgreiche Rücknahme schreibt den wiederhergestellten Stand und den Logeintrag `undo` gemeinsam. `undoneSequence` referenziert den ursprünglichen Eintrag als Dezimalstring. Bei TP-Änderungen enthält `hitPoints` die Werte vor und nach der Rücknahme. Bei einer NSC-Sequenz mit Zielliste stehen diese Werte je Ziel in `attackTargets`. Neue Zugbefehle speichern den vorherigen Zugstand im vorhandenen JSONB-Feld. Die TP-Werte vorhandener TP-Befehle sind mit Undo kompatibel. Zugbefehle ohne vollständigen Vorzustand bleiben unverändert im Log.
+Eine erfolgreiche Rücknahme schreibt den wiederhergestellten Stand und den Logeintrag `undo` gemeinsam. `undoneSequence` referenziert den ursprünglichen Eintrag als Dezimalstring. Bei TP-Änderungen enthält `hitPoints` die Werte vor und nach der Rücknahme. Bei einer NSC-Sequenz mit Zielliste stehen diese Werte je Ziel in `attackTargets`. Neue Zugbefehle speichern den vorherigen Zugstand im vorhandenen JSONB-Feld. Hat der Zugbefehl Zustände beendet, stellt Undo auch diese samt Ablaufdaten wieder her. Beim auslösenden Befehl und bei Undo nennt `expiredConditions` je Ziel-ID die betroffenen Zustände. Die TP-Werte vorhandener TP-Befehle sind mit Undo kompatibel. Zugbefehle ohne vollständigen Vorzustand bleiben unverändert im Log.
 
 ### Gespeicherten Kampfzustand entfernen
 

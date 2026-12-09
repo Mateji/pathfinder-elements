@@ -55,17 +55,18 @@ internal sealed record NpcAttackPreview(Guid AttackerId, Guid? TargetId, string 
     {
         var modifiers = CombatConditionCatalog.GetModifiers(attacker.Conditions);
         var attacks = sequence.Attacks.Select((attack, attackIndex) => RollAttack(attack, targets[attackIndex], attackIndex,
-            rollDie, adjustments?.GetValueOrDefault(attackIndex), modifiers.AttackPenalty)).ToImmutableArray();
+            rollDie, adjustments?.GetValueOrDefault(attackIndex), modifiers)).ToImmutableArray();
         var targetId = targets.Count > 0 && targets.All(target => target.Id == targets[0].Id) ? targets[0].Id : (Guid?)null;
-        return new NpcAttackPreview(attacker.Id, targetId, sequence.Name, attacks, modifiers.AttackPenalty, modifiers.ManualWeaponDamagePenalty);
+        var manualPenalty = attacks.Any(attack => attack.ManualWeaponDamagePenalty != 0) ? modifiers.WeaponDamagePenalty : 0;
+        return new NpcAttackPreview(attacker.Id, targetId, sequence.Name, attacks, modifiers.AttackPenalty, manualPenalty);
     }
 
     private static NpcAttackStepPreview RollAttack(AttackDefinition attack, CombatantSnapshot target, int attackIndex,
-        NpcAttackDie rollDie, NpcAttackAdjustment? adjustment, int conditionAttackPenalty)
+        NpcAttackDie rollDie, NpcAttackAdjustment? adjustment, CombatConditionModifiers modifiers)
     {
         var defense = target.Statistics;
         var armorClass = attack.TargetsTouchArmorClass ? defense.TouchArmorClass : defense.ArmorClass;
-        var bonus = adjustment?.AttackBonus is int manualBonus ? manualBonus : (long)attack.AttackBonus + conditionAttackPenalty;
+        var bonus = adjustment?.AttackBonus is int manualBonus ? manualBonus : (long)attack.AttackBonus + modifiers.AttackPenalty;
         var die = adjustment?.AttackDie ?? rollDie(attackIndex, AttackRollIndex, 20);
         var attackRoll = RollAgainstArmorClass(die, bonus, armorClass);
         AttackRoll? confirmation = null;
@@ -76,16 +77,28 @@ internal sealed record NpcAttackPreview(Guid AttackerId, Guid? TargetId, string 
         }
 
         var critical = confirmation?.Hits == true;
+        var weaponDamageIndex = -1;
+        for (var index = 0; index < attack.Damage.Length; index++)
+        {
+            if (attack.Damage[index].IsWeaponDamage == true)
+            {
+                weaponDamageIndex = index;
+                break;
+            }
+        }
+        var manualPenalty = weaponDamageIndex < 0 && attack.Damage.Any(part => part.IsWeaponDamage is null)
+            ? modifiers.WeaponDamagePenalty : 0;
         var damage = attackRoll.Hits
             ? attack.Damage.Select((part, partIndex) => RollDamage(part, critical && part.MultipliesOnCritical
-                ? attack.CriticalMultiplier : 1, sides => rollDie(attackIndex, FirstDamageRollIndex + partIndex, sides))).ToImmutableArray()
+                ? attack.CriticalMultiplier : 1, partIndex == weaponDamageIndex ? modifiers.WeaponDamagePenalty : 0,
+                sides => rollDie(attackIndex, FirstDamageRollIndex + partIndex, sides))).ToImmutableArray()
             : ImmutableArray<NpcAttackDamagePreview>.Empty;
         var damageTotal = damage.Sum(part => part.RollTotals.Sum());
         var nonlethalMinimum = damageTotal < 1 && damage.Any(part => part.Modifier < 0);
 
         return new NpcAttackStepPreview(target.Id, attack.Name, attack.Notes, bonus, armorClass, attack.TargetsTouchArmorClass,
             attackRoll, confirmation, critical ? "critical" : attackRoll.Hits ? "hit" : "miss", damage,
-            Math.Max(0, damageTotal), nonlethalMinimum);
+            Math.Max(0, damageTotal), nonlethalMinimum, manualPenalty);
     }
 
     private static AttackRoll RollAgainstArmorClass(int die, long bonus, int armorClass)
@@ -94,19 +107,20 @@ internal sealed record NpcAttackPreview(Guid AttackerId, Guid? TargetId, string 
         return new AttackRoll(die, total, die == 20 || (die != 1 && total >= armorClass));
     }
 
-    private static NpcAttackDamagePreview RollDamage(AttackDamage damage, int repetitions, Func<int, int> rollDie)
+    private static NpcAttackDamagePreview RollDamage(AttackDamage damage, int repetitions, int weaponDamagePenalty, Func<int, int> rollDie)
     {
+        var modifier = (long)damage.Modifier + weaponDamagePenalty;
         var totals = ImmutableArray.CreateBuilder<long>(repetitions);
         for (var repetition = 0; repetition < repetitions; repetition++)
         {
-            long total = damage.Modifier;
+            var total = modifier;
             for (var dieIndex = 0; dieIndex < damage.DiceCount; dieIndex++)
             {
                 total += rollDie(damage.DieSides);
             }
             totals.Add(total);
         }
-        return new NpcAttackDamagePreview(damage.DamageType, damage.Modifier, totals.MoveToImmutable());
+        return new NpcAttackDamagePreview(damage.DamageType, modifier, totals.MoveToImmutable(), weaponDamagePenalty);
     }
 }
 
@@ -120,9 +134,9 @@ internal sealed record AttackRoll(int Die, long Total, bool Hits);
 
 internal sealed record NpcAttackStepPreview(Guid TargetId, string Name, string? Notes, long AttackBonus, int ArmorClass, bool TargetsTouchArmorClass,
     AttackRoll Roll, AttackRoll? Confirmation, string Outcome, ImmutableArray<NpcAttackDamagePreview> Damage,
-    long DamageTotal, bool NonlethalMinimum);
+    long DamageTotal, bool NonlethalMinimum, int ManualWeaponDamagePenalty);
 
-internal sealed record NpcAttackDamagePreview(string DamageType, int Modifier, ImmutableArray<long> RollTotals);
+internal sealed record NpcAttackDamagePreview(string DamageType, long Modifier, ImmutableArray<long> RollTotals, int WeaponDamagePenalty);
 
 internal sealed record NpcAttackTargeting(Guid? SharedTarget, IReadOnlyList<Guid>? StepTargets);
 

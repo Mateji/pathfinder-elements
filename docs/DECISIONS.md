@@ -133,6 +133,12 @@ Nach der Zeitautomatik folgt der Waffenschaden bei Kränkelnd als nächste autom
 
 Die App soll anhand erfasster Werte einschließlich Konstitution einen Status für kampfunfähige, sterbende oder tote Figuren vorschlagen. Der GM bestätigt oder korrigiert den Vorschlag. Der Auftraggeber hat diese Unterstützung zwischen einer rein manuellen Statuswahl und einer erweiterten Stabilisierungshilfe gewählt. Die Entscheidung über Stabilisierung und Tod liegt beim GM.
 
+### D-046 · Erreichte Zuggrenzen für den Zustandsablauf · 09.12.2026 · F
+
+Der Auftraggeber hat entschieden, dass der Ablauf der Bezugsfigur an ihrem jeweils aktuellen Initiativeplatz folgt. Zwei Runden ab Runde 3 enden frühestens in Runde 5, sobald der gewählte Beginn oder das Ende des Zugs der Bezugsfigur erreicht wird. Das Fortsetzen eines unterbrochenen Zugs gilt als Fortsetzung desselben Zugs. Beim Anspringen zählen das Ende des verlassenen und der Beginn des gewählten Zugs. Übersprungene Figuren lösen dabei keinen Ablauf aus. Zur Wahl standen außerdem der ursprüngliche Initiativeplatz und das Mitzählen übersprungener Grenzen.
+
+Beim Abwarten wird das Zugende bis zum tatsächlichen Ende des später ausgeführten Zugs verschoben. Ein bereits erreichter Zugbeginn bleibt wirksam. Bereithalten schließt den regulären Zug ab. Beim Auslösen beginnt die bereitgehaltene Aktion, während der laufende Zug unterbrochen wird. Umsortieren, Zurückschalten und Pausieren erzeugen keine Ablaufgrenze. Undo stellt Zustände wieder her, die durch den rückgängig gemachten Befehl abgelaufen sind.
+
 ## Regeln für neue Entscheidungen
 
 Neue Architektur-/Fachentscheidungen erhalten fortlaufende IDs mit Datum, Problem, Alternativen, Begründung und Auswirkungen. `V` wird erst nach ausdrücklicher Prüfung in `F` überführt. Kein stillschweigendes Umschreiben früherer Entscheidungen.

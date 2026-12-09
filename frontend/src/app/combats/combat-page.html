@@ -104,6 +104,33 @@
                                                 </select>
                                             </label>
                                             <p id="player-condition-help" class="condition-help">{{ m.conditions.manualHelp }}</p>
+                                            @if (conditionSelection()) {
+                                                <label class="form-field">
+                                                    {{ m.conditions.rounds }}
+                                                    <input name="conditionRounds" type="number" min="1" [max]="maximumConditionRounds()" step="1"
+                                                        inputmode="numeric" [ngModel]="conditionRounds()" (ngModelChange)="conditionRounds.set($event)"
+                                                        [disabled]="store.busy()" />
+                                                </label>
+                                                @if (conditionRounds() !== null) {
+                                                    <label class="form-field">
+                                                        {{ m.conditions.reference }}
+                                                        <select name="conditionReference" [ngModel]="conditionReference()"
+                                                            (ngModelChange)="conditionReference.set($event)" [disabled]="store.busy()" required>
+                                                            @for (participant of combat.participants; track participant.id) {
+                                                                <option [value]="participant.id">#{{ participant.number }} {{ participant.name }}</option>
+                                                            }
+                                                        </select>
+                                                    </label>
+                                                    <label class="form-field">
+                                                        {{ m.conditions.boundary }}
+                                                        <select name="conditionBoundary" [ngModel]="conditionBoundary()"
+                                                            (ngModelChange)="conditionBoundary.set($event)" [disabled]="store.busy()">
+                                                            <option value="turnStart">{{ m.conditions.boundaries.turnStart }}</option>
+                                                            <option value="turnEnd">{{ m.conditions.boundaries.turnEnd }}</option>
+                                                        </select>
+                                                    </label>
+                                                }
+                                            }
                                         }
                                         <div class="combat-actions">
                                             @if (feedback === 'stale') {
@@ -217,6 +244,14 @@
                                         } @else {
                                             {{ name }}
                                         }
+                                            @if (condition.expiry; as expiry) {
+                                                @let reference = combatantNames().get(expiry.combatantId);
+                                                @if (reference) {
+                                                    <small class="condition-expiry">
+                                                        {{ m.conditions.expiry(expiry.earliestRound, reference, m.conditions.boundaries[expiry.boundary]) }}
+                                                    </small>
+                                                }
+                                            }
                                     </li>
                                 }
                             </ul>

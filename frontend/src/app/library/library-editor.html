@@ -92,6 +92,14 @@
                                                             <span>{{ m.fields.damageType }}</span>
                                                             <input formControlName="damageType" maxlength="256" required />
                                                         </label>
+                                                        <label class="form-field">
+                                                            <span>{{ m.fields.isWeaponDamage }}</span>
+                                                            <select formControlName="isWeaponDamage">
+                                                                <option [ngValue]="null">{{ m.unclassifiedDamage }}</option>
+                                                                <option [ngValue]="true">{{ m.weaponDamage }}</option>
+                                                                <option [ngValue]="false">{{ m.otherDamage }}</option>
+                                                            </select>
+                                                        </label>
                                                         @for (field of damageNumbers; track field.name) {
                                                             <label class="form-field">
                                                                 <span>{{ m.fields[field.name] }}</span>
@@ -107,6 +115,9 @@
                                                 </fieldset>
                                             }
                                         </div>
+                                        @if (damage.hasError('multipleWeaponDamageComponents')) {
+                                            <p class="field-help" role="status">{{ m.errors.multipleWeaponDamageComponents }}</p>
+                                        }
                                         @if (damage.length > 0) {
                                             <p class="field-help">{{ m.fixedDamageHelp }}</p>
                                         }

@@ -48,6 +48,9 @@ const en = {
     moveDown: 'Move down',
     melee: 'Melee',
     ranged: 'Ranged',
+    unclassifiedDamage: 'Unspecified',
+    weaponDamage: 'Weapon damage',
+    otherDamage: 'Other damage',
     fixedDamageHelp: 'For fixed damage, enter 0 dice and 0 sides. Enter the amount as the modifier.',
     completeForm: 'Check the highlighted fields.',
     imported: (characters: number, monsters: number) => `Import complete. Characters: ${characters} · Monsters: ${monsters}.`,
@@ -58,7 +61,7 @@ const en = {
         mode: 'Attack mode', isNatural: 'Natural attack', targetsTouchArmorClass: 'Targets touch AC',
         attackBonus: 'Attack bonus', criticalThreatMinimum: 'Critical threat starts at', criticalMultiplier: 'Critical multiplier',
         damage: 'Damage component', diceCount: 'Dice count', dieSides: 'Die sides', modifier: 'Damage modifier',
-        damageType: 'Damage type', multipliesOnCritical: 'Multiply on a critical hit', notes: 'Notes',
+        damageType: 'Damage type', isWeaponDamage: 'Damage source', multipliesOnCritical: 'Multiply on a critical hit', notes: 'Notes',
         schemaVersion: 'Schema version', document: 'Document', characters: 'Character', monsters: 'Monster', statistics: 'Combat statistics'
     },
     errors: {
@@ -68,6 +71,7 @@ const en = {
         mustBePositive: 'Enter a value of at least 1.',
         outOfRange: 'Enter a whole number within the allowed range.',
         invalidAttackMode: 'Choose melee or ranged.',
+        multipleWeaponDamageComponents: 'Select at most one weapon damage component per attack.',
         invalidDieSides: 'Use 0 sides for fixed damage or 2 to 100 sides for dice.',
         tooManyItems: 'There are too many items in this list.',
         expectedObject: 'The file must contain a JSON object.',
@@ -150,6 +154,9 @@ const de: typeof en = {
     moveDown: 'Nach unten',
     melee: 'Nahkampf',
     ranged: 'Fernkampf',
+    unclassifiedDamage: 'Unbestimmt',
+    weaponDamage: 'Waffenschaden',
+    otherDamage: 'Anderer Schaden',
     fixedDamageHelp: 'Für festen Schaden gib 0 Würfel und 0 Seiten ein. Trage den Wert als Modifikator ein.',
     completeForm: 'Prüfe die markierten Felder.',
     imported: (characters: number, monsters: number) => `Import abgeschlossen. Charaktere: ${characters} · Monster: ${monsters}.`,
@@ -160,7 +167,7 @@ const de: typeof en = {
         mode: 'Angriffsart', isNatural: 'Natürlicher Angriff', targetsTouchArmorClass: 'Gegen Berührungs-RK',
         attackBonus: 'Angriffsbonus', criticalThreatMinimum: 'Kritbereich ab', criticalMultiplier: 'Kritmultiplikator',
         damage: 'Schadensanteil', diceCount: 'Würfelanzahl', dieSides: 'Würfelseiten', modifier: 'Schadensmodifikator',
-        damageType: 'Schadensart', multipliesOnCritical: 'Bei einem Krit multiplizieren', notes: 'Hinweise',
+        damageType: 'Schadensart', isWeaponDamage: 'Schadensquelle', multipliesOnCritical: 'Bei einem Krit multiplizieren', notes: 'Hinweise',
         schemaVersion: 'Schemaversion', document: 'Dokument', characters: 'Charakter', monsters: 'Monster', statistics: 'Kampfwerte'
     },
     errors: {
@@ -170,6 +177,7 @@ const de: typeof en = {
         mustBePositive: 'Gib einen Wert von mindestens 1 ein.',
         outOfRange: 'Gib eine ganze Zahl im zulässigen Bereich ein.',
         invalidAttackMode: 'Wähle Nahkampf oder Fernkampf.',
+        multipleWeaponDamageComponents: 'Wähle höchstens einen Waffenschadensanteil je Angriff.',
         invalidDieSides: 'Verwende 0 Seiten für festen Schaden oder 2 bis 100 Seiten für Würfel.',
         tooManyItems: 'Diese Liste enthält zu viele Einträge.',
         expectedObject: 'Die Datei muss ein JSON-Objekt enthalten.',

@@ -1,8 +1,19 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace PathfinderElements.Api.Combats;
 
-internal sealed record AppliedCondition(string Kind);
+internal sealed record AppliedCondition(string Kind,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ConditionExpiry? Expiry = null);
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+[JsonNumberHandling(JsonNumberHandling.Strict)]
+internal sealed record ConditionDuration([property: JsonRequired] int Rounds, Guid CombatantId, string? Boundary);
+
+internal sealed record ConditionExpiry(int EarliestRound, Guid CombatantId, string Boundary);
+
+internal sealed record ExpiredConditions(Guid TargetId, ImmutableArray<AppliedCondition> Before,
+    ImmutableArray<AppliedCondition> After);
 
 internal static class CombatConditionCatalog
 {
@@ -24,24 +35,24 @@ internal static class CombatConditionCatalog
 
         var attackPenalty = 0;
         var savingThrowPenalty = 0;
-        var manualWeaponDamagePenalty = 0;
+        var weaponDamagePenalty = 0;
         foreach (var rule in Rules)
         {
             if (active.Any(condition => condition.Kind == rule.Kind))
             {
                 attackPenalty += rule.AttackPenalty;
                 savingThrowPenalty += rule.SavingThrowPenalty;
-                manualWeaponDamagePenalty += rule.ManualWeaponDamagePenalty;
+                weaponDamagePenalty += rule.WeaponDamagePenalty;
             }
         }
 
-        return new CombatConditionModifiers(attackPenalty, savingThrowPenalty, manualWeaponDamagePenalty);
+        return new CombatConditionModifiers(attackPenalty, savingThrowPenalty, weaponDamagePenalty);
     }
 
-    private sealed record ConditionRule(string Kind, int AttackPenalty, int SavingThrowPenalty, int ManualWeaponDamagePenalty);
+    private sealed record ConditionRule(string Kind, int AttackPenalty, int SavingThrowPenalty, int WeaponDamagePenalty);
 }
 
-internal readonly record struct CombatConditionModifiers(int AttackPenalty, int SavingThrowPenalty, int ManualWeaponDamagePenalty);
+internal readonly record struct CombatConditionModifiers(int AttackPenalty, int SavingThrowPenalty, int WeaponDamagePenalty);
 
 internal sealed record EffectiveSavingThrows(long FortitudeSave, long ReflexSave, long WillSave, int ConditionPenalty)
 {

@@ -25,4 +25,5 @@ public enum AttackMode
     Ranged
 }
 
-public sealed record AttackDamage(int DiceCount, int DieSides, int Modifier, string DamageType, bool MultipliesOnCritical);
+public sealed record AttackDamage(int DiceCount, int DieSides, int Modifier, string DamageType, bool MultipliesOnCritical,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? IsWeaponDamage = null);

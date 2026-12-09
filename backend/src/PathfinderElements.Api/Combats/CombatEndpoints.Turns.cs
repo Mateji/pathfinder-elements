@@ -81,7 +81,7 @@ internal static partial class CombatEndpoints
             var executedAt = UtcNow();
             command = action == CombatTurnAction.HitPoints
                 ? combat.ChangeHitPoints(request.RequestId, executedAt, target, request.Operation!, request.Amount!.Value)
-                : combat.ApplyPlayerAction(request.RequestId, executedAt, target, request.Amount, request.Condition);
+                : combat.ApplyPlayerAction(request.RequestId, executedAt, target, request.Amount, request.Condition, request.ConditionDuration);
             if (command is null)
             {
                 var code = action == CombatTurnAction.PlayerAction ? "invalidPlayerAction" : "invalidHitPointChange";
@@ -111,6 +111,10 @@ internal static partial class CombatEndpoints
     private static CombatTurnAction? ParseTurnAction(TurnRequest request, long? undoSequence)
     {
         if (request.Action is not ("removeCondition" or "playerAction") && request.Condition is not null)
+        {
+            return null;
+        }
+        if (request.Action != "playerAction" && request.ConditionDuration is not null)
         {
             return null;
         }
@@ -182,5 +186,5 @@ internal static partial class CombatEndpoints
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     internal sealed record TurnRequest(Guid RequestId, string? Action, Guid? CombatantId, Guid[]? Order,
         string? ActionDescription, string? Trigger, string? Operation, int? Amount, string? ConfirmationToken, string? UndoSequence,
-        string? Condition);
+        string? Condition, ConditionDuration? ConditionDuration);
 }

@@ -35,7 +35,11 @@ const english = {
     },
     conditions: {
         title: 'Conditions', select: 'Condition', none: 'No condition', names: englishConditionNames,
-        manualHelp: 'Leave damage blank for a condition-only action. The GM handles duration and any additional effects.',
+        manualHelp: 'Leave damage blank for a condition-only action. Leave duration blank to remove the condition manually.',
+        rounds: 'Duration in rounds (optional)', reference: 'Reference combatant', boundary: 'Expiry point',
+        boundaries: { turnStart: 'Start of turn', turnEnd: 'End of turn' },
+        expiry: (round: number, reference: string, boundary: string) => `From round ${round} · ${reference} · ${boundary}`,
+        expired: (condition: string) => `${condition} expired`, restored: (condition: string) => `${condition} restored`,
         remove: (condition: string, number: number, name: string) => `Remove ${condition} from #${number} ${name}`,
         applied: (condition: string) => `${condition} applied`, removed: (condition: string) => `${condition} removed`
     },
@@ -55,7 +59,8 @@ const english = {
         outcome: { miss: 'Miss', hit: 'Hit', critical: 'Critical hit' },
         damageTotal: (value: number) => `${value} damage`, nonlethalMinimum: '1 nonlethal damage (minimum)',
         conditionAttackPenalty: (value: number) => `Condition penalty on attack rolls ${value}`,
-        manualWeaponDamagePenalty: (value: number) => `Apply the ${value} weapon damage penalty from Sickened manually when relevant.`
+        weaponDamagePenalty: (value: number) => `Includes weapon damage penalty ${value} from Sickened`,
+        manualWeaponDamagePenalty: (value: number) => `Check the damage source and apply the ${value} weapon damage penalty from Sickened if it applies.`
     },
     back: 'Back to encounter preparation',
     finish: 'Complete combat',
@@ -166,7 +171,11 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         },
         conditions: {
             title: 'Zustände', select: 'Zustand', none: 'Kein Zustand', names: { shaken: 'Erschüttert', sickened: 'Kränkelnd' },
-            manualHelp: 'Für einen Zustand ohne Schaden bleibt das Schadensfeld leer. Der GM verwaltet Dauer und weitere Wirkungen.',
+            manualHelp: 'Bei einer reinen Zustandsaktion kann das Schadensfeld leer bleiben. Für manuelles Entfernen lass die Dauer leer.',
+            rounds: 'Dauer in Runden (optional)', reference: 'Bezugsfigur', boundary: 'Ablaufzeitpunkt',
+            boundaries: { turnStart: 'Zugbeginn', turnEnd: 'Zugende' },
+            expiry: (round, reference, boundary) => `Ab Runde ${round} · ${reference} · ${boundary}`,
+            expired: (condition) => `${condition} abgelaufen`, restored: (condition) => `${condition} wiederhergestellt`,
             remove: (condition, number, name) => `${condition} bei #${number} ${name} entfernen`,
             applied: (condition) => `${condition} hinzugefügt`, removed: (condition) => `${condition} entfernt`
         },
@@ -186,7 +195,8 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             outcome: { miss: 'Verfehlt', hit: 'Treffer', critical: 'Kritischer Treffer' },
             damageTotal: (value) => `${value} Schaden`, nonlethalMinimum: '1 Punkt nichttödlicher Schaden (Minimum)',
             conditionAttackPenalty: (value) => `Zustandsmalus auf Angriffswürfe ${value}`,
-            manualWeaponDamagePenalty: (value) => `Berücksichtige den Malus von ${value} auf Waffenschaden durch Kränkelnd bei Bedarf manuell.`
+            weaponDamagePenalty: (value) => `Waffenschadensmalus durch Kränkelnd ${value} eingerechnet`,
+            manualWeaponDamagePenalty: (value) => `Prüfe die Schadensquelle und berücksichtige bei Bedarf den Malus von ${value} auf Waffenschaden durch Kränkelnd.`
         },
         back: 'Zur Encounter-Vorbereitung',
         finish: 'Kampf abschließen',

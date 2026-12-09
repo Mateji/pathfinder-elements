@@ -75,6 +75,18 @@
                             }
                             {{ condition.isApplied ? m.conditions.applied(name) : m.conditions.removed(name) }}
                         </p>
+                        @if (condition.expiry; as expiry) {
+                            @let reference = names().get(expiry.combatantId);
+                            @if (reference) {
+                                <p>{{ m.conditions.expiry(expiry.earliestRound, reference, m.conditions.boundaries[expiry.boundary]) }}</p>
+                            }
+                        }
+                    }
+                    @for (expiry of entry.expiredConditions ?? []; track expiry.targetId) {
+                        @for (condition of expiry.conditions; track condition.kind) {
+                            @let name = m.conditions.names[condition.kind] ?? condition.kind;
+                            <p>{{ names().get(expiry.targetId) }} · {{ entry.action === 'undo' ? m.conditions.restored(name) : m.conditions.expired(name) }}</p>
+                        }
                     }
                     @if (entry.actionDescription) {
                         <p>{{ entry.actionDescription }} · {{ m.waiting.trigger }} {{ entry.trigger }}</p>

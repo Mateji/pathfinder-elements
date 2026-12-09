@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 09.12.2026.** M0 bis M4 sind abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf und die ersten Zustandsmali aus M6 sind umgesetzt. [Roadmap](ROADMAP.md)
+**Stand 09.12.2026.** M0 bis M4 sind abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf sowie Zustandsmali, automatische Abläufe und Waffenschaden bei Kränkelnd aus M6 sind umgesetzt. [Roadmap](ROADMAP.md)
 
 Aus M7 sind die mobile Figurenliste, die erneute Anmeldung mit Rückkehr zur privaten Ansicht und das Fehlerfeedback geprüft. [Verifikation](ROADMAP.md#m7--spieltisch-härtung-und-release-1-abnahme)
 
@@ -24,7 +24,8 @@ in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidun
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
 TP-Editor, SC-Aktion, NSC-Zielwahl je Angriffsschritt und gemeinsames Undo sind umgesetzt.
-Erschüttert und Kränkelnd wirken auf Angriffs- und Rettungswürfe.
+Erschüttert und Kränkelnd wirken auf Angriffs- und Rettungswürfe und können
+mit Zugbezug ablaufen. Kränkelnd wirkt auf gekennzeichneten Waffenschaden.
 Offene Kämpfe lassen sich ausdrücklich pausieren und fortsetzen.
 Beachte die Entscheidungen D-042 bis D-045 zu Angriffszielen, Laufzeiten,
 Waffenschaden bei Kränkelnd und Statusvorschlägen bei kritischen TP.
@@ -50,7 +51,7 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und je Schritt eine andere Figur. Er kann die W20-Werte und den Angriffsbonus je Schritt sowie den Gesamtschaden je Ziel korrigieren. Die gemeinsame Bestätigung schreibt alle zuvor geprüften TP-Änderungen ins private Protokoll. |
 | M5 · Undo | Der GM kann im laufenden Kampf den jüngsten rücknehmbaren Protokolleintrag einmal zurücknehmen. Das Log referenziert den ursprünglichen Befehl. |
 | Kampfzustände · Manuelle Verwaltung | Gespeicherte Zustände gehören zur Kampffigur und erscheinen neben den TP. Der GM entfernt sie manuell. Entfernen und Undo verwenden denselben Protokollpfad. |
-| M6 · Zustandsmali | Erschüttert und Kränkelnd wirken auf NSC-Angriffe und Kritbestätigungen. Die Kampfansicht zeigt die wirksamen Rettungswurf-Modifikatoren. Dauer und Waffenschaden verwaltet der GM. |
+| M6 · Zustandsmali und Laufzeit | Erschüttert und Kränkelnd wirken auf NSC-Angriffe, Kritbestätigungen und Rettungswürfe. Der GM kann den automatischen Ablauf am Zugbeginn oder Zugende einer Bezugsfigur einstellen. Kränkelnd wirkt automatisch auf gekennzeichneten Waffenschaden. |
 
 Archivierte Bibliotheksvorlagen fehlen in der Neuauswahl und bleiben in bestehenden Vorbereitungen und deren Kopien nutzbar. Die restriktiven Fremdschlüssel sind in PostgreSQL vorhanden und blockieren endgültiges Löschen, solange ein Teilnehmer die Vorlage referenziert. Schreibzugriffe auf gespeicherte Vorbereitungen erfordern den aktuellen `ETag` als `If-Match` sowie Sitzung und CSRF-Token. [Datenmodell](DOMAIN_MODEL.md#vorbereitete-encounter-in-m3) · [HTTP-Verträge](../backend/README.md#http-vertrag-der-encounter-vorbereitung)
 
@@ -64,7 +65,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Für M6 folgen Rundendauer mit Zugbezug, separat erfasster Waffenschaden bei Kränkelnd und Statusvorschläge anhand der Konstitution. Die offenen NSC-Sonderfälle stehen in den Fragen zur fachlichen Umsetzung. Der Tracker unter `/` dient weiterhin als Demo. [Entscheidungen](DECISIONS.md#d-043--zustandsdauer-mit-zugbezug--09122026--f) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
+Als nächster bereits entschiedener Regelpunkt in M6 folgen Statusvorschläge anhand der Konstitution. Die offenen NSC-Sonderfälle stehen in den Fragen zur fachlichen Umsetzung. Der Tracker unter `/` dient weiterhin als Demo. [Entscheidungen](DECISIONS.md#d-045--statusvorschläge-auf-basis-der-konstitution--09122026--f) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 

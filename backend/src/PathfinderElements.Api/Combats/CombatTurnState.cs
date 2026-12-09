@@ -54,6 +54,19 @@ internal sealed record CombatTurnState(int Round, Guid ActiveCombatantId, Immuta
         };
     }
 
+    internal IReadOnlyList<(int Round, Guid CombatantId, string Boundary)> CrossedBoundaries(CombatTurnAction action, CombatTurnState after)
+    {
+        var end = (Round, ActiveCombatantId, "turnEnd");
+        var start = (after.Round, after.ActiveCombatantId, "turnStart");
+        return action switch
+        {
+            CombatTurnAction.Next when IsInterrupting => [end],
+            CombatTurnAction.Next or CombatTurnAction.Jump or CombatTurnAction.Ready or CombatTurnAction.ResumeDelay => [end, start],
+            CombatTurnAction.Delay or CombatTurnAction.TriggerReady => [start],
+            _ => []
+        };
+    }
+
     private CombatTurnState? Next()
     {
         if (InterruptedCombatants is { IsEmpty: false } interrupted)

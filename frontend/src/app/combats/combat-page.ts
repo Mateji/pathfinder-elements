@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { checkSessionOnReturn } from '../api/session-on-return';
 import { I18nService } from '../i18n/i18n.service';
-import type { ClosedCombatStatus, CombatTurnChange, HitPointOperation } from './combat-api';
+import type { ClosedCombatStatus, CombatTurnChange, ConditionBoundary, HitPointOperation } from './combat-api';
 import { CombatLog } from './combat-log';
 import { CombatStore } from './combat-store';
 import { NpcAttackPreviewDialog } from './npc-attack-preview';
@@ -36,6 +36,12 @@ export class CombatPage implements OnInit {
     readonly damageTarget = signal('');
     readonly damageAmount = signal<number | null>(null);
     readonly conditionSelection = signal('');
+    readonly conditionRounds = signal<number | null>(null);
+    readonly conditionReference = signal('');
+    readonly conditionBoundary = signal<ConditionBoundary>('turnStart');
+    readonly combatantNames = computed(() => new Map(this.store.combat()?.participants.map((participant) =>
+        [participant.id, `#${participant.number} ${participant.name}`])));
+    readonly maximumConditionRounds = computed(() => 2147483647 - (this.store.combat()?.turn?.round ?? 0));
     readonly conditionKinds = computed(() => this.store.combat()?.conditionKinds ?? []);
     readonly validHitPoints = computed(() => {
         const amount = this.hpAmount();
@@ -110,7 +116,16 @@ export class CombatPage implements OnInit {
             if (!this.availableConditions().includes(condition)) {
                 return null;
             }
-            const change = { action: 'playerAction' as const, combatantId: target.id, condition };
+            const rounds = this.conditionRounds();
+            const combatantId = this.conditionReference();
+            if (rounds !== null && (!Number.isInteger(rounds) || rounds < 1 || rounds > this.maximumConditionRounds() ||
+                !this.combatantNames().has(combatantId))) {
+                return null;
+            }
+            const change = {
+                action: 'playerAction' as const, combatantId: target.id, condition,
+                conditionDuration: rounds === null ? undefined : { rounds, combatantId, boundary: this.conditionBoundary() }
+            };
             return amount === null ? change : { ...change, amount };
         }
         return amount === null ? null : { action: 'playerDamage', combatantId: target.id, amount };
@@ -217,6 +232,9 @@ export class CombatPage implements OnInit {
     selectDamageTarget(combatantId: string): void {
         this.damageTarget.set(combatantId);
         this.conditionSelection.set('');
+        this.conditionRounds.set(null);
+        this.conditionReference.set(this.activeCombatant()?.id ?? '');
+        this.conditionBoundary.set('turnStart');
     }
 
     async applyPlayerAction(dialog: HTMLDialogElement): Promise<void> {

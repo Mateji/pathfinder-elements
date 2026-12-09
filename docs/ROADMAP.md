@@ -1,6 +1,6 @@
 # ROADMAP — Iterative Entwicklung mit Codex
 
-**Version:** 0.2 · **Stand:** 09.12.2026 · **Status:** M0 bis M4 abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf, die ersten Zustandsmali aus M6 sowie Figurenliste, Sitzungsprüfung und Fehlerfeedback aus M7 sind geprüft. [Codex-Übergabe](CODEX_START_PROMPT.md)
+**Version:** 0.2 · **Stand:** 09.12.2026 · **Status:** M0 bis M4 abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf sowie Zustandsmali, Ablaufzeitpunkte und Waffenschaden bei Kränkelnd aus M6 sind geprüft. Aus M7 sind Figurenliste, Sitzungsprüfung und Fehlerfeedback umgesetzt. [Codex-Übergabe](CODEX_START_PROMPT.md)
 
 **Arbeitstakt:** Jeder Meilenstein in kleine, einzeln reviewbare Aufgaben zerlegen. Vor jedem Meilenstein Repository auditen und offene fachliche Fragen klären. Keine „implementiere das ganze Projekt“-Aufträge.
 
@@ -136,12 +136,14 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests, 35 Backend-Tests im .NET-10-SDK
 ## M6 — Conditions und Zeitautomatik
 
 - [x] Angriffs- und Rettungswurf-Mali für Erschüttert und Kränkelnd aus den gespeicherten Gesamtwerten berechnen (D-041).
-- [ ] Zustandsdauer für Erschüttert und Kränkelnd anhand von Rundenzahl und Zugbezug automatisch beenden. [D-043](DECISIONS.md#d-043--zustandsdauer-mit-zugbezug--09122026--f)
-- [ ] Nach der Zeitautomatik Waffenschadensanteile separat erfassen und den Malus durch Kränkelnd ableiten. [D-044](DECISIONS.md#d-044--waffenschaden-bei-kränkelnd--09122026--f)
+- [x] Zustandsdauer für Erschüttert und Kränkelnd anhand von Rundenzahl und Zugbezug automatisch beenden. [D-043](DECISIONS.md#d-043--zustandsdauer-mit-zugbezug--09122026--f) · [D-046](DECISIONS.md#d-046--erreichte-zuggrenzen-für-den-zustandsablauf--09122026--f)
+- [x] Waffenschadensanteile separat erfassen und den Malus durch Kränkelnd ableiten. [D-044](DECISIONS.md#d-044--waffenschaden-bei-kränkelnd--09122026--f)
 - [ ] Basiseinzelwerte, Bonustypen und manuelle Sonderfälle für weitere Zustände abgrenzen.
 - [ ] Statusvorschläge für Kampfunfähigkeit, Sterben und Tod anhand erfasster Werte einschließlich Konstitution. Der GM bestätigt oder korrigiert. [D-045](DECISIONS.md#d-045--statusvorschläge-auf-basis-der-konstitution--09122026--f)
 
 **Zustandsmali (08.12.2026).** Der Server berücksichtigt Erschüttert und Kränkelnd im Angriff, bei der Kritbestätigung und in den angezeigten Rettungswurf-Modifikatoren. Der GM kann den Angriffsbonus korrigieren. Waffenschaden und Dauer werden manuell geführt. Die Regel- und Integrationstests prüfen die Addition, die Korrektur und die Neuberechnung nach Undo. [D-041](DECISIONS.md#d-041--angriffs--und-rettungswurf-mali-aus-zuständen--08122026--f) · [HTTP-Vertrag](../backend/README.md#wirksame-rettungswurf-modifikatoren)
+
+**Zustandsdauer und Waffenschaden (09.12.2026).** Bei befristeten Zuständen legt der GM Rundenzahl, Bezugsfigur und Zugbeginn oder Zugende fest. Ein Zugbefehl protokolliert die dabei abgelaufenen Zustände. Undo stellt sie beim Rücknehmen dieses Befehls wieder her. In der Monstervorlage kann der GM einen Waffenschadensanteil pro Angriff kennzeichnen. Die Vorschau berücksichtigt Kränkelnd an diesem Anteil und kennzeichnet unbestimmte Fälle für die manuelle Prüfung. Chrome prüfte beide Abläufe mit echter API und PostgreSQL über HTTPS auf Deutsch und Englisch bei 320, 768 und 1280 px. Der Angular-Produktionsbuild, 21 Frontend-Tests, 46 Backend-Tests im Standardlauf und 33 Tests im PostgreSQL-Compose-Lauf einschließlich Backup und Restore waren erfolgreich. [Akzeptanzfälle](REQUIREMENTS.md#fr-06-zustände-und-zeitliche-effekte)
 
 **Abnahme:** Definierter Zustand verändert einen berechneten Kampfwert testbar und läuft genau zum richtigen Zeitpunkt aus.
 

@@ -28,7 +28,26 @@ export interface CombatantSnapshot {
     currentHitPoints: number;
     temporaryHitPoints: number;
     attackSequences: AttackSequence[];
-    conditions?: { kind: string }[] | null;
+    conditions?: AppliedCondition[] | null;
+}
+
+export type ConditionBoundary = 'turnStart' | 'turnEnd';
+
+export interface ConditionDuration {
+    rounds: number;
+    combatantId: string;
+    boundary: ConditionBoundary;
+}
+
+interface ConditionExpiry {
+    earliestRound: number;
+    combatantId: string;
+    boundary: ConditionBoundary;
+}
+
+interface AppliedCondition {
+    kind: string;
+    expiry?: ConditionExpiry | null;
 }
 
 export interface CombatDetail extends CombatSummary {
@@ -84,7 +103,7 @@ export type HitPointOperation = 'damage' | 'heal' | 'addTemporary' | 'removeTemp
 export type CombatTurnChange =
     | { action: 'hitPoints'; combatantId: string; operation: HitPointOperation; amount: number }
     | { action: 'playerDamage'; combatantId: string; amount: number }
-    | { action: 'playerAction'; combatantId: string; condition: string; amount?: number }
+    | { action: 'playerAction'; combatantId: string; condition: string; amount?: number; conditionDuration?: ConditionDuration }
     | { action: 'removeCondition'; combatantId: string; condition: string }
     | { action: 'npcAttack'; confirmationToken: string }
     | { action: 'undo'; undoSequence: string }
@@ -135,7 +154,8 @@ export interface NpcAttackPreview {
         roll: AttackRoll;
         confirmation: AttackRoll | null;
         outcome: 'miss' | 'hit' | 'critical';
-        damage: { damageType: string; modifier: number; rollTotals: number[] }[];
+        damage: { damageType: string; modifier: number; rollTotals: number[]; weaponDamagePenalty?: number }[];
+        manualWeaponDamagePenalty?: number;
         damageTotal: number;
         nonlethalMinimum: boolean;
     }[];
@@ -180,7 +200,8 @@ export interface CombatLogEntry {
     target?: string | null;
     hitPoints?: HitPointChange | null;
     attackTargets?: NpcAttackTargetResult[] | null;
-    condition?: { kind: string; isApplied: boolean } | null;
+    condition?: { kind: string; isApplied: boolean; expiry?: ConditionExpiry | null } | null;
+    expiredConditions?: { targetId: string; conditions: AppliedCondition[] }[] | null;
     attackSequenceName?: string | null;
     undoneSequence?: string | null;
     canUndo?: boolean;

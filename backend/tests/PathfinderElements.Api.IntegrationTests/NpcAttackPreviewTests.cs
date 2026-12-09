@@ -11,6 +11,33 @@ public sealed class NpcAttackPreviewTests
     private static readonly AttackDefinition Bite = new("Bite", AttackMode.Melee, true, 1, false, 19, 2,
         [new AttackDamage(1, 6, 2, "piercing", true), new AttackDamage(1, 4, 0, "fire", false)], null);
 
+    [Fact]
+    public void SickenedReducesEachCriticalWeaponRollAndKeepsAdditionalDamage()
+    {
+        var attack = Bite with
+        {
+            Damage = [Bite.Damage[0] with { IsWeaponDamage = true }, Bite.Damage[1] with { IsWeaponDamage = false }]
+        };
+        var otherDamage = attack with { Damage = [attack.Damage[1]] };
+        var attacker = new CombatantSnapshot(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "monsters", 1, "#FFFFFF",
+            "Goblin", TargetStatistics, 12, 0, [], [new AppliedCondition("sickened")]);
+        var target = attacker with { Id = Guid.NewGuid(), Conditions = null };
+        var sequence = new AttackSequence("Sequence", [attack, otherDamage, Bite]);
+        var preview = NpcAttackPreview.Roll(attacker, target, sequence, (_, _, sides) => sides);
+
+        var marked = preview.Attacks[0];
+        Assert.Equal("critical", marked.Outcome);
+        Assert.Equal(new long[] { 6, 6 }, marked.Damage[0].RollTotals.ToArray());
+        Assert.Equal(-2, marked.Damage[0].WeaponDamagePenalty);
+        Assert.Equal(0, marked.Damage[1].WeaponDamagePenalty);
+        Assert.Equal(16L, marked.DamageTotal);
+        Assert.Equal(0, marked.ManualWeaponDamagePenalty);
+        Assert.Equal(4L, preview.Attacks[1].DamageTotal);
+        Assert.Equal(0, preview.Attacks[1].ManualWeaponDamagePenalty);
+        Assert.Equal(20L, preview.Attacks[2].DamageTotal);
+        Assert.Equal(-2, preview.Attacks[2].ManualWeaponDamagePenalty);
+    }
+
     [Theory]
     [InlineData(1, 100, 20, "miss")]
     [InlineData(19, -10, 20, "miss")]

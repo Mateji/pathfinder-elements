@@ -40,7 +40,13 @@ export function createAttackForm(attack?: AttackDefinition) {
         attackBonus: wholeNumber(attack?.attackBonus),
         criticalThreatMinimum: wholeNumber(attack?.criticalThreatMinimum ?? 20, 2, 20),
         criticalMultiplier: wholeNumber(attack?.criticalMultiplier ?? 2, 2, 10),
-        damage: new FormArray((attack?.damage ?? []).map(createDamageForm)),
+        damage: new FormArray((attack?.damage ?? []).map(createDamageForm), {
+            validators: (control) => {
+                const damage = control as FormArray<ReturnType<typeof createDamageForm>>;
+                return damage.controls.filter((part) => part.controls.isWeaponDamage.value === true).length > 1
+                    ? { multipleWeaponDamageComponents: true } : null;
+            }
+        }),
         notes: shortText(attack?.notes ?? undefined, 1024, false)
     });
 }
@@ -51,7 +57,8 @@ export function createDamageForm(damage?: AttackDamage) {
         diceCount: wholeNumber(damage?.diceCount, 0, 100),
         dieSides: wholeNumber(damage?.dieSides, 0, 100),
         modifier: wholeNumber(damage?.modifier ?? 0),
-        multipliesOnCritical: toggle(damage?.multipliesOnCritical)
+        multipliesOnCritical: toggle(damage?.multipliesOnCritical),
+        isWeaponDamage: new FormControl<boolean | null>(damage?.isWeaponDamage ?? null)
     }, {
         validators: (control) => {
             const diceCount: unknown = control.get('diceCount')?.value;

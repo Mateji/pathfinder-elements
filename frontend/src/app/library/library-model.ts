@@ -15,6 +15,7 @@ export interface AttackDamage {
     modifier: number;
     damageType: string;
     multipliesOnCritical: boolean;
+    isWeaponDamage?: boolean | null;
 }
 
 export interface AttackDefinition {

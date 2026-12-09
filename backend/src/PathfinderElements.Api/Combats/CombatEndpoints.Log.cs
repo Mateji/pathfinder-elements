@@ -70,7 +70,14 @@ internal static partial class CombatEndpoints
                     Target = singleTarget?.TargetId ?? command.Change.Target,
                     HitPoints = singleTarget?.HitPoints ?? command.Change.HitPoints,
                     AttackTargets = attackTargets,
-                    condition = command.Change.Condition is { } condition ? new { condition.Kind, condition.IsApplied } : null,
+                    condition = command.Change.Condition is { } condition
+                        ? new { condition.Kind, condition.IsApplied, condition.After?.FirstOrDefault(entry => entry.Kind == condition.Kind)?.Expiry }
+                        : null,
+                    expiredConditions = command.Change.ExpiredConditions?.Select(change => new
+                    {
+                        change.TargetId,
+                        Conditions = change.Before.Where(condition => !change.After.Contains(condition))
+                    }),
                     command.Change.AttackSequenceName,
                     undoneSequence = command.Change.UndoneSequence?.ToString(CultureInfo.InvariantCulture),
                     canUndo = command.Sequence == undoableSequence,

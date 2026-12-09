@@ -53,6 +53,10 @@ internal sealed record AttackDefinitionRequest(
 
         LibraryValidation.Items(Damage, $"{path}.damage", errors, 0, 16,
             static (damage, itemPath, itemErrors) => damage.Validate(itemPath, itemErrors));
+        if (Damage?.Count(component => component?.IsWeaponDamage == true) > 1)
+        {
+            errors[$"{path}.damage"] = ["multipleWeaponDamageComponents"];
+        }
     }
 
     public AttackDefinition ToDomain()
@@ -70,7 +74,8 @@ internal sealed record AttackDamageRequest(
     [property: JsonRequired] int DieSides,
     [property: JsonRequired] int Modifier,
     string? DamageType,
-    [property: JsonRequired] bool MultipliesOnCritical)
+    [property: JsonRequired] bool MultipliesOnCritical,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? IsWeaponDamage = null)
 {
     public void Validate(string path, Dictionary<string, string[]> errors)
     {
@@ -88,6 +93,6 @@ internal sealed record AttackDamageRequest(
 
     public AttackDamage ToDomain()
     {
-        return new AttackDamage(DiceCount, DieSides, Modifier, DamageType!, MultipliesOnCritical);
+        return new AttackDamage(DiceCount, DieSides, Modifier, DamageType!, MultipliesOnCritical, IsWeaponDamage);
     }
 }

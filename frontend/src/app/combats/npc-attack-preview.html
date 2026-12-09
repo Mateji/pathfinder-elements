@@ -70,9 +70,6 @@
             @if (rolled.conditionAttackPenalty; as penalty) {
                 <p>{{ preview.conditionAttackPenalty(penalty) }}</p>
             }
-            @if (rolled.manualWeaponDamagePenalty; as penalty) {
-                <p>{{ preview.manualWeaponDamagePenalty(penalty) }}</p>
-            }
             <ol>
                 @for (step of rolled.attacks; track $index; let attackIndex = $index) {
                     @let adjustment = adjustments().get(attackIndex);
@@ -88,10 +85,18 @@
                         @if (step.damage.length) {
                             <ul>
                                 @for (part of step.damage; track $index) {
-                                    <li>{{ part.damageType }} · {{ part.rollTotals.join(' + ') }}</li>
+                                    <li>
+                                        {{ part.damageType }} · {{ part.rollTotals.join(' + ') }}
+                                        @if (part.weaponDamagePenalty; as penalty) {
+                                            · {{ preview.weaponDamagePenalty(penalty) }}
+                                        }
+                                    </li>
                                 }
                             </ul>
                             <p>{{ step.nonlethalMinimum ? preview.nonlethalMinimum : preview.damageTotal(step.damageTotal) }}</p>
+                        }
+                        @if (step.manualWeaponDamagePenalty; as penalty) {
+                            <p>{{ preview.manualWeaponDamagePenalty(penalty) }}</p>
                         }
                         @if (step.notes) {
                             <p>{{ step.notes }}</p>

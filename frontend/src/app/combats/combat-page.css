@@ -100,6 +100,11 @@ a {
     list-style: none;
 }
 
+.condition-expiry {
+    display: block;
+    color: var(--library-muted);
+}
+
 .combatant-controls {
     flex: 0 1 auto;
     align-items: start;

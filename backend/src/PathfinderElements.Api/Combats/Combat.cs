@@ -151,9 +151,11 @@ internal sealed class Combat
                 ? !after.Order.SequenceEqual(originalIds)
                 : before.ManualOrder ?? !before.Order.SequenceEqual(originalIds)
         };
+        var expiredConditions = ExpireConditions(before.CrossedBoundaries(action, after));
         TurnState = after;
         Version = Guid.NewGuid();
-        return new CombatTurnCommand(Id, requestId, action, executedAt, before, after, combatantId, actionDescription, trigger);
+        return new CombatTurnCommand(Id, requestId, action, executedAt, before, after, combatantId, actionDescription, trigger,
+            expiredConditions: expiredConditions);
     }
 
     internal CombatTurnCommand? ChangeHitPoints(Guid requestId, DateTimeOffset executedAt, Guid target,
@@ -174,7 +176,8 @@ internal sealed class Combat
         return new CombatTurnCommand(Id, requestId, CombatTurnAction.HitPoints, executedAt, turn, turn, target, null, null, change);
     }
 
-    internal CombatTurnCommand? ApplyPlayerAction(Guid requestId, DateTimeOffset executedAt, Guid target, int? amount, string? kind)
+    internal CombatTurnCommand? ApplyPlayerAction(Guid requestId, DateTimeOffset executedAt, Guid target, int? amount, string? kind,
+        ConditionDuration? duration = null)
     {
         if (Status != CombatStatus.Active || TurnState is not { } turn || target == turn.ActiveCombatantId ||
             !Participants.Any(entry => entry.Id == turn.ActiveCombatantId && entry.Kind == "characters"))
@@ -182,7 +185,7 @@ internal sealed class Combat
             return null;
         }
         var participant = Participants.FirstOrDefault(entry => entry.Id == target);
-        if (participant is null || (amount is null && kind is null))
+        if (participant is null || (kind is null && (amount is null || duration is not null)))
         {
             return null;
         }
@@ -196,7 +199,18 @@ internal sealed class Combat
             {
                 return null;
             }
-            condition = new CombatConditionChange(kind, participant.Conditions, conditions.Add(new AppliedCondition(kind)));
+            ConditionExpiry? expiry = null;
+            if (duration is not null)
+            {
+                if (duration.Rounds < 1 || duration.Rounds > int.MaxValue - turn.Round ||
+                    duration.Boundary is not ("turnStart" or "turnEnd") ||
+                    !Participants.Any(entry => entry.Id == duration.CombatantId))
+                {
+                    return null;
+                }
+                expiry = new ConditionExpiry(turn.Round + duration.Rounds, duration.CombatantId, duration.Boundary);
+            }
+            condition = new CombatConditionChange(kind, participant.Conditions, conditions.Add(new AppliedCondition(kind, expiry)));
             updated = updated with { Conditions = condition.After };
         }
 
@@ -233,6 +247,52 @@ internal sealed class Combat
         ReplaceParticipant(participant, participant with { Conditions = change.After });
         return new CombatTurnCommand(Id, requestId, CombatTurnAction.RemoveCondition, executedAt, turn, turn,
             target, null, null, condition: change);
+    }
+
+    private ImmutableArray<ExpiredConditions>? ExpireConditions(IReadOnlyList<(int Round, Guid CombatantId, string Boundary)> boundaries)
+    {
+        if (boundaries.Count == 0)
+        {
+            return null;
+        }
+
+        var changes = ImmutableArray.CreateBuilder<ExpiredConditions>();
+        var updated = Participants;
+        for (var index = 0; index < Participants.Length; index++)
+        {
+            var participant = Participants[index];
+            if (participant.Conditions is not { IsDefaultOrEmpty: false } before)
+            {
+                continue;
+            }
+            var after = before.RemoveAll(condition => condition.Expiry is { } expiry && boundaries.Any(boundary =>
+                boundary.Round >= expiry.EarliestRound && boundary.CombatantId == expiry.CombatantId && boundary.Boundary == expiry.Boundary));
+            if (before.Length != after.Length)
+            {
+                updated = updated.SetItem(index, participant with { Conditions = after });
+                changes.Add(new ExpiredConditions(participant.Id, before, after));
+            }
+        }
+
+        Participants = updated;
+        return changes.Count == 0 ? null : changes.ToImmutable();
+    }
+
+    private bool RestoreExpiredConditions(ImmutableArray<ExpiredConditions> expirations)
+    {
+        var updated = Participants;
+        foreach (var expiration in expirations)
+        {
+            var participant = updated.FirstOrDefault(entry => entry.Id == expiration.TargetId);
+            if (participant is null || !(participant.Conditions ?? []).SequenceEqual(expiration.After))
+            {
+                return false;
+            }
+            updated = updated.Replace(participant, participant with { Conditions = expiration.Before });
+        }
+        Participants = updated;
+        Version = Guid.NewGuid();
+        return true;
     }
 
     internal NpcAttackPreview? PreviewNpcAttack(int sequenceIndex, NpcAttackTargeting targeting, int seed,
@@ -408,6 +468,13 @@ internal sealed class Combat
             }
             ReplaceParticipant(participant, restoredParticipant);
         }
+        else if (original.ExpiredConditions is { IsDefaultOrEmpty: false } expirations)
+        {
+            if (!RestoreExpiredConditions(expirations))
+            {
+                return null;
+            }
+        }
         else
         {
             Version = Guid.NewGuid();
@@ -416,7 +483,8 @@ internal sealed class Combat
         var restoredTurn = original.BeforeTurn ?? turn;
         TurnState = restoredTurn;
         return new CombatTurnCommand(Id, requestId, CombatTurnAction.Undo, executedAt, turn, restoredTurn,
-            original.Target, null, null, reversed, undoneSequence: command.Sequence, condition: reversedCondition, attackTargets: reversedTargets);
+            original.Target, null, null, reversed, undoneSequence: command.Sequence, condition: reversedCondition,
+            attackTargets: reversedTargets, expiredConditions: original.ExpiredConditions);
     }
 
     private static HitPointChange ReverseHitPoints(HitPointChange hitPoints)
