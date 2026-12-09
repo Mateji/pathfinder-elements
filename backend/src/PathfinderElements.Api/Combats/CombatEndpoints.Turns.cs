@@ -69,11 +69,11 @@ internal static partial class CombatEndpoints
         else if (action == CombatTurnAction.NpcAttack)
         {
             var proof = ReadNpcAttackProof(protection, request.ConfirmationToken, combat);
-            if (proof is not { Amount: int amount })
+            if (proof is null || proof.IsPreview)
             {
                 return InvalidNpcAttackReview();
             }
-            command = combat.ConfirmNpcAttack(request.RequestId, UtcNow(), proof.SequenceIndex, proof.TargetCombatantId, amount);
+            command = combat.ConfirmNpcAttack(request.RequestId, UtcNow(), proof.SequenceIndex, proof.Targeting, proof.Amount, proof.DamageByTarget);
         }
         else if (action is CombatTurnAction.HitPoints or CombatTurnAction.PlayerDamage or CombatTurnAction.PlayerAction)
         {

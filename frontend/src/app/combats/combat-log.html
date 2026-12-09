@@ -30,7 +30,11 @@
                         <p>
                             {{ entry.beforeRound === 0 ? m.turn.surprise : m.turn.round(entry.beforeRound) }}
                             {{ names().get(entry.beforeCombatantId) }}
-                            @if ((entry.action === 'playerDamage' || entry.action === 'playerAction' || entry.action === 'npcAttack') && entry.target) {
+                            @if (entry.attackTargets?.length) {
+                                @if (entry.attackSequenceName) {
+                                    · {{ entry.attackSequenceName }}
+                                }
+                            } @else if ((entry.action === 'playerDamage' || entry.action === 'playerAction' || entry.action === 'npcAttack') && entry.target) {
                                 → {{ names().get(entry.target) }}
                             } @else if (entry.action !== 'pause' && entry.action !== 'resume' && entry.afterRound !== null && entry.afterCombatantId) {
                                 → {{ entry.afterRound === 0 ? m.turn.surprise : m.turn.round(entry.afterRound) }}
@@ -38,7 +42,18 @@
                             }
                         </p>
                     }
-                    @if (entry.hitPoints; as hp) {
+                    @if (entry.attackTargets?.length) {
+                        @for (target of entry.attackTargets; track target.targetId) {
+                            <p>
+                                <strong>{{ names().get(target.targetId) }}</strong>
+                                @if (entry.action !== 'undo') {
+                                    · {{ m.npcAttack.loggedSteps(stepNumbers(target.attackIndices)) }} · {{ m.hp.operations[target.hitPoints.operation] }} ({{ target.hitPoints.amount }})
+                                }
+                            </p>
+                            <p>{{ m.hp.current }} {{ target.hitPoints.beforeCurrent }} → {{ target.hitPoints.afterCurrent }} ·
+                                {{ m.temporaryHitPoints }} {{ target.hitPoints.beforeTemporary }} → {{ target.hitPoints.afterTemporary }}</p>
+                        }
+                    } @else if (entry.hitPoints; as hp) {
                         <p>
                             @if (entry.attackSequenceName) {
                                 {{ entry.attackSequenceName }} ·

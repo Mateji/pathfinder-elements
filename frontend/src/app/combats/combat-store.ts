@@ -4,7 +4,7 @@ import { firstValueFrom, type Observable } from 'rxjs';
 import { LibraryApi } from '../library/library-api';
 import {
     CombatApi, type ClosedCombatStatus, type CombatLogPage, type CombatTurnChange, type ConfirmInitiativeRequest,
-    type NpcAttackPreview, type NpcAttackPreviewRequest, type NpcAttackReview, type VersionedCombat
+    type NpcAttackPreview, type NpcAttackPreviewRequest, type NpcAttackReview, type NpcAttackTargetDamage, type VersionedCombat
 } from './combat-api';
 
 type State = 'loading' | 'ready' | 'missing' | 'signedOut' | 'sessionExpired' | 'loadFailed';
@@ -127,8 +127,8 @@ export class CombatStore {
         return this.prepareNpcAttack((saved) => this.api.previewNpcAttack(saved, request), 'attackPreviewFailed');
     }
 
-    reviewNpcAttack(previewToken: string, amount: number): Promise<NpcAttackReview | null> {
-        return this.prepareNpcAttack((saved) => this.api.reviewNpcAttack(saved, previewToken, amount), 'attackReviewFailed');
+    reviewNpcAttack(previewToken: string, damageByTarget: NpcAttackTargetDamage[]): Promise<NpcAttackReview | null> {
+        return this.prepareNpcAttack((saved) => this.api.reviewNpcAttack(saved, previewToken, damageByTarget), 'attackReviewFailed');
     }
 
     private async prepareNpcAttack<T>(request: (saved: VersionedCombat) => Observable<T>, fallback: Feedback): Promise<T | null> {

@@ -23,7 +23,7 @@ Arbeite im Repository Pathfinder Elements weiter. Lies AGENTS.md, die Übergabe
 in docs/CODEX_START_PROMPT.md und die dort verlinkten Anforderungen, Entscheidungen,
 offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen Stand.
 
-TP-Editor, SC-Aktion, NSC-Bestätigung für ein Ziel und Undo sind umgesetzt.
+TP-Editor, SC-Aktion, NSC-Zielwahl je Angriffsschritt und gemeinsames Undo sind umgesetzt.
 Erschüttert und Kränkelnd wirken auf Angriffs- und Rettungswürfe.
 Offene Kämpfe lassen sich ausdrücklich pausieren und fortsetzen.
 Beachte die Entscheidungen D-042 bis D-045 zu Angriffszielen, Laufzeiten,
@@ -47,7 +47,7 @@ Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 | M4 · Wiederaufnahme und Protokoll | Die Encounter-Übersicht verlinkt aktive und pausierte Kämpfe. Die Kampfansicht pausiert und setzt den gespeicherten Kampf fort und protokolliert beide Übergänge. Sie zeigt bestätigte Zugbefehle und lädt ältere Einträge nach. Bei einem Konflikt lädt der GM den aktuellen Stand ausdrücklich. |
 | M5 · Manueller TP-Editor | Nach bestätigter Initiative kann der GM je Figur Schaden, Heilung und TP-Korrekturen bestätigen. Der TP-Stand und der Eintrag mit Ziel und beiden TP-Ständen werden zusammen gespeichert. |
 | M5 · SC-Aktion | Während des Zugs eines SC kann der GM für eine andere Figur Schaden, einen Zustand oder beides bestätigen. Der Startkatalog umfasst Erschüttert und Kränkelnd. Das Protokoll erfasst beide Änderungen, die sich gemeinsam rückgängig machen lassen. |
-| M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und eine andere Figur. Er kann die W20-Werte und den Angriffsbonus je Schritt sowie den Gesamtschaden korrigieren, beide TP-Stände prüfen und den Angriff bestätigen. Das private Protokoll enthält das bestätigte Ergebnis. |
+| M5 · NSC-Angriff | Während des Zugs eines NSC wählt der GM eine gespeicherte Sequenz und je Schritt eine andere Figur. Er kann die W20-Werte und den Angriffsbonus je Schritt sowie den Gesamtschaden je Ziel korrigieren. Die gemeinsame Bestätigung schreibt alle zuvor geprüften TP-Änderungen ins private Protokoll. |
 | M5 · Undo | Der GM kann im laufenden Kampf den jüngsten rücknehmbaren Protokolleintrag einmal zurücknehmen. Das Log referenziert den ursprünglichen Befehl. |
 | Kampfzustände · Manuelle Verwaltung | Gespeicherte Zustände gehören zur Kampffigur und erscheinen neben den TP. Der GM entfernt sie manuell. Entfernen und Undo verwenden denselben Protokollpfad. |
 | M6 · Zustandsmali | Erschüttert und Kränkelnd wirken auf NSC-Angriffe und Kritbestätigungen. Die Kampfansicht zeigt die wirksamen Rettungswurf-Modifikatoren. Dauer und Waffenschaden verwaltet der GM. |
@@ -64,7 +64,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Für M5 ist ein Ziel je NSC-Angriffsschritt vorgesehen. Für M6 folgen Rundendauer mit Zugbezug, separat erfasster Waffenschaden bei Kränkelnd und Statusvorschläge anhand der Konstitution. Die offenen Sonderfälle stehen in den Fragen zur fachlichen Umsetzung. Der Tracker unter `/` dient weiterhin als Demo. [Entscheidungen](DECISIONS.md#d-042--ein-ziel-je-nsc-angriffsschritt--09122026--f) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
+Für M6 folgen Rundendauer mit Zugbezug, separat erfasster Waffenschaden bei Kränkelnd und Statusvorschläge anhand der Konstitution. Die offenen NSC-Sonderfälle stehen in den Fragen zur fachlichen Umsetzung. Der Tracker unter `/` dient weiterhin als Demo. [Entscheidungen](DECISIONS.md#d-043--zustandsdauer-mit-zugbezug--09122026--f) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 

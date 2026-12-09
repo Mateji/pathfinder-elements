@@ -51,27 +51,33 @@ internal static partial class CombatEndpoints
         }
         return Results.Ok(new
         {
-            entries = page.Take(LogPageSize).Select(command => new
+            entries = page.Take(LogPageSize).Select(command =>
             {
-                sequence = command.Sequence.ToString(CultureInfo.InvariantCulture),
-                action = LogAction(command.Action),
-                command.ExecutedAt,
-                command.Change.BeforeRound,
-                command.Change.BeforeCombatantId,
-                command.Change.AfterRound,
-                command.Change.AfterCombatantId,
-                command.Change.ActionDescription,
-                command.Change.Trigger,
-                command.Change.AfterOrder,
-                command.Change.Target,
-                command.Change.HitPoints,
-                condition = command.Change.Condition is { } condition ? new { condition.Kind, condition.IsApplied } : null,
-                command.Change.AttackSequenceName,
-                undoneSequence = command.Change.UndoneSequence?.ToString(CultureInfo.InvariantCulture),
-                canUndo = command.Sequence == undoableSequence,
-                initiative = command.Change.Target is Guid target &&
-                    command.Change.ChangedInitiative is { } counts && counts.TryGetValue(target, out var value)
-                        ? (long?)value : null
+                var attackTargets = command.Change.AttackTargets;
+                var singleTarget = attackTargets is { Length: 1 } targets ? targets[0] : null;
+                return new
+                {
+                    sequence = command.Sequence.ToString(CultureInfo.InvariantCulture),
+                    action = LogAction(command.Action),
+                    command.ExecutedAt,
+                    command.Change.BeforeRound,
+                    command.Change.BeforeCombatantId,
+                    command.Change.AfterRound,
+                    command.Change.AfterCombatantId,
+                    command.Change.ActionDescription,
+                    command.Change.Trigger,
+                    command.Change.AfterOrder,
+                    Target = singleTarget?.TargetId ?? command.Change.Target,
+                    HitPoints = singleTarget?.HitPoints ?? command.Change.HitPoints,
+                    AttackTargets = attackTargets,
+                    condition = command.Change.Condition is { } condition ? new { condition.Kind, condition.IsApplied } : null,
+                    command.Change.AttackSequenceName,
+                    undoneSequence = command.Change.UndoneSequence?.ToString(CultureInfo.InvariantCulture),
+                    canUndo = command.Sequence == undoableSequence,
+                    initiative = command.Change.Target is Guid target &&
+                        command.Change.ChangedInitiative is { } counts && counts.TryGetValue(target, out var value)
+                            ? (long?)value : null
+                };
             }),
             nextBefore = page.Count > LogPageSize ? page[LogPageSize - 1].Sequence.ToString(CultureInfo.InvariantCulture) : null
         });

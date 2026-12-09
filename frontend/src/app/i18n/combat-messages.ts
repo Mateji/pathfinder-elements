@@ -41,6 +41,9 @@ const english = {
     },
     npcAttack: {
         title: 'NPC attack', sequence: 'Attack sequence', chooseSequence: 'Choose an attack sequence',
+        setAllTargets: 'Set target for all steps',
+        targetForStep: (number: number, attack: string) => `Target for step ${number} · ${attack}`,
+        loggedSteps: (steps: string) => `Attack steps ${steps}`,
         roll: 'Roll attack', close: 'Cancel attack', result: 'Attack results',
         finalDamage: 'Final HP damage', review: 'Review HP change', confirm: 'Confirm attack',
         adjustStep: 'Adjust attack rolls', attackDie: 'Attack d20', confirmationDie: 'Confirmation d20', attackBonus: 'Total attack bonus',
@@ -169,6 +172,9 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
         },
         npcAttack: {
             title: 'NSC-Angriff', sequence: 'Angriffssequenz', chooseSequence: 'Angriffssequenz auswählen',
+            setAllTargets: 'Ziel für alle Schritte setzen',
+            targetForStep: (number, attack) => `Ziel für Schritt ${number} · ${attack}`,
+            loggedSteps: (steps) => `Angriffsschritte ${steps}`,
             roll: 'Angriff würfeln', close: 'Angriff abbrechen', result: 'Angriffsergebnisse',
             finalDamage: 'Endgültiger TP-Schaden', review: 'TP-Änderung prüfen', confirm: 'Angriff bestätigen',
             adjustStep: 'Würfe und Bonus korrigieren', attackDie: 'Angriffs-W20', confirmationDie: 'Bestätigungs-W20', attackBonus: 'Gesamt-Angriffsbonus',

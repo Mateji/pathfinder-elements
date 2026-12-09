@@ -106,7 +106,7 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 - [x] Aktuelle/maximale/temporäre/negative HP, Heilung und direkter HP-Editor.
 - [x] PC-Aktion: ein Ziel, bestätigter Schaden und/oder manuell verwalteter Zustand (D-040).
 - [x] NPC-Aktion: Vorschau, Korrektur von Angriffs- und Bestätigungswürfen, Angriffsbonus und Gesamtschaden sowie Bestätigung einer Sequenz gegen ein Ziel (D-038).
-- [ ] Ein Ziel je NSC-Angriffsschritt mit gemeinsamer Prüfung aller TP-Änderungen. [D-042](DECISIONS.md#d-042--ein-ziel-je-nsc-angriffsschritt--09122026--f)
+- [x] Ein Ziel je NSC-Angriffsschritt mit gemeinsamer Prüfung aller TP-Änderungen. [D-042](DECISIONS.md#d-042--ein-ziel-je-nsc-angriffsschritt--09122026--f)
 - [ ] NSC-Sonderfälle nach Klärung der verbleibenden Punkte aus OQ-03.
 - [x] Jüngsten Kampfbefehl rückgängig machen, inklusive exakter Wiederherstellung und eigenem Protokolleintrag (D-039).
 - [x] Regeltests für Angriff, Krits, Schaden und Undo sowie Browserprüfung des M5-Kernablaufs bei Smartphone-, Tablet- und Laptop-Breite.
@@ -124,6 +124,8 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests, 35 Backend-Tests im .NET-10-SDK
 **Undo (08.12.2026).** Im Protokoll kann der GM den jüngsten rücknehmbaren Befehl einmal zurücknehmen. Das Backend stellt je nach Befehl beide TP-Vorräte, den vorherigen Zugstand oder den vorherigen Zustandssatz wieder her und erzeugt einen Protokolleintrag. Der Integrationstest deckt einen unterbrechenden Zug, beide TP-Vorräte, parallele Wiederholungen und ältere Logeinträge ab. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) · [HTTP-Vertrag](../backend/README.md#jüngsten-kampfbefehl-rückgängig-machen)
 
 **NSC-Wurfkorrektur (08.12.2026).** Der GM kann pro Angriff den Angriffs-W20, Bestätigungs-W20 und Gesamtbonus korrigieren. Die Vorschau berechnet den betroffenen Treffer, Krit und Schaden neu und behält die übrigen Würfe bei. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
+
+**Ziel je NSC-Angriffsschritt (09.12.2026).** Der GM kann ein gemeinsames Ziel vorgeben und einzelne Schritte umleiten. Die Prüfung zeigt den korrigierbaren Gesamtschaden je Ziel und beide TP-Vorräte. Bestätigung und Undo speichern die Ergebnisse aller Ziele gemeinsam. Der PostgreSQL-Test prüft individuelle RK, wiederholte Zielzuweisungen, unveränderte Würfe bei Korrekturen, veraltete Prüfnachweise, parallele Wiederholung und Undo. Chrome prüfte Vorschau, Wechsel der Zielzuordnung, Abbruch, Bestätigung, Protokoll und Rücknahme mit echter API und PostgreSQL über HTTPS auf Deutsch und Englisch bei 320, 768 und 1280 px. Der Produktionsbuild, 21 Frontend-Tests, 44 Backend-Tests im Standardlauf und 31 Tests im isolierten PostgreSQL-Lauf waren erfolgreich. Der Compose-Lauf prüfte auch Backup und Restore. [Akzeptanzfälle](REQUIREMENTS.md#fr-05-angriff--schaden--würfelengine) · [HTTP-Vertrag](../backend/README.md#nsc-angriff-bestätigen)
 
 **Grundlage für Kampfzustände (08.12.2026).** Der Kampf-Snapshot kann Zustände speichern, anzeigen, entfernen und eine Entfernung rückgängig machen. Der API-Test verwendet einen synthetischen gespeicherten Zustand. [Datenmodell](DOMAIN_MODEL.md#gespeicherte-kampfzustände)
 

@@ -84,10 +84,10 @@
 ## FR-05: Angriff / Schaden / Würfelengine
 
 - **FR-05.1 MUSS (PC):** PC-Angriffsaktion starten (Icon), Ziel auswählen, Schaden und/oder Zustand über Dialog erfassen. Der Spieler würfelt selbst; GM erfasst das mitgeteilte Ergebnis.
-- **FR-05.2 MUSS (NPC):** Angriff auswählen (z. B. Nah-/Fernkampf, natürliche Angriffe), Ziel bestimmen und Angriffswurf anhand gespeicherter Werte und der relevanten Ziel-RK automatisch berechnen.
+- **FR-05.2 MUSS (NPC):** Angriff oder Angriffssequenz auswählen, je Schritt ein Ziel bestimmen und den Angriffswurf anhand gespeicherter Werte und der relevanten RK des jeweiligen Ziels automatisch berechnen.
 - **FR-05.3 MUSS:** Natürliche 1/20, kritische Bedrohung/Bestätigung, kritischer Multiplikator und mehrere Angriffe/volle Angriffssequenzen für modellierte Angriffe nach PF1E korrekt behandeln.
 - **FR-05.4 MUSS:** Bei Treffer Schaden entsprechend dem Angriff automatisch würfeln. Vor **jeder** endgültigen Anwendung Ergebnisse und Auswirkungen im **GM-Bestätigungsdialog** anzeigen. GM kann Würfe/Schaden/Modifier überschreiben oder abbrechen.
-- **FR-05.5 MUSS:** Ein bestätigter NPC-Angriff beeinflusst HP des ausgewählten Ziels. Ein abgebrochener Angriff ändert keinen dauerhaften Kampfzustand.
+- **FR-05.5 MUSS:** Eine bestätigte NPC-Angriffssequenz speichert die HP-Änderungen aller gewählten Ziele gemeinsam. Ein abgebrochener Angriff lässt den dauerhaften Kampfstand unverändert.
 - **FR-05.6 MUSS:** Manuelle HP-Änderungen bleiben möglich, auch wenn der Effekt nicht durch einen modellierten Angriff abbildbar ist (Zauber, Sonderfälle etc.).
 - **FR-05.7 MUSS:** Alle automatischen Ergebnisse müssen im GM-Interface sichtbar sein, bevor sie bestätigt werden. Vertrauliche GM-Overrides dürfen nicht in einen ungeschützten Spieler-Ausgabekanal gelangen.
 - **FR-05.8 OFFEN:** Vollständiger Funktionskatalog für Sonderangriffe, Zauber, Flächeneffekte, RK-Bonusarten, Schadensreduktion und Resistenz ist noch abzugrenzen. Bis dahin manuell übersteuerbare Fallbacks statt falscher Automatik.
@@ -103,6 +103,8 @@
 **Akzeptanz für die NSC-Bestätigung in M5.** Der GM kann den TP-Schaden der gewürfelten Sequenz für das ausgewählte Ziel ändern und die voraussichtlichen aktuellen und temporären TP prüfen. Eine Änderung nach der Prüfung erfordert eine neue Prüfung. Abbrechen nach beiden Schritten lässt Kampf und Protokoll unverändert. Ein bestätigter Betrag von 8 ändert 2 aktuelle und 3 temporäre TP auf −3 aktuelle und 0 temporäre TP. Die parallele Wiederholung mit derselben Request-ID erzeugt einen Eintrag. Ein Prüfbeleg aus einer früheren Kampfversion wird abgelehnt. Das private Protokoll zeigt Angreifer, Ziel, Sequenz und die endgültige TP-Änderung. [HTTP-Vertrag](../backend/README.md#nsc-angriff-bestätigen)
 
 **Akzeptanz für NSC-Wurfkorrekturen in M5.** Der GM kann je Angriff den Angriffs-W20, den Bestätigungs-W20 und den Gesamt-Angriffsbonus vor der TP-Prüfung korrigieren. Eine manuelle natürliche 1 verfehlt auch bei hohem Bonus. Wird ein normaler Treffer zum bestätigten Krit, behält die Vorschau den Grundwurf und die nicht multiplizierten Anteile bei und ergänzt die zusätzlichen Schadenswürfe. Andere Schritte derselben Sequenz behalten ihre Würfe. Leere Korrekturfelder verwenden die ursprünglichen Werte. Der Dialog übernimmt bei der Neuberechnung den neuen Gesamtschaden. Danach kann der GM ihn prüfen oder manuell korrigieren. [HTTP-Vertrag](../backend/README.md#nsc-angriffsvorschau)
+
+**Akzeptanz für ein Ziel je Angriffsschritt.** Der GM kann zunächst dasselbe Ziel für alle Schritte setzen und einzelne Zuweisungen ändern. Bei der Verteilung A, B, A verwendet jeder Schritt seine Ziel-RK. Der Dialog addiert die Vorschau für A und bietet getrennte Korrekturen und TP-Vorschauen für A und B an. Beim Wechsel eines Ziels muss der GM erneut würfeln und die neuen Ergebnisse prüfen. Jede Prüfung zeigt aktuelle und temporäre TP vor und nach dem Schaden. Abbrechen lässt den Kampfstand und das Protokoll unverändert. Bestätigung speichert die überprüften Änderungen gemeinsam, eine wiederholte Request-ID erzeugt einen Eintrag, und Undo stellt beide TP-Vorräte für alle Ziele wieder her. Gleichnamige Figuren bleiben über ihre Teilnehmernummern unterscheidbar. [D-042](DECISIONS.md#d-042--ein-ziel-je-nsc-angriffsschritt--09122026--f)
 
 ## FR-06: Zustände und zeitliche Effekte
 

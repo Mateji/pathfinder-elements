@@ -16,30 +16,51 @@
         <label class="form-field">
             {{ preview.sequence }}
             <select name="attackSequence" autofocus required [ngModel]="sequenceIndex()"
-                (ngModelChange)="sequenceIndex.set($event); clearResult()" [disabled]="store.busy()">
+                (ngModelChange)="selectSequence($event)" [disabled]="store.busy()">
                 <option [ngValue]="null" disabled>{{ preview.chooseSequence }}</option>
                 @for (sequence of actor().attackSequences; track $index) {
                     <option [ngValue]="$index">{{ sequence.name }}</option>
                 }
             </select>
         </label>
-        <label class="form-field">
-            {{ m.playerDamage.target }}
-            <select name="attackTarget" required [ngModel]="targetId()"
-                (ngModelChange)="targetId.set($event); clearResult()" [disabled]="store.busy()">
-                <option value="" disabled>{{ m.playerDamage.chooseTarget }}</option>
-                @for (target of targets(); track target.id) {
-                    <option [value]="target.id">#{{ target.number }} {{ target.name }}</option>
-                }
-            </select>
-        </label>
+        @if (selectedSequence(); as sequence) {
+            <label class="form-field">
+                {{ sequence.attacks.length === 1 ? m.playerDamage.target : preview.setAllTargets }}
+                <select name="attackTarget" [ngModel]="sharedTarget()"
+                    (ngModelChange)="selectAllTargets($event)" [disabled]="store.busy()">
+                    <option value="" disabled>{{ m.playerDamage.chooseTarget }}</option>
+                    @for (target of targets(); track target.id) {
+                        <option [value]="target.id">#{{ target.number }} {{ target.name }}</option>
+                    }
+                </select>
+            </label>
+            @if (sequence.attacks.length > 1) {
+                <ol class="target-steps">
+                    @for (step of sequence.attacks; track $index; let stepIndex = $index) {
+                        <li>
+                            <label class="form-field">
+                                {{ step.name }}
+                                <select [name]="'attackTarget-' + stepIndex" [ngModel]="targetIds()[stepIndex]"
+                                    [attr.aria-label]="preview.targetForStep(stepIndex + 1, step.name)"
+                                    (ngModelChange)="selectStepTarget(stepIndex, $event)" [disabled]="store.busy()" required>
+                                    <option value="" disabled>{{ m.playerDamage.chooseTarget }}</option>
+                                    @for (target of targets(); track target.id) {
+                                        <option [value]="target.id">#{{ target.number }} {{ target.name }}</option>
+                                    }
+                                </select>
+                            </label>
+                        </li>
+                    }
+                </ol>
+            }
+        }
         <div class="actions">
             @if (feedback === 'stale') {
                 <button type="button" class="primary-button" [disabled]="store.busy()"
                     (click)="attackDialog.close(); reloadCombat.emit()">{{ m.loadCurrent }}</button>
             } @else {
                 <button type="submit" class="primary-button"
-                    [disabled]="store.busy() || sequenceIndex() === null || !selectedTarget()">{{ preview.roll }}</button>
+                    [disabled]="store.busy() || !validTargets()">{{ preview.roll }}</button>
             }
             <button type="button" [disabled]="confirming()" (click)="attackDialog.close()">{{ preview.close }}</button>
         </div>
@@ -57,6 +78,7 @@
                     @let adjustment = adjustments().get(attackIndex);
                     <li>
                         <h3>{{ step.name }} · {{ preview.outcome[step.outcome] }}</h3>
+                        <p>{{ targetNames().get(step.targetId) }}</p>
                         <p>{{ preview.attackRoll(step.roll.die, step.attackBonus, step.roll.total) }} ·
                             {{ step.targetsTouchArmorClass ? preview.touchArmorClass : preview.armorClass }} {{ step.armorClass }}</p>
                         @if (step.confirmation; as confirmation) {
@@ -111,13 +133,17 @@
                 (click)="recalculate()">{{ preview.recalculate }}</button>
         }
         <form class="review" (ngSubmit)="reviewDamage()" [attr.aria-busy]="store.busy()">
-            <label class="form-field">
-                {{ preview.finalDamage }}
-                <input type="number" name="finalDamage" min="0" max="2147483647" step="1" required
-                    [ngModel]="damageAmount()" (ngModelChange)="editDamage($event)" [disabled]="store.busy() || adjustmentsPending()"
-                    [attr.aria-invalid]="damageAmount() !== null && !validDamage()" />
-            </label>
-            @if (damageAmount() !== null && !validDamage()) {
+            @for (entry of damageAmounts(); track entry[0]) {
+                @let targetId = entry[0];
+                @let amount = entry[1];
+                <label class="form-field">
+                    {{ preview.finalDamage }} · {{ targetNames().get(targetId) }}
+                    <input type="number" [name]="'finalDamage-' + targetId" min="0" max="2147483647" step="1" required
+                        [ngModel]="amount" (ngModelChange)="editDamage(targetId, $event)" [disabled]="store.busy() || adjustmentsPending()"
+                        [attr.aria-invalid]="amount !== null && !isDamageAmount(amount)" />
+                </label>
+            }
+            @if (!validDamage()) {
                 <p>{{ m.invalidTemporary }}</p>
             }
             <div class="actions">
@@ -128,11 +154,11 @@
         </form>
         @if (review(); as checked) {
             <section aria-live="polite" [attr.aria-label]="preview.review">
-                @if (selectedTarget(); as target) {
-                    <h3>#{{ target.number }} {{ target.name }}</h3>
+                @for (target of checked.targets; track target.targetId) {
+                    <h3>{{ targetNames().get(target.targetId) }}</h3>
+                    <p>{{ m.hp.current }} {{ target.hitPoints.beforeCurrent }} → {{ target.hitPoints.afterCurrent }}</p>
+                    <p>{{ m.temporaryHitPoints }} {{ target.hitPoints.beforeTemporary }} → {{ target.hitPoints.afterTemporary }}</p>
                 }
-                <p>{{ m.hp.current }} {{ checked.hitPoints.beforeCurrent }} → {{ checked.hitPoints.afterCurrent }}</p>
-                <p>{{ m.temporaryHitPoints }} {{ checked.hitPoints.beforeTemporary }} → {{ checked.hitPoints.afterTemporary }}</p>
                 <button type="button" class="primary-button" [disabled]="store.busy() || feedback === 'stale'"
                     (click)="confirmAttack(attackDialog)">{{ preview.confirm }}</button>
             </section>

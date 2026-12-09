@@ -101,7 +101,7 @@ export interface VersionedCombat {
 
 export interface NpcAttackPreviewRequest {
     sequenceIndex: number;
-    targetCombatantId: string;
+    targetCombatantIds: string[];
     previewToken?: string;
     adjustments?: NpcAttackAdjustment[];
 }
@@ -121,12 +121,12 @@ interface AttackRoll {
 
 export interface NpcAttackPreview {
     attackerId: string;
-    targetId: string;
     sequenceName: string;
     previewToken: string;
     conditionAttackPenalty?: number;
     manualWeaponDamagePenalty?: number;
     attacks: {
+        targetId: string;
         name: string;
         notes: string | null;
         attackBonus: number;
@@ -151,8 +151,19 @@ export interface HitPointChange {
 }
 
 export interface NpcAttackReview {
-    hitPoints: HitPointChange;
+    targets: NpcAttackTargetResult[];
     confirmationToken: string;
+}
+
+export interface NpcAttackTargetDamage {
+    targetId: string;
+    amount: number;
+}
+
+interface NpcAttackTargetResult {
+    targetId: string;
+    hitPoints: HitPointChange;
+    attackIndices: number[];
 }
 
 export interface CombatLogEntry {
@@ -168,6 +179,7 @@ export interface CombatLogEntry {
     afterOrder: string[] | null;
     target?: string | null;
     hitPoints?: HitPointChange | null;
+    attackTargets?: NpcAttackTargetResult[] | null;
     condition?: { kind: string; isApplied: boolean } | null;
     attackSequenceName?: string | null;
     undoneSequence?: string | null;
@@ -233,8 +245,8 @@ export class CombatApi {
         return this.requestAttackDraft<NpcAttackPreview>(saved, 'attack-preview', request);
     }
 
-    reviewNpcAttack(saved: VersionedCombat, previewToken: string, amount: number): Observable<NpcAttackReview> {
-        return this.requestAttackDraft<NpcAttackReview>(saved, 'attack-review', { previewToken, amount });
+    reviewNpcAttack(saved: VersionedCombat, previewToken: string, damageByTarget: NpcAttackTargetDamage[]): Observable<NpcAttackReview> {
+        return this.requestAttackDraft<NpcAttackReview>(saved, 'attack-review', { previewToken, damageByTarget });
     }
 
     private requestAttackDraft<T>(saved: VersionedCombat, operation: 'attack-preview' | 'attack-review', request: object): Observable<T> {

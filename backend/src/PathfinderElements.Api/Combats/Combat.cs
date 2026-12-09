@@ -235,54 +235,129 @@ internal sealed class Combat
             target, null, null, condition: change);
     }
 
-    internal NpcAttackPreview? PreviewNpcAttack(int sequenceIndex, Guid targetCombatantId, int seed, IReadOnlyList<NpcAttackAdjustment?> adjustments)
+    internal NpcAttackPreview? PreviewNpcAttack(int sequenceIndex, NpcAttackTargeting targeting, int seed,
+        IReadOnlyList<NpcAttackAdjustment?> adjustments)
     {
-        if (SelectNpcAttack(sequenceIndex, targetCombatantId) is not { } selection)
+        if (SelectNpcAttack(sequenceIndex, targeting) is not { } selection)
         {
             return null;
         }
 
-        return NpcAttackPreview.RollFromSeed(selection.Attacker, selection.Target, selection.Sequence, seed, adjustments);
+        return NpcAttackPreview.RollFromSeed(selection.Attacker, selection.Targets, selection.Sequence, seed, adjustments);
     }
 
-    internal HitPointChange? ReviewNpcAttack(int sequenceIndex, Guid targetCombatantId, int amount)
+    internal ImmutableArray<NpcAttackTargetResult>? ReviewNpcAttack(int sequenceIndex, NpcAttackTargeting targeting,
+        int? amount, IReadOnlyList<NpcAttackTargetDamage?>? damageByTarget)
     {
-        return SelectNpcAttack(sequenceIndex, targetCombatantId) is { } selection
-            ? CalculateNpcAttackDamage(selection.Target, amount)
+        return SelectNpcAttack(sequenceIndex, targeting) is { } selection
+            ? ProjectNpcAttackDamage(selection.Targets, amount, damageByTarget)
             : null;
     }
 
     internal CombatTurnCommand? ConfirmNpcAttack(Guid requestId, DateTimeOffset executedAt, int sequenceIndex,
-        Guid targetCombatantId, int amount)
+        NpcAttackTargeting targeting, int? amount, IReadOnlyList<NpcAttackTargetDamage?>? damageByTarget)
     {
-        if (TurnState is not { } turn || SelectNpcAttack(sequenceIndex, targetCombatantId) is not { } selection ||
-            CalculateNpcAttackDamage(selection.Target, amount) is not { } change)
+        if (TurnState is not { } turn || SelectNpcAttack(sequenceIndex, targeting) is not { } selection ||
+            ProjectNpcAttackDamage(selection.Targets, amount, damageByTarget) is not { } changes ||
+            !ApplyNpcAttackResults(changes))
         {
             return null;
         }
 
-        ApplyHitPointChange(selection.Target, change);
         return new CombatTurnCommand(Id, requestId, CombatTurnAction.NpcAttack, executedAt, turn, turn,
-            targetCombatantId, null, null, change, selection.Sequence.Name);
+            null, null, null, attackSequenceName: selection.Sequence.Name, attackTargets: changes);
     }
 
-    private (CombatantSnapshot Attacker, CombatantSnapshot Target, AttackSequence Sequence)? SelectNpcAttack(
-        int sequenceIndex, Guid targetCombatantId)
+    private (CombatantSnapshot Attacker, ImmutableArray<CombatantSnapshot> Targets, AttackSequence Sequence)? SelectNpcAttack(
+        int sequenceIndex, NpcAttackTargeting targeting)
     {
-        if (Status != CombatStatus.Active || TurnState is not { } turn || targetCombatantId == turn.ActiveCombatantId)
+        if (Status != CombatStatus.Active || TurnState is not { } turn)
         {
             return null;
         }
 
         var attacker = Participants.FirstOrDefault(entry => entry.Id == turn.ActiveCombatantId && entry.Kind == "monsters");
-        var target = Participants.FirstOrDefault(entry => entry.Id == targetCombatantId);
-        if (attacker is null || target is null || attacker.AttackSequences.IsDefaultOrEmpty ||
+        if (attacker is null || attacker.AttackSequences.IsDefaultOrEmpty ||
             sequenceIndex < 0 || sequenceIndex >= attacker.AttackSequences.Length)
         {
             return null;
         }
 
-        return (attacker, target, attacker.AttackSequences[sequenceIndex]);
+        var sequence = attacker.AttackSequences[sequenceIndex];
+        if (targeting.SharedTarget.HasValue == (targeting.StepTargets is not null) ||
+            targeting.StepTargets is { } steps && steps.Count != sequence.Attacks.Length)
+        {
+            return null;
+        }
+
+        var targetIds = targeting.StepTargets ?? Enumerable.Repeat(targeting.SharedTarget!.Value, sequence.Attacks.Length).ToArray();
+        var targets = ImmutableArray.CreateBuilder<CombatantSnapshot>(targetIds.Count);
+        foreach (var targetId in targetIds)
+        {
+            var target = Participants.FirstOrDefault(entry => entry.Id == targetId);
+            if (target is null || target.Id == attacker.Id)
+            {
+                return null;
+            }
+            targets.Add(target);
+        }
+        return (attacker, targets.MoveToImmutable(), sequence);
+    }
+
+    private static ImmutableArray<NpcAttackTargetResult>? ProjectNpcAttackDamage(ImmutableArray<CombatantSnapshot> targets,
+        int? amount, IReadOnlyList<NpcAttackTargetDamage?>? damageByTarget)
+    {
+        var groups = targets.Select((target, index) => (Target: target, Index: index)).GroupBy(step => step.Target.Id).ToArray();
+        var amounts = new Dictionary<Guid, int>();
+        if (amount is int sharedAmount && damageByTarget is null && groups.Length == 1)
+        {
+            amounts.Add(groups[0].Key, sharedAmount);
+        }
+        else if (amount is null && damageByTarget?.Count == groups.Length)
+        {
+            foreach (var damage in damageByTarget)
+            {
+                if (damage is null || !amounts.TryAdd(damage.TargetId, damage.Amount))
+                {
+                    return null;
+                }
+            }
+        }
+        else
+        {
+            return null;
+        }
+
+        var results = ImmutableArray.CreateBuilder<NpcAttackTargetResult>(groups.Length);
+        foreach (var group in groups)
+        {
+            if (!amounts.TryGetValue(group.Key, out var damage) ||
+                CalculateNpcAttackDamage(group.First().Target, damage) is not { } hitPoints)
+            {
+                return null;
+            }
+            results.Add(new NpcAttackTargetResult(group.Key, hitPoints, group.Select(step => step.Index).ToImmutableArray()));
+        }
+        return results.MoveToImmutable();
+    }
+
+    private bool ApplyNpcAttackResults(ImmutableArray<NpcAttackTargetResult> changes)
+    {
+        var updated = Participants;
+        foreach (var change in changes)
+        {
+            var target = updated.FirstOrDefault(participant => participant.Id == change.TargetId);
+            if (target is null || target.CurrentHitPoints != change.HitPoints.BeforeCurrent ||
+                target.TemporaryHitPoints != change.HitPoints.BeforeTemporary)
+            {
+                return false;
+            }
+            updated = updated.Replace(target, WithHitPointChange(target, change.HitPoints));
+        }
+
+        Participants = updated;
+        Version = Guid.NewGuid();
+        return true;
     }
 
     internal CombatTurnCommand? UndoTurnCommand(Guid requestId, DateTimeOffset executedAt, CombatTurnCommand command)
@@ -296,7 +371,16 @@ internal sealed class Combat
 
         HitPointChange? reversed = null;
         CombatConditionChange? reversedCondition = null;
-        if (original.HitPoints is not null || original.Condition is not null)
+        ImmutableArray<NpcAttackTargetResult>? reversedTargets = null;
+        if (original.AttackTargets is { IsDefaultOrEmpty: false } attackTargets)
+        {
+            reversedTargets = attackTargets.Select(target => target with { HitPoints = ReverseHitPoints(target.HitPoints) }).ToImmutableArray();
+            if (!ApplyNpcAttackResults(reversedTargets.Value))
+            {
+                return null;
+            }
+        }
+        else if (original.HitPoints is not null || original.Condition is not null)
         {
             var participant = Participants.FirstOrDefault(entry => entry.Id == original.Target);
             if (participant is null)
@@ -310,13 +394,7 @@ internal sealed class Combat
                 {
                     return null;
                 }
-                reversed = hitPoints with
-                {
-                    BeforeCurrent = hitPoints.AfterCurrent,
-                    BeforeTemporary = hitPoints.AfterTemporary,
-                    AfterCurrent = hitPoints.BeforeCurrent,
-                    AfterTemporary = hitPoints.BeforeTemporary
-                };
+                reversed = ReverseHitPoints(hitPoints);
                 restoredParticipant = WithHitPointChange(restoredParticipant, reversed);
             }
             if (original.Condition is { } condition)
@@ -338,7 +416,18 @@ internal sealed class Combat
         var restoredTurn = original.BeforeTurn ?? turn;
         TurnState = restoredTurn;
         return new CombatTurnCommand(Id, requestId, CombatTurnAction.Undo, executedAt, turn, restoredTurn,
-            original.Target, null, null, reversed, undoneSequence: command.Sequence, condition: reversedCondition);
+            original.Target, null, null, reversed, undoneSequence: command.Sequence, condition: reversedCondition, attackTargets: reversedTargets);
+    }
+
+    private static HitPointChange ReverseHitPoints(HitPointChange hitPoints)
+    {
+        return hitPoints with
+        {
+            BeforeCurrent = hitPoints.AfterCurrent,
+            BeforeTemporary = hitPoints.AfterTemporary,
+            AfterCurrent = hitPoints.BeforeCurrent,
+            AfterTemporary = hitPoints.BeforeTemporary
+        };
     }
 
     private static HitPointChange? CalculateNpcAttackDamage(CombatantSnapshot target, int amount)

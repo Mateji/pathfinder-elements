@@ -69,7 +69,7 @@ Keine eigenständigen Deployments pro Modul. Fachlogik sitzt weder im Controller
 - Autorisierung bei jeder ID-Ressource anhand eingeloggtem Owner prüfen.
 - Mutationen am Kampf erfolgen über explizite serverseitige Befehle wie `hitPoints`, `playerAction`, `npcAttack` und `undo`. [Zugbefehle](../backend/README.md#zugbefehle)
 - Jede Command-Anfrage besitzt Idempotency-/Action-ID und Combat-Version/Concurrency-Schutz. Backend schreibt Zustand und Log in **einer** Datenbanktransaktion.
-- NSC-Vorschau und TP-Prüfung lesen denselben versionierten Kampf-Snapshot. Die API bindet Ziel, Sequenz und geprüften Schaden über geschützte Nachweise an die Kampfversion. Der Bestätigungsbefehl schreibt das endgültige Ergebnis unter der Kampfsperre. [NSC-Angriff bestätigen](../backend/README.md#nsc-angriff-bestätigen)
+- NSC-Vorschau und TP-Prüfung lesen denselben versionierten Kampf-Snapshot. Die API bindet die Zielzuordnung je Schritt, die Sequenz und den geprüften Schaden je Ziel über geschützte Nachweise an die Kampfversion. Der Bestätigungsbefehl schreibt die Ergebnisse aller Ziele unter der Kampfsperre. [NSC-Angriff bestätigen](../backend/README.md#nsc-angriff-bestätigen)
 - Angriffs- und Rettungswurf-Mali entstehen aus den gespeicherten Zuständen und Basiswerten. Die API liefert die wirksamen Werte an Angular. [Wirksame Werte](DOMAIN_MODEL.md#wirksame-angriffswerte-und-rettungswürfe)
 - Bei Versionskonflikten in laufenden Kämpfen lädt der GM den aktuellen Stand ausdrücklich. Wiederholungen einer bereits bestätigten Request-ID lösen den Befehl nur einmal aus. [D-037](DECISIONS.md#d-037--versionskonflikte-im-kampf--02122026--f)
 - Nicht gestartete Entwürfe, laufender Combat und abgeschlossene Aufzeichnung werden getrennt modelliert.

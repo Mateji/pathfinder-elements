@@ -24,6 +24,7 @@ type AdjustmentField = 'attackDie' | 'confirmationDie' | 'attackBonus';
         .review { margin-block-start: 16px; }
         ol { padding-inline-start: 1.5rem; }
         ol > li { padding-block: 10px 6px; border-block-start: 1px solid var(--library-border); }
+        .target-steps { margin: 0; }
         ul { padding-inline-start: 1.25rem; margin-block-end: 8px; }
     `],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -34,10 +35,14 @@ export class NpcAttackPreviewDialog {
     readonly reloadCombat = output<void>();
     readonly i18n = inject(I18nService);
     readonly store = inject(CombatStore);
-    readonly targetId = signal('');
+    readonly targetIds = signal<string[]>([]);
     readonly sequenceIndex = signal<number | null>(null);
+    readonly selectedSequence = computed(() => {
+        const index = this.sequenceIndex();
+        return index === null ? undefined : this.actor().attackSequences[index];
+    });
     readonly result = signal<NpcAttackPreview | null>(null);
-    readonly damageAmount = signal<number | null>(null);
+    readonly damageAmounts = signal<ReadonlyMap<string, number | null>>(new Map());
     readonly review = signal<NpcAttackReview | null>(null);
     readonly confirming = signal(false);
     readonly adjustments = signal<ReadonlyMap<number, NpcAttackAdjustment>>(new Map());
@@ -48,37 +53,52 @@ export class NpcAttackPreviewDialog {
         this.isOptionalIntegerInRange(adjustment.attackBonus, -2147483648, 2147483647)
     ));
     readonly targets = computed(() => this.participants().filter((participant) => participant.id !== this.actor().id));
-    readonly selectedTarget = computed(() => this.targets().find((participant) => participant.id === this.targetId()));
-    readonly validDamage = computed(() => {
-        const amount = this.damageAmount();
-        return amount !== null && Number.isInteger(amount) && amount >= 0 && amount <= 2147483647;
+    readonly targetNames = computed(() => new Map(this.targets().map((target) => [target.id, `#${target.number} ${target.name}`])));
+    readonly sharedTarget = computed(() => {
+        const targetIds = this.targetIds();
+        return targetIds.length && targetIds.every((targetId) => targetId === targetIds[0]) ? targetIds[0] : '';
     });
+    readonly validTargets = computed(() => this.targetIds().length > 0 && this.targetIds().every((id) => this.targetNames().has(id)));
+    readonly validDamage = computed(() => this.damageAmounts().size > 0 &&
+        [...this.damageAmounts().values()].every((amount) => amount !== null && this.isDamageAmount(amount)));
 
     open(dialog: HTMLDialogElement): void {
-        this.targetId.set('');
-        this.sequenceIndex.set(null);
-        this.clearResult();
+        this.selectSequence(null);
         this.store.dismissSaveError();
         dialog.showModal();
     }
 
     async roll(): Promise<void> {
         const sequenceIndex = this.sequenceIndex();
-        const target = this.selectedTarget();
-        if (sequenceIndex === null || !target || !this.actor().attackSequences[sequenceIndex] || this.store.feedback() === 'stale') {
+        if (sequenceIndex === null || !this.validTargets() || this.store.busy() || this.store.feedback() === 'stale') {
             return;
         }
         this.clearResult();
-        const preview = await this.store.previewNpcAttack({ sequenceIndex, targetCombatantId: target.id });
+        const preview = await this.store.previewNpcAttack({ sequenceIndex, targetCombatantIds: this.targetIds() });
         if (preview) {
             this.showResult(preview);
         }
     }
 
-    clearResult(): void {
+    selectSequence(index: number | null): void {
+        this.sequenceIndex.set(index);
+        this.selectAllTargets('');
+    }
+
+    selectAllTargets(targetId: string): void {
+        this.targetIds.set(this.selectedSequence()?.attacks.map(() => targetId) ?? []);
+        this.clearResult();
+    }
+
+    selectStepTarget(index: number, targetId: string): void {
+        this.targetIds.update((targets) => targets.map((target, targetIndex) => targetIndex === index ? targetId : target));
+        this.clearResult();
+    }
+
+    private clearResult(): void {
         this.result.set(null);
         this.review.set(null);
-        this.damageAmount.set(null);
+        this.damageAmounts.set(new Map());
         this.adjustments.set(new Map());
         this.adjustmentsPending.set(false);
     }
@@ -100,7 +120,7 @@ export class NpcAttackPreviewDialog {
         }
 
         const revised = await this.store.previewNpcAttack({
-            sequenceIndex, targetCombatantId: preview.targetId, previewToken: preview.previewToken,
+            sequenceIndex, targetCombatantIds: this.targetIds(), previewToken: preview.previewToken,
             adjustments: [...this.adjustments().values()]
         });
         if (revised) {
@@ -109,19 +129,19 @@ export class NpcAttackPreviewDialog {
         }
     }
 
-    editDamage(amount: number | null): void {
+    editDamage(targetId: string, amount: number | null): void {
         this.review.set(null);
-        this.damageAmount.set(amount);
+        this.damageAmounts.update((amounts) => new Map(amounts).set(targetId, amount));
     }
 
     async reviewDamage(): Promise<void> {
         const preview = this.result();
-        const amount = this.damageAmount();
-        if (!preview || amount === null || !this.validDamage() || this.adjustmentsPending() || this.store.busy() ||
+        if (!preview || !this.validDamage() || this.adjustmentsPending() || this.store.busy() ||
             this.store.feedback() === 'stale') {
             return;
         }
-        this.review.set(await this.store.reviewNpcAttack(preview.previewToken, amount));
+        const damageByTarget = [...this.damageAmounts()].flatMap(([targetId, amount]) => amount === null ? [] : [{ targetId, amount }]);
+        this.review.set(await this.store.reviewNpcAttack(preview.previewToken, damageByTarget));
     }
 
     async confirmAttack(dialog: HTMLDialogElement): Promise<void> {
@@ -140,8 +160,16 @@ export class NpcAttackPreviewDialog {
     }
 
     private showResult(preview: NpcAttackPreview): void {
-        this.damageAmount.set(preview.attacks.reduce((total, attack) => total + attack.damageTotal, 0));
+        const amounts = new Map<string, number>();
+        for (const attack of preview.attacks) {
+            amounts.set(attack.targetId, (amounts.get(attack.targetId) ?? 0) + attack.damageTotal);
+        }
+        this.damageAmounts.set(amounts);
         this.result.set(preview);
+    }
+
+    isDamageAmount(value: number): boolean {
+        return Number.isInteger(value) && value >= 0 && value <= 2147483647;
     }
 
     private isOptionalIntegerInRange(value: number | null | undefined, minimum: number, maximum: number): boolean {

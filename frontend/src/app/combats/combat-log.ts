@@ -43,6 +43,10 @@ export class CombatLog {
         });
     }
 
+    stepNumbers(indices: number[]): string {
+        return indices.map((index) => index + 1).join(', ');
+    }
+
     reload(combatId = this.combat().id): void {
         this.undoDraft.set(null);
         this.entries.set([]);
