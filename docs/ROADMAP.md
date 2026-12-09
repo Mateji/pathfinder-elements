@@ -106,7 +106,8 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests und die Compose-Konfigurationspr
 - [x] Aktuelle/maximale/temporäre/negative HP, Heilung und direkter HP-Editor.
 - [x] PC-Aktion: ein Ziel, bestätigter Schaden und/oder manuell verwalteter Zustand (D-040).
 - [x] NPC-Aktion: Vorschau, Korrektur von Angriffs- und Bestätigungswürfen, Angriffsbonus und Gesamtschaden sowie Bestätigung einer Sequenz gegen ein Ziel (D-038).
-- [ ] Weitere Zielverteilungen und NSC-Sonderfälle nach Klärung von OQ-03.
+- [ ] Ein Ziel je NSC-Angriffsschritt mit gemeinsamer Prüfung aller TP-Änderungen. [D-042](DECISIONS.md#d-042--ein-ziel-je-nsc-angriffsschritt--09122026--f)
+- [ ] NSC-Sonderfälle nach Klärung der verbleibenden Punkte aus OQ-03.
 - [x] Jüngsten Kampfbefehl rückgängig machen, inklusive exakter Wiederherstellung und eigenem Protokolleintrag (D-039).
 - [x] Regeltests für Angriff, Krits, Schaden und Undo sowie Browserprüfung des M5-Kernablaufs bei Smartphone-, Tablet- und Laptop-Breite.
 
@@ -133,10 +134,10 @@ Der Angular-Produktionsbuild, 17 Frontend-Tests, 35 Backend-Tests im .NET-10-SDK
 ## M6 — Conditions und Zeitautomatik
 
 - [x] Angriffs- und Rettungswurf-Mali für Erschüttert und Kränkelnd aus den gespeicherten Gesamtwerten berechnen (D-041).
-- [ ] Basiseinzelwerte/Bonustypen ausreichend für den vereinbarten Zustandskatalog.
-- [ ] Zustände hinzufügen/entfernen, Dauer automatisch entlang Kampfzeitachse aktualisieren.
-- [ ] Regelmodifikatoren korrekt ableiten und manuelle Sonderfälle abbilden.
-- [ ] GM-gesteuerte Entscheidungen bei Sterben/Tod.
+- [ ] Zustandsdauer für Erschüttert und Kränkelnd anhand von Rundenzahl und Zugbezug automatisch beenden. [D-043](DECISIONS.md#d-043--zustandsdauer-mit-zugbezug--09122026--f)
+- [ ] Nach der Zeitautomatik Waffenschadensanteile separat erfassen und den Malus durch Kränkelnd ableiten. [D-044](DECISIONS.md#d-044--waffenschaden-bei-kränkelnd--09122026--f)
+- [ ] Basiseinzelwerte, Bonustypen und manuelle Sonderfälle für weitere Zustände abgrenzen.
+- [ ] Statusvorschläge für Kampfunfähigkeit, Sterben und Tod anhand erfasster Werte einschließlich Konstitution. Der GM bestätigt oder korrigiert. [D-045](DECISIONS.md#d-045--statusvorschläge-auf-basis-der-konstitution--09122026--f)
 
 **Zustandsmali (08.12.2026).** Der Server berücksichtigt Erschüttert und Kränkelnd im Angriff, bei der Kritbestätigung und in den angezeigten Rettungswurf-Modifikatoren. Der GM kann den Angriffsbonus korrigieren. Waffenschaden und Dauer werden manuell geführt. Die Regel- und Integrationstests prüfen die Addition, die Korrektur und die Neuberechnung nach Undo. [D-041](DECISIONS.md#d-041--angriffs--und-rettungswurf-mali-aus-zuständen--08122026--f) · [HTTP-Vertrag](../backend/README.md#wirksame-rettungswurf-modifikatoren)
 

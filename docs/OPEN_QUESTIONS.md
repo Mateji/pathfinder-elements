@@ -1,14 +1,14 @@
 # OPEN QUESTIONS — Vor fachlicher Umsetzung zu klären
 
-**Stand:** 08.12.2026. Fragen werden vor dem jeweils betroffenen Umsetzungsschritt geklärt.
+**Stand:** 09.12.2026. Fragen werden vor dem jeweils betroffenen Umsetzungsschritt geklärt.
 
 | ID | Priorität | Frage / Entscheidung | Betroffener Meilenstein |
 | --- | --- | --- | --- |
 | OQ-01 | entschieden | Name und maximale TP können je Teilnehmer lokal gesetzt werden. Feldweise Vererbung und Anzeige späterer Änderungen am betroffenen Feld. [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f) | M2/M3 |
 | OQ-02 | entschieden | Archivierte Vorlagen bleiben in vorbereiteten Encountern nutzbar. Endgültiges Löschen setzt voraus, dass keine Verweise aus vorbereiteten Encountern bestehen. [D-028](DECISIONS.md#d-028--archivieren-und-löschen-von-bibliotheksvorlagen--25112026--f) | M2/M3 |
-| OQ-03 | teilweise entschieden | Zuerst eine gespeicherte Sequenz gegen ein Ziel mit manuell korrigierbarem TP-Schaden. Offen sind weitere Zielverteilungen und der Automatisierungsumfang von Sonderfällen wie Gelegenheitsangriffen, Tarnung, Schadensreduktion und Resistenzen. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) | M5 |
-| OQ-04 | teilweise entschieden | Der Startkatalog umfasst Erschüttert und Kränkelnd. Ihre Angriffs- und Rettungswurf-Mali werden automatisch berechnet. Start- und Ablaufzeitpunkte, Sondermodifikatoren und weitere Wirkungen bleiben offen. [D-040](DECISIONS.md#d-040--sc-aktion-mit-manuell-verwalteten-zuständen--08122026--f) · [D-041](DECISIONS.md#d-041--angriffs--und-rettungswurf-mali-aus-zuständen--08122026--f) | M5/M6 |
-| OQ-05 | teilweise entschieden | Die vorhandenen Gesamtwerte genügen für die Angriffs- und Rettungswurf-Mali des Startkatalogs. Welche weiteren Basiseinzelwerte und Bonustypen für Waffenschaden und andere Wirkungen nötig sind, bleibt offen. [D-029](DECISIONS.md#d-029--pflichtfelder-für-bibliotheksvorlagen--25112026--f) · [D-041](DECISIONS.md#d-041--angriffs--und-rettungswurf-mali-aus-zuständen--08122026--f) | M6 |
+| OQ-03 | teilweise entschieden | Als Nächstes ein Ziel je Angriffsschritt mit gemeinsamer Prüfung aller TP-Änderungen und Bestätigung der Sequenz. Der Automatisierungsumfang von Gelegenheitsangriffen, Tarnung, Schadensreduktion und Resistenzen bleibt offen. [D-042](DECISIONS.md#d-042--ein-ziel-je-nsc-angriffsschritt--09122026--f) | M5 |
+| OQ-04 | teilweise entschieden | Erschüttert und Kränkelnd wirken bei Bestätigung sofort. Der GM wählt Rundenzahl, Bezugsfigur und Zugbeginn oder Zugende. Ablaufgrenzen bei geänderter Zugfolge und Unterbrechungen sind vor der Umsetzung zu präzisieren. Weitere Zustände bleiben offen. [D-043](DECISIONS.md#d-043--zustandsdauer-mit-zugbezug--09122026--f) | M5/M6 |
+| OQ-05 | teilweise entschieden | Nach den Laufzeiten folgt separat erfasster Waffenschaden für den Malus bei Kränkelnd. Weitere Basiseinzelwerte und Bonustypen hängen vom späteren Zustandskatalog ab. [D-044](DECISIONS.md#d-044--waffenschaden-bei-kränkelnd--09122026--f) | M6 |
 | OQ-06 | entschieden | Der jüngste Kampfbefehl lässt sich einmal rückgängig machen. Eine weitere Rücknahme ist nach einem neuen Kampfbefehl möglich. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) | M5 |
 | OQ-07 | entschieden | Der GM löst Abwarten und Bereithalten manuell aus. Bereithalten hält Aktion und Auslöser als Freitext fest. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f) | M4 |
 | OQ-08 | mittel | Was ist eine „Position“: Freitext, Raum/Zonen oder nur farbliche Battlemap-Markerzuordnung? | M3/M7 |
@@ -23,7 +23,7 @@
 | OQ-17 | entschieden | Versionierter, atomarer JSON-Import. Identische Importdaten werden pro Konto einmal angelegt. Der JSON-Export folgt später. [D-030](DECISIONS.md#d-030--versionierter-bibliotheksimport--25112026--f) | M2 |
 | OQ-18 | entschieden | Der SC-Dialog erfasst Schaden und/oder einen Zustand gegen ein Ziel. Heilung bleibt im TP-Editor. [D-040](DECISIONS.md#d-040--sc-aktion-mit-manuell-verwalteten-zuständen--08122026--f) | M5 |
 | OQ-19 | entschieden | Das private Kampfprotokoll hält das bestätigte Ergebnis und die TP-Änderung fest. Ursprüngliche Würfe und verworfene Änderungen werden nur für den Dialog verwendet. [D-038](DECISIONS.md#d-038--nsc-angriff-bestätigen-und-protokollieren--08122026--f) | M5 |
-| OQ-20 | mittel | Wie detailliert sollen Todes-/Stabilisierungszustände angezeigt werden und welche manuelle Bestätigung ist nötig? | M5/M6 |
+| OQ-20 | entschieden | Statusvorschläge anhand erfasster Werte einschließlich Konstitution. Der GM bestätigt oder korrigiert den Vorschlag. [D-045](DECISIONS.md#d-045--statusvorschläge-auf-basis-der-konstitution--09122026--f) | M5/M6 |
 
 ## Vorgehensweise
 

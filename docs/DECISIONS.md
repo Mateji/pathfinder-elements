@@ -1,6 +1,6 @@
 # DECISIONS — Entscheidungsprotokoll
 
-**Stand:** 08.12.2026 · `F` = vom Auftraggeber festgelegt; `V` = vorgeschlagene, noch zu validierende technische Umsetzung.
+**Stand:** 09.12.2026 · `F` = vom Auftraggeber festgelegt; `V` = vorgeschlagene, noch zu validierende technische Umsetzung.
 
 | ID | Status | Entscheidung | Begründung / Konsequenz |
 | --- | --- | --- | --- |
@@ -116,6 +116,22 @@ Der erste auswählbare Katalog besteht aus Erschüttert (`shaken`) und Kränkeln
 Der Auftraggeber hat die Mali auf Angriffs- und Rettungswürfe als ersten automatischen Regelschritt gewählt. Der Server leitet für Erschüttert und Kränkelnd je −2 ab und addiert die Mali der beiden gleichzeitig aktiven Zustände auf −4. Jede aktive Zustandskennung zählt einmal. Für diese Berechnungen genügen die gespeicherten Gesamtwerte. Ein im NSC-Dialog manuell gesetzter Gesamt-Angriffsbonus ersetzt den berechneten Gesamtwert.
 
 Dauer und Waffenschaden bleiben vorerst manuell. Bei Kränkelnd weist die NSC-Vorschau auf den Malus für Waffenschaden hin. Die Alternative hätte zuerst automatische Ablaufzeitpunkte eingeführt. [PF1E-Zustände](https://legacy.aonprd.com/coreRulebook/glossary.html) · [PF1E-Angaben zum Stapeln](https://legacy.aonprd.com/coreRulebook/gettingStarted.html)
+
+### D-042 · Ein Ziel je NSC-Angriffsschritt · 09.12.2026 · F
+
+Eine gespeicherte NSC-Sequenz soll je Angriffsschritt eine Zielauswahl erhalten. Mehrere Schritte dürfen dieselbe Figur treffen, verschiedene Schritte dürfen verschiedene Figuren treffen. Der GM prüft alle TP-Änderungen und bestätigt die Sequenz gemeinsam. Der Auftraggeber hat diese Erweiterung vor Gelegenheitsangriffen oder automatischer Behandlung von Tarnung, Schadensreduktion und Resistenzen gewählt. Deren Umfang bleibt offen.
+
+### D-043 · Zustandsdauer mit Zugbezug · 09.12.2026 · F
+
+Erschüttert und Kränkelnd werden bei Bestätigung sofort wirksam. Für einen befristeten Zustand wählt der GM Rundenzahl, Bezugsfigur und Zugbeginn oder Zugende. Die App berechnet den Ablauf auf der Kampfzeitachse. Der Auftraggeber hat die Eingabe als Dauer und Zugbezug gewählt. Zur Wahl standen außerdem ein direkt eingegebener Ablaufpunkt und ein manueller Ablaufhinweis. Vor der Umsetzung sind die Grenzfälle beim Wechsel der Zugfolge und bei unterbrochenen Zügen in den Akzeptanzfällen zu präzisieren.
+
+### D-044 · Waffenschaden bei Kränkelnd · 09.12.2026 · F
+
+Nach der Zeitautomatik folgt der Waffenschaden bei Kränkelnd als nächste automatische Zustandswirkung. Dazu wird der Waffenschadensanteil separat erfasst. Der Malus soll dann gezielt auf diesen Anteil wirken. Ein erweiterter Zustandskatalog und ein allgemeines Modell weiterer Einzelwerte und Bonustypen waren die anderen Optionen.
+
+### D-045 · Statusvorschläge auf Basis der Konstitution · 09.12.2026 · F
+
+Die App soll anhand erfasster Werte einschließlich Konstitution einen Status für kampfunfähige, sterbende oder tote Figuren vorschlagen. Der GM bestätigt oder korrigiert den Vorschlag. Der Auftraggeber hat diese Unterstützung zwischen einer rein manuellen Statuswahl und einer erweiterten Stabilisierungshilfe gewählt. Die Entscheidung über Stabilisierung und Tod liegt beim GM.
 
 ## Regeln für neue Entscheidungen
 

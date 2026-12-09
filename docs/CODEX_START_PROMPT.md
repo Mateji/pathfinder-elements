@@ -23,8 +23,9 @@ offenen Fragen und Roadmap. Prüfe mit git status und git log den tatsächlichen
 
 TP-Editor, SC-Aktion, NSC-Bestätigung für ein Ziel und Undo sind umgesetzt.
 Erschüttert und Kränkelnd wirken auf Angriffs- und Rettungswürfe.
-Offene Kämpfe lassen sich ausdrücklich pausieren und fortsetzen. Kläre vor
-automatischen Laufzeiten und weiteren Zustandswirkungen OQ-04 und OQ-05.
+Offene Kämpfe lassen sich ausdrücklich pausieren und fortsetzen.
+Beachte die Entscheidungen D-042 bis D-045 zu Angriffszielen, Laufzeiten,
+Waffenschaden bei Kränkelnd und Statusvorschlägen bei kritischen TP.
 Führe die Tests aus und aktualisiere die Roadmap. Arbeite auf Deutsch.
 ```
 
@@ -61,7 +62,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Weitere NSC-Sonderfälle bleiben in OQ-03 offen. Für M6 sind insbesondere die Ablaufregeln und weitere Effekte in OQ-04 und OQ-05 zu klären. Der Tracker unter `/` dient weiterhin als Demo. [Anforderungen](REQUIREMENTS.md#fr-06-zustände-und-zeitliche-effekte) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
+Für M5 ist ein Ziel je NSC-Angriffsschritt vorgesehen. Für M6 folgen Rundendauer mit Zugbezug, separat erfasster Waffenschaden bei Kränkelnd und Statusvorschläge anhand der Konstitution. Die offenen Sonderfälle stehen in den Fragen zur fachlichen Umsetzung. Der Tracker unter `/` dient weiterhin als Demo. [Entscheidungen](DECISIONS.md#d-042--ein-ziel-je-nsc-angriffsschritt--09122026--f) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
