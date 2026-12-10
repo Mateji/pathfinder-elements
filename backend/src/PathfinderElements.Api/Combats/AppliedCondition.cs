@@ -17,42 +17,68 @@ internal sealed record ExpiredConditions(Guid TargetId, ImmutableArray<AppliedCo
 
 internal static class CombatConditionCatalog
 {
-    private static readonly ImmutableArray<ConditionRule> Rules =
+    internal static ImmutableArray<string> Kinds { get; } =
     [
-        new("shaken", -2, -2, 0),
-        new("sickened", -2, -2, -2)
+        "bleed", "blinded", "broken", "confused", "cowering", "dazed",
+        "dazzled", "deafened", "energyDrained", "entangled", "exhausted", "fascinated",
+        "fatigued", "flatFooted", "frightened", "grappled", "helpless", "incorporeal",
+        "invisible", "nauseated", "panicked", "paralyzed", "petrified", "pinned",
+        "prone", "shaken", "sickened", "staggered", "stunned", "unconscious"
     ];
-
-    internal static ImmutableArray<string> Kinds { get; } = [.. Rules.Select(rule => rule.Kind)];
 
     internal static CombatConditionModifiers GetModifiers(ImmutableArray<AppliedCondition>? conditions)
     {
-        var active = conditions.GetValueOrDefault();
-        if (active.IsDefaultOrEmpty)
+        if (conditions is not { IsDefaultOrEmpty: false } active)
         {
             return default;
         }
-
-        var attackPenalty = 0;
-        var savingThrowPenalty = 0;
-        var weaponDamagePenalty = 0;
-        foreach (var rule in Rules)
+        var kinds = active.Select(entry => entry.Kind).ToHashSet();
+        var sickened = kinds.Contains("sickened") ? -2 : 0;
+        var fear = kinds.Overlaps(["shaken", "frightened", "panicked"]);
+        var attackPenalty = sickened;
+        if (fear && !kinds.Contains("panicked"))
         {
-            if (active.Any(condition => condition.Kind == rule.Kind))
-            {
-                attackPenalty += rule.AttackPenalty;
-                savingThrowPenalty += rule.SavingThrowPenalty;
-                weaponDamagePenalty += rule.WeaponDamagePenalty;
-            }
+            attackPenalty -= 2;
+        }
+        if (kinds.Contains("dazzled"))
+        {
+            attackPenalty--;
+        }
+        if (kinds.Contains("entangled"))
+        {
+            attackPenalty -= 2;
+        }
+        if (kinds.Contains("grappled") && !kinds.Contains("pinned"))
+        {
+            attackPenalty -= 2;
         }
 
-        return new CombatConditionModifiers(attackPenalty, savingThrowPenalty, weaponDamagePenalty);
+        var armorPenalty = -2 * kinds.Count(kind => kind is "blinded" or "stunned" or "cowering");
+        if (kinds.Contains("pinned"))
+        {
+            armorPenalty -= 4;
+        }
+        var losesDexterity = kinds.Overlaps(["flatFooted", "blinded", "stunned", "cowering", "pinned"]);
+        return new(attackPenalty, sickened + (fear ? -2 : 0), sickened, armorPenalty, losesDexterity,
+            kinds.Contains("prone"), kinds.Overlaps(["helpless", "unconscious", "petrified", "paralyzed"]));
     }
-
-    private sealed record ConditionRule(string Kind, int AttackPenalty, int SavingThrowPenalty, int WeaponDamagePenalty);
 }
 
-internal readonly record struct CombatConditionModifiers(int AttackPenalty, int SavingThrowPenalty, int WeaponDamagePenalty);
+internal readonly record struct CombatConditionModifiers(int AttackPenalty, int SavingThrowPenalty, int WeaponDamagePenalty,
+    int ArmorPenalty, bool LosesDexterityBonus, bool Prone, bool Helpless);
+
+internal sealed record EffectiveArmorClass(long ArmorClass, long TouchArmorClass, long FlatFootedArmorClass)
+{
+    internal static EffectiveArmorClass For(CombatantSnapshot participant)
+    {
+        var modifiers = CombatConditionCatalog.GetModifiers(participant.Conditions);
+        var statistics = participant.Statistics;
+        var normal = modifiers.LosesDexterityBonus || modifiers.Helpless || participant.Injury?.Status is "dying" or "stable"
+            ? statistics.FlatFootedArmorClass : statistics.ArmorClass;
+        return new((long)normal + modifiers.ArmorPenalty, (long)statistics.TouchArmorClass + modifiers.ArmorPenalty,
+            (long)statistics.FlatFootedArmorClass + modifiers.ArmorPenalty);
+    }
+}
 
 internal sealed record EffectiveSavingThrows(long FortitudeSave, long ReflexSave, long WillSave, int ConditionPenalty)
 {

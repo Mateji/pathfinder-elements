@@ -64,9 +64,20 @@ internal sealed record NpcAttackPreview(Guid AttackerId, Guid? TargetId, string 
     private static NpcAttackStepPreview RollAttack(AttackDefinition attack, CombatantSnapshot target, int attackIndex,
         NpcAttackDie rollDie, NpcAttackAdjustment? adjustment, CombatConditionModifiers modifiers)
     {
-        var defense = target.Statistics;
+        var defense = EffectiveArmorClass.For(target);
+        var targetModifiers = CombatConditionCatalog.GetModifiers(target.Conditions);
         var armorClass = attack.TargetsTouchArmorClass ? defense.TouchArmorClass : defense.ArmorClass;
-        var bonus = adjustment?.AttackBonus is int manualBonus ? manualBonus : (long)attack.AttackBonus + modifiers.AttackPenalty;
+        var melee = attack.Mode == AttackMode.Melee;
+        if (targetModifiers.Prone)
+        {
+            armorClass += melee ? -4 : 4;
+        }
+        var situationalBonus = melee && modifiers.Prone ? -4 : 0;
+        if (melee && !targetModifiers.Prone && (targetModifiers.Helpless || target.Injury?.Status is "dying" or "stable"))
+        {
+            situationalBonus += 4;
+        }
+        var bonus = adjustment?.AttackBonus is int manualBonus ? manualBonus : (long)attack.AttackBonus + modifiers.AttackPenalty + situationalBonus;
         var die = adjustment?.AttackDie ?? rollDie(attackIndex, AttackRollIndex, 20);
         var attackRoll = RollAgainstArmorClass(die, bonus, armorClass);
         AttackRoll? confirmation = null;
@@ -101,7 +112,7 @@ internal sealed record NpcAttackPreview(Guid AttackerId, Guid? TargetId, string 
             Math.Max(0, damageTotal), nonlethalMinimum, manualPenalty);
     }
 
-    private static AttackRoll RollAgainstArmorClass(int die, long bonus, int armorClass)
+    private static AttackRoll RollAgainstArmorClass(int die, long bonus, long armorClass)
     {
         var total = die + bonus;
         return new AttackRoll(die, total, die == 20 || (die != 1 && total >= armorClass));
@@ -132,7 +143,7 @@ internal sealed record NpcAttackAdjustment([property: JsonRequired] int AttackIn
 
 internal sealed record AttackRoll(int Die, long Total, bool Hits);
 
-internal sealed record NpcAttackStepPreview(Guid TargetId, string Name, string? Notes, long AttackBonus, int ArmorClass, bool TargetsTouchArmorClass,
+internal sealed record NpcAttackStepPreview(Guid TargetId, string Name, string? Notes, long AttackBonus, long ArmorClass, bool TargetsTouchArmorClass,
     AttackRoll Roll, AttackRoll? Confirmation, string Outcome, ImmutableArray<NpcAttackDamagePreview> Damage,
     long DamageTotal, bool NonlethalMinimum, int ManualWeaponDamagePenalty);
 

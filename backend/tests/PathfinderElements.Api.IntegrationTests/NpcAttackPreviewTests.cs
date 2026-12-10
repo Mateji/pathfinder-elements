@@ -149,6 +149,32 @@ public sealed class NpcAttackPreviewTests
             (saves.FortitudeSave, saves.ReflexSave, saves.WillSave, saves.ConditionPenalty));
     }
 
+    [Fact]
+    public void UsesAttackModeAndCountsOverlappingConditionsOnce()
+    {
+        var ranged = Bite with { Mode = AttackMode.Ranged, TargetsTouchArmorClass = true };
+        var (attacker, target, sequence) = CreateSequence([Bite, ranged], TargetStatistics);
+        attacker = attacker with { Conditions = [new("shaken"), new("frightened"), new("dazzled"), new("prone")] };
+        target = target with { Conditions = [new("prone"), new("stunned"), new("helpless")] };
+        var preview = NpcAttackPreview.Roll(attacker, target, sequence, (_, _, _) => 10);
+        Assert.Equal(-3, preview.ConditionAttackPenalty);
+        Assert.Equal(Bite.AttackBonus - 7, preview.Attacks[0].AttackBonus);
+        Assert.Equal(Bite.AttackBonus - 3, preview.Attacks[1].AttackBonus);
+        Assert.Equal(TargetStatistics.FlatFootedArmorClass - 2 - 4, preview.Attacks[0].ArmorClass);
+        Assert.Equal(TargetStatistics.TouchArmorClass - 2 + 4, preview.Attacks[1].ArmorClass);
+        Assert.Equal(-2, EffectiveSavingThrows.For(attacker).ConditionPenalty);
+    }
+
+    [Fact]
+    public void EquipmentAndManualMarkersDoNotChangeCombatTotals()
+    {
+        var modifiers = CombatConditionCatalog.GetModifiers([new("broken"), new("fascinated"), new("bleed")]);
+        Assert.Equal(default(CombatConditionModifiers), modifiers);
+        var restrained = CombatConditionCatalog.GetModifiers([new("grappled"), new("pinned"), new("entangled")]);
+        Assert.Equal(-2, restrained.AttackPenalty);
+        Assert.Equal(-4, restrained.ArmorPenalty);
+    }
+
     private static NpcAttackPreview Preview(AttackDefinition[] attacks, int[] dice, CombatStatistics defense)
     {
         var (attacker, target, sequence) = CreateSequence(attacks, defense);

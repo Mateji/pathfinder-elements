@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, inject, type OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, type NgModel } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { checkSessionOnReturn } from '../api/session-on-return';
 import { I18nService } from '../i18n/i18n.service';
-import type { ClosedCombatStatus, CombatTurnChange, ConditionBoundary, HitPointOperation } from './combat-api';
+import type { ClosedCombatStatus, CombatantSnapshot, CombatTurnChange, ConditionBoundary, HitPointOperation } from './combat-api';
 import { InjuryEditor } from './injury-editor';
 import { CombatLog } from './combat-log';
 import { CombatStore } from './combat-store';
@@ -43,7 +43,11 @@ export class CombatPage implements OnInit {
     readonly combatantNames = computed(() => new Map(this.store.combat()?.participants.map((participant) =>
         [participant.id, `#${participant.number} ${participant.name}`])));
     readonly maximumConditionRounds = computed(() => 2147483647 - (this.store.combat()?.turn?.round ?? 0));
-    readonly conditionKinds = computed(() => this.store.combat()?.conditionKinds ?? []);
+    readonly conditionKinds = computed(() => {
+        const labels = this.i18n.messages().combats.conditions.names;
+        return [...this.store.combat()?.conditionKinds ?? []].sort((first, second) =>
+            (labels[first] ?? first).localeCompare(labels[second] ?? second, this.i18n.language()));
+    });
     readonly validHitPoints = computed(() => {
         const amount = this.hpAmount();
         const target = this.store.combat()?.participants.find((participant) => participant.id === this.hpTarget());
@@ -205,6 +209,16 @@ export class CombatPage implements OnInit {
 
     async changeTurn(change: CombatTurnChange): Promise<void> {
         await this.store.changeTurn(change);
+    }
+
+    hasCondition(participant: CombatantSnapshot, kind: string): boolean {
+        return participant.conditions?.some(condition => condition.kind === kind) ?? false;
+    }
+
+    async addCondition(combatantId: string, select: NgModel): Promise<void> {
+        if (await this.store.changeTurn({ action: 'applyCondition', combatantId, condition: select.value })) {
+            select.reset('');
+        }
     }
 
     editHitPoints(combatantId: string): void {

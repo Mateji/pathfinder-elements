@@ -8,6 +8,15 @@
 <dialog #attackDialog aria-labelledby="npc-attack-title" (cancel)="confirming() && $event.preventDefault()">
     <h2 id="npc-attack-title">{{ preview.title }}</h2>
     <p>{{ m.turn.active }} · #{{ actor().number }} {{ actor().name }}</p>
+    @if (affectedFigures().length) {
+        <p>{{ m.conditions.manual }}</p>
+        @for (figure of affectedFigures(); track figure.id) {
+            <p>#{{ figure.number }} {{ figure.name }}
+                @if (figure.injury && figure.injury.status !== 'none') { · {{ m.injury.names[figure.injury.status] }} }
+                @for (condition of figure.conditions; track condition.kind) { · {{ m.conditions.names[condition.kind] ?? condition.kind }} }
+            </p>
+        }
+    }
     @let feedback = store.feedback();
     @if (feedback) {
         <p role="alert" class="library-feedback failure">{{ m[feedback] }}</p>

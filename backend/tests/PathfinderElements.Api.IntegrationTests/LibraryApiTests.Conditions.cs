@@ -38,7 +38,11 @@ public sealed partial class LibraryApiTests
         }, csrf, GetTag(started));
         confirmed.EnsureSuccessStatusCode();
         var initial = await confirmed.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(new[] { "shaken", "sickened" }, initial.GetProperty("conditionKinds").EnumerateArray().Select(entry => entry.GetString()!));
+        var kinds = initial.GetProperty("conditionKinds").EnumerateArray().Select(entry => entry.GetString()).ToHashSet();
+        Assert.Equal(30, kinds.Count);
+        Assert.Contains("stunned", kinds);
+        Assert.Contains("broken", kinds);
+        Assert.DoesNotContain("dead", kinds);
         var command = new { requestId = Guid.NewGuid(), action = "playerAction", combatantId = target, condition = "shaken", amount = 8 };
         var tag = GetTag(confirmed);
         using var invalid = await SendAsync(client, HttpMethod.Post, commandUrl, command with { condition = "unsupported" }, csrf, tag);
@@ -93,6 +97,49 @@ public sealed partial class LibraryApiTests
         var affected = (await conditionOnly.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("participants")[1];
         Assert.Equal("sickened", Assert.Single(affected.GetProperty("conditions").EnumerateArray()).GetProperty("kind").GetString());
         Assert.Equal((2, 3), (affected.GetProperty("currentHitPoints").GetInt32(), affected.GetProperty("temporaryHitPoints").GetInt32()));
+    }
+
+    [PostgreSqlFact]
+    public async Task GmCanApplyAConditionToTheActiveFigureAndUndoTheArmorChange()
+    {
+        await using var factory = new LibraryApiFactory();
+        var (owner, _) = await SeedUsersAsync(factory);
+        using var client = CreateClient(factory);
+        var csrf = await SignInAsync(client, owner.UserName!);
+        var (_, character, _) = await CreateTemplateAsync(client, "/api/characters", "Scout", csrf);
+        var (path, prepared) = await CreateEncounterAsync(client, "Am Tor", csrf);
+        prepared = await AddAsync(client, path, new { kind = "characters", templateId = character.Id }, prepared.Tag, csrf);
+        using var started = await SendAsync(client, HttpMethod.Post, $"{path}/combats", new { requestId = Guid.NewGuid() }, csrf, prepared.Tag);
+        var combat = await ReadCombatAsync(started);
+        var target = combat.Participants[0];
+        var combatPath = $"/api/combats/{combat.Id}";
+        var commandUrl = $"{combatPath}/turn-commands";
+        using var confirmed = await SendAsync(client, HttpMethod.Put, $"{combatPath}/initiative", new
+        {
+            requestId = Guid.NewGuid(), characters = new[] { new { combatantId = target.Id, result = 20 } }
+        }, csrf, GetTag(started));
+        var tag = GetTag(confirmed);
+        var command = new { requestId = Guid.NewGuid(), action = "applyCondition", combatantId = target.Id, condition = "stunned" };
+        using var rejected = await SendAsync(client, HttpMethod.Post, commandUrl, command with { condition = "dead" }, csrf, tag);
+        Assert.Equal(HttpStatusCode.Conflict, rejected.StatusCode);
+        using var applied = await SendAsync(client, HttpMethod.Post, commandUrl, command, csrf, tag);
+        applied.EnsureSuccessStatusCode();
+        using var replayed = await SendAsync(client, HttpMethod.Post, commandUrl, command, csrf, tag);
+        Assert.Equal(GetTag(applied), GetTag(replayed));
+        var saved = await client.GetFromJsonAsync<JsonElement>(combatPath);
+        Assert.Equal(Statistics.FlatFootedArmorClass - 2, saved.GetProperty("effectiveArmorClass")
+            .GetProperty(target.Id.ToString()).GetProperty("armorClass").GetInt64());
+        var log = await client.GetFromJsonAsync<JsonElement>($"{combatPath}/log");
+        var entry = Assert.Single(log.GetProperty("entries").EnumerateArray());
+        Assert.Equal("applyCondition", entry.GetProperty("action").GetString());
+        using var undo = await SendAsync(client, HttpMethod.Post, commandUrl, new
+        {
+            requestId = Guid.NewGuid(), action = "undo", undoSequence = entry.GetProperty("sequence").GetString()
+        }, csrf, GetTag(applied));
+        undo.EnsureSuccessStatusCode();
+        var restored = await undo.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(Statistics.ArmorClass, restored.GetProperty("effectiveArmorClass")
+            .GetProperty(target.Id.ToString()).GetProperty("armorClass").GetInt64());
     }
 
     [PostgreSqlFact]

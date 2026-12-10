@@ -194,23 +194,11 @@ internal sealed class Combat
         CombatConditionChange? condition = null;
         if (kind is not null)
         {
-            var conditions = participant.Conditions ?? [];
-            if (!CombatConditionCatalog.Kinds.Contains(kind) || conditions.Any(entry => entry.Kind == kind))
+            condition = AddCondition(participant, kind, duration, turn.Round);
+            if (condition is null)
             {
                 return null;
             }
-            ConditionExpiry? expiry = null;
-            if (duration is not null)
-            {
-                if (duration.Rounds < 1 || duration.Rounds > int.MaxValue - turn.Round ||
-                    duration.Boundary is not ("turnStart" or "turnEnd") ||
-                    !Participants.Any(entry => entry.Id == duration.CombatantId))
-                {
-                    return null;
-                }
-                expiry = new ConditionExpiry(turn.Round + duration.Rounds, duration.CombatantId, duration.Boundary);
-            }
-            condition = new CombatConditionChange(kind, participant.Conditions, conditions.Add(new AppliedCondition(kind, expiry)));
             updated = updated with { Conditions = condition.After };
         }
 
@@ -229,6 +217,41 @@ internal sealed class Combat
         ReplaceParticipant(participant, updated);
         var action = condition is null ? CombatTurnAction.PlayerDamage : CombatTurnAction.PlayerAction;
         return new CombatTurnCommand(Id, requestId, action, executedAt, turn, turn, target, null, null, hitPoints, condition: condition);
+    }
+
+    internal CombatTurnCommand? ApplyCondition(Guid requestId, DateTimeOffset executedAt, Guid target, string kind,
+        ConditionDuration? duration)
+    {
+        var participant = Participants.FirstOrDefault(entry => entry.Id == target);
+        if (Status != CombatStatus.Active || TurnState is not { } turn || participant is null ||
+            AddCondition(participant, kind, duration, turn.Round) is not { } change)
+        {
+            return null;
+        }
+        ReplaceParticipant(participant, participant with { Conditions = change.After });
+        return new CombatTurnCommand(Id, requestId, CombatTurnAction.ApplyCondition, executedAt, turn, turn, target,
+            null, null, condition: change);
+    }
+
+    private CombatConditionChange? AddCondition(CombatantSnapshot participant, string kind, ConditionDuration? duration, int round)
+    {
+        var conditions = participant.Conditions ?? [];
+        if (!CombatConditionCatalog.Kinds.Contains(kind) || conditions.Any(entry => entry.Kind == kind))
+        {
+            return null;
+        }
+        ConditionExpiry? expiry = null;
+        if (duration is not null)
+        {
+            if (duration.Rounds < 1 || duration.Rounds > int.MaxValue - round ||
+                duration.Boundary is not ("turnStart" or "turnEnd") ||
+                !Participants.Any(entry => entry.Id == duration.CombatantId))
+            {
+                return null;
+            }
+            expiry = new ConditionExpiry(round + duration.Rounds, duration.CombatantId, duration.Boundary);
+        }
+        return new CombatConditionChange(kind, participant.Conditions, conditions.Add(new AppliedCondition(kind, expiry)));
     }
 
     internal CombatTurnCommand? ConfirmInjury(Guid requestId, DateTimeOffset executedAt, Guid target, InjuryAssessment assessment)

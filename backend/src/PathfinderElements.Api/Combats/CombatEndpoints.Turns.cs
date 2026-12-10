@@ -88,6 +88,10 @@ internal static partial class CombatEndpoints
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["command"] = [code] });
             }
         }
+        else if (action == CombatTurnAction.ApplyCondition)
+        {
+            command = combat.ApplyCondition(request.RequestId, UtcNow(), request.CombatantId!.Value, request.Condition!, request.ConditionDuration);
+        }
         else if (action == CombatTurnAction.Injury)
         {
             command = combat.ConfirmInjury(request.RequestId, UtcNow(), request.CombatantId!.Value, request.Injury!);
@@ -118,11 +122,11 @@ internal static partial class CombatEndpoints
         {
             return null;
         }
-        if (request.Action is not ("removeCondition" or "playerAction") && request.Condition is not null)
+        if (request.Action is not ("removeCondition" or "playerAction" or "applyCondition") && request.Condition is not null)
         {
             return null;
         }
-        if (request.Action != "playerAction" && request.ConditionDuration is not null)
+        if (request.Action is not ("playerAction" or "applyCondition") && request.ConditionDuration is not null)
         {
             return null;
         }
@@ -164,6 +168,8 @@ internal static partial class CombatEndpoints
         {
             "injury" when request.CombatantId is Guid target && target != Guid.Empty && request.Order is null
                 && request.Injury is not null => CombatTurnAction.Injury,
+            "applyCondition" when request.CombatantId is Guid target && target != Guid.Empty && request.Order is null
+                && request.Condition is { Length: > 0 and <= 64 } => CombatTurnAction.ApplyCondition,
             "removeCondition" when request.CombatantId is Guid target && target != Guid.Empty && request.Order is null
                 && request.Condition is { Length: > 0 and <= 64 } => CombatTurnAction.RemoveCondition,
             "undo" when request.CombatantId is null && request.Order is null && undoSequence is not null =>

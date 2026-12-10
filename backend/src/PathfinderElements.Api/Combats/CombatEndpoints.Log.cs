@@ -102,6 +102,7 @@ internal static partial class CombatEndpoints
     {
         return action switch
         {
+            CombatTurnAction.ApplyCondition => "applyCondition",
             CombatTurnAction.Injury => "injury",
             CombatTurnAction.HitPoints => "hitPoints",
             CombatTurnAction.PlayerDamage => "playerDamage",

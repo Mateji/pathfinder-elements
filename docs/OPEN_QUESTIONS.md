@@ -1,14 +1,14 @@
 # OPEN QUESTIONS — Vor fachlicher Umsetzung zu klären
 
-**Stand:** 09.12.2026. Fragen werden vor dem jeweils betroffenen Umsetzungsschritt geklärt.
+**Stand:** 10.12.2026. Fragen werden vor dem jeweils betroffenen Umsetzungsschritt geklärt.
 
 | ID | Priorität | Frage / Entscheidung | Betroffener Meilenstein |
 | --- | --- | --- | --- |
 | OQ-01 | entschieden | Name und maximale TP können je Teilnehmer lokal gesetzt werden. Feldweise Vererbung und Anzeige späterer Änderungen am betroffenen Feld. [D-032](DECISIONS.md#d-032--lokale-teilnehmerwerte-in-vorbereiteten-encountern--02122026--f) | M2/M3 |
 | OQ-02 | entschieden | Archivierte Vorlagen bleiben in vorbereiteten Encountern nutzbar. Endgültiges Löschen setzt voraus, dass keine Verweise aus vorbereiteten Encountern bestehen. [D-028](DECISIONS.md#d-028--archivieren-und-löschen-von-bibliotheksvorlagen--25112026--f) | M2/M3 |
 | OQ-03 | teilweise entschieden | Ein Ziel je Angriffsschritt mit gemeinsamer Prüfung aller TP-Änderungen und Bestätigung der Sequenz ist umgesetzt. Der Automatisierungsumfang von Gelegenheitsangriffen, Tarnung, Schadensreduktion und Resistenzen bleibt offen. [D-042](DECISIONS.md#d-042--ein-ziel-je-nsc-angriffsschritt--09122026--f) | M5 |
-| OQ-04 | teilweise entschieden | Erschüttert und Kränkelnd wirken bei Bestätigung sofort und können anhand von Rundenzahl und Zugbezug automatisch auslaufen. Der Ablauf folgt der Bezugsfigur und prüft beim Anspringen die tatsächlich erreichten Grenzen. Weitere Zustände bleiben offen. [D-043](DECISIONS.md#d-043--zustandsdauer-mit-zugbezug--09122026--f) · [D-046](DECISIONS.md#d-046--erreichte-zuggrenzen-für-den-zustandsablauf--09122026--f) | M5/M6 |
-| OQ-05 | teilweise entschieden | Der Malus bei Kränkelnd kann anhand des separat gekennzeichneten Waffenschadensanteils berechnet werden. Weitere Basiseinzelwerte und Bonustypen hängen vom späteren Zustandskatalog ab. [D-044](DECISIONS.md#d-044--waffenschaden-bei-kränkelnd--09122026--f) | M6 |
+| OQ-04 | teilweise entschieden | Erschüttert und Kränkelnd wirken bei Bestätigung sofort und können anhand von Rundenzahl und Zugbezug automatisch auslaufen. Der Ablauf folgt der Bezugsfigur und prüft beim Anspringen die tatsächlich erreichten Grenzen. Der Katalog umfasst seit 10.12.2026 alle Grundregelwerkszustände. Die Grenzen der automatischen Berechnung stehen im [Domänenmodell](DOMAIN_MODEL.md#zustandskatalog-des-grundregelwerks). [D-043](DECISIONS.md#d-043--zustandsdauer-mit-zugbezug--09122026--f) · [D-046](DECISIONS.md#d-046--erreichte-zuggrenzen-für-den-zustandsablauf--09122026--f) | M5/M6 |
+| OQ-05 | teilweise entschieden | Der Malus bei Kränkelnd kann anhand des separat gekennzeichneten Waffenschadensanteils berechnet werden. Für weitere Automatik bleiben aufgeschlüsselte Attributs-, RK- und Ausrüstungswerte offen. [D-044](DECISIONS.md#d-044--waffenschaden-bei-kränkelnd--09122026--f) | M6 |
 | OQ-06 | entschieden | Der jüngste Kampfbefehl lässt sich einmal rückgängig machen. Eine weitere Rücknahme ist nach einem neuen Kampfbefehl möglich. [D-039](DECISIONS.md#d-039--jüngsten-kampfbefehl-rückgängig-machen--08122026--f) | M5 |
 | OQ-07 | entschieden | Der GM löst Abwarten und Bereithalten manuell aus. Bereithalten hält Aktion und Auslöser als Freitext fest. [D-036](DECISIONS.md#d-036--abwarten-und-bereithalten-auslösen--02122026--f) | M4 |
 | OQ-08 | mittel | Was ist eine „Position“: Freitext, Raum/Zonen oder nur farbliche Battlemap-Markerzuordnung? | M3/M7 |

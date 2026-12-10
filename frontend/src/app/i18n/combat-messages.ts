@@ -1,4 +1,27 @@
-const englishConditionNames: Readonly<Partial<Record<string, string>>> = { shaken: 'Shaken', sickened: 'Sickened' };
+const englishConditionNames: Readonly<Partial<Record<string, string>>> = {
+    bleed: 'Bleed', blinded: 'Blinded', broken: 'Broken (equipment)',
+    confused: 'Confused', cowering: 'Cowering', dazed: 'Dazed',
+    dazzled: 'Dazzled', deafened: 'Deafened', energyDrained: 'Energy drained',
+    entangled: 'Entangled', exhausted: 'Exhausted', fascinated: 'Fascinated',
+    fatigued: 'Fatigued', flatFooted: 'Flat-footed', frightened: 'Frightened',
+    grappled: 'Grappled', helpless: 'Helpless', incorporeal: 'Incorporeal',
+    invisible: 'Invisible', nauseated: 'Nauseated', panicked: 'Panicked',
+    paralyzed: 'Paralyzed', petrified: 'Petrified', pinned: 'Pinned',
+    prone: 'Prone', shaken: 'Shaken', sickened: 'Sickened',
+    staggered: 'Staggered', stunned: 'Stunned', unconscious: 'Unconscious',
+};
+const germanConditionNames: typeof englishConditionNames = {
+    bleed: 'Blutung', blinded: 'Blind', broken: 'Beschädigt (Ausrüstung)',
+    confused: 'Verwirrt', cowering: 'Kauernd', dazed: 'Benommen',
+    dazzled: 'Geblendet', deafened: 'Taub', energyDrained: 'Lebenskraftverlust',
+    entangled: 'Verstrickt', exhausted: 'Entkräftet', fascinated: 'Fasziniert',
+    fatigued: 'Erschöpft', flatFooted: 'Auf dem falschen Fuß erwischt', frightened: 'Verängstigt',
+    grappled: 'Ringend', helpless: 'Hilflos', incorporeal: 'Körperlos',
+    invisible: 'Unsichtbar', nauseated: 'Übelkeit', panicked: 'In Panik',
+    paralyzed: 'Gelähmt', petrified: 'Versteinert', pinned: 'Im Haltegriff',
+    prone: 'Liegend', shaken: 'Erschüttert', sickened: 'Kränkelnd',
+    staggered: 'Wankend', stunned: 'Betäubt', unconscious: 'Bewusstlos',
+};
 
 const english = {
     startTitle: 'Prepare combat start',
@@ -39,7 +62,7 @@ const english = {
         amount: 'Damage reported by the player', confirm: 'Confirm action'
     },
     conditions: {
-        title: 'Conditions', select: 'Condition', none: 'No condition', names: englishConditionNames,
+        add: 'Add condition', manual: 'Check action limits, ability changes, touch AC without Dexterity, and effects that depend on sight or equipment.', title: 'Conditions', select: 'Condition', none: 'No condition', names: englishConditionNames,
         manualHelp: 'Leave damage blank for a condition-only action. Leave duration blank to remove the condition manually.',
         rounds: 'Duration in rounds (optional)', reference: 'Reference combatant', boundary: 'Expiry point',
         boundaries: { turnStart: 'Start of turn', turnEnd: 'End of turn' },
@@ -93,7 +116,7 @@ const english = {
         undoneSequence: (sequence: string) => `Restored the state before action #${sequence}.`,
         actions: {
             injury: 'Injury status confirmed', hitPoints: 'HP changed', playerDamage: 'PC attack', playerAction: 'PC action', npcAttack: 'NPC attack confirmed', undo: 'Action undone',
-            removeCondition: 'Condition removed',
+            applyCondition: 'Condition applied', removeCondition: 'Condition removed',
             pause: 'Combat paused', resume: 'Combat resumed',
             next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
             delay: 'Delayed', ready: 'Action readied', resumeDelay: 'Delay ended', triggerReady: 'Readied action triggered'
@@ -180,7 +203,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             amount: 'Vom Spieler gemeldeter Schaden', confirm: 'Aktion bestätigen'
         },
         conditions: {
-            title: 'Zustände', select: 'Zustand', none: 'Kein Zustand', names: { shaken: 'Erschüttert', sickened: 'Kränkelnd' },
+            add: 'Zustand hinzufügen', manual: 'Aktionsgrenzen, Attributsänderungen, Berührungs-RK ohne GE und Effekte durch Sicht oder Ausrüstung manuell prüfen.', title: 'Zustände', select: 'Zustand', none: 'Kein Zustand', names: germanConditionNames,
             manualHelp: 'Bei einer reinen Zustandsaktion kann das Schadensfeld leer bleiben. Für manuelles Entfernen lass die Dauer leer.',
             rounds: 'Dauer in Runden (optional)', reference: 'Bezugsfigur', boundary: 'Ablaufzeitpunkt',
             boundaries: { turnStart: 'Zugbeginn', turnEnd: 'Zugende' },
@@ -234,7 +257,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             undoneSequence: (sequence) => `Stand vor Aktion #${sequence} wiederhergestellt.`,
             actions: {
                 injury: 'Verletzungsstatus bestätigt', hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', playerAction: 'SC-Aktion', npcAttack: 'NSC-Angriff bestätigt', undo: 'Aktion rückgängig gemacht',
-                removeCondition: 'Zustand entfernt',
+                applyCondition: 'Zustand hinzugefügt', removeCondition: 'Zustand entfernt',
                 pause: 'Kampf pausiert', resume: 'Kampf fortgesetzt',
                 next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',
                 delay: 'Abgewartet', ready: 'Aktion bereitgehalten', resumeDelay: 'Abwarten beendet', triggerReady: 'Bereitgehaltene Aktion ausgelöst'

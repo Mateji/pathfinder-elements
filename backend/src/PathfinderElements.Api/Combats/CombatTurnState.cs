@@ -175,5 +175,6 @@ internal enum CombatTurnAction
     PlayerAction,
     Pause,
     Resume,
-    Injury
+    Injury,
+    ApplyCondition
 }

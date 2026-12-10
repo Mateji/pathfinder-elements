@@ -62,6 +62,7 @@ export interface CombatDetail extends CombatSummary {
     sourceEncounterId: string;
     participants: CombatantSnapshot[];
     conditionKinds?: string[];
+    effectiveArmorClass?: Record<string, Pick<CombatStatistics, 'armorClass' | 'touchArmorClass' | 'flatFootedArmorClass'>>;
     effectiveSavingThrows?: Record<string, EffectiveSavingThrows>;
     initiative: CombatInitiative | null;
     turn: CombatTurn | null;
@@ -113,6 +114,7 @@ export type CombatTurnChange =
     | { action: 'hitPoints'; combatantId: string; operation: HitPointOperation; amount: number }
     | { action: 'playerDamage'; combatantId: string; amount: number }
     | { action: 'playerAction'; combatantId: string; condition: string; amount?: number; conditionDuration?: ConditionDuration }
+    | { action: 'applyCondition'; combatantId: string; condition: string; conditionDuration?: ConditionDuration }
     | { action: 'removeCondition'; combatantId: string; condition: string }
     | { action: 'npcAttack'; confirmationToken: string }
     | { action: 'undo'; undoSequence: string }

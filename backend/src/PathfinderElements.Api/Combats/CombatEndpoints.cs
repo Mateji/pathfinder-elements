@@ -42,7 +42,8 @@ internal static partial class CombatEndpoints
             : null;
         var savingThrows = combat.Participants.ToDictionary(participant => participant.Id, EffectiveSavingThrows.For);
         var detail = new CombatResponse(combat.Id, combat.SourceEncounterId, combat.Name, combat.Status,
-            combat.StartedAt, combat.ClosedAt, combat.Participants, initiative, turn, CombatConditionCatalog.Kinds, savingThrows);
+            combat.StartedAt, combat.ClosedAt, combat.Participants, initiative, turn, CombatConditionCatalog.Kinds, savingThrows,
+            combat.Participants.ToDictionary(participant => participant.Id, EffectiveArmorClass.For));
         return created
             ? Results.CreatedAtRoute(DetailRoute, new { id = combat.Id }, detail)
             : Results.Ok(detail);
@@ -210,7 +211,8 @@ internal static partial class CombatEndpoints
 
     private sealed record CombatResponse(Guid Id, Guid SourceEncounterId, string Name, CombatStatus Status,
         DateTimeOffset StartedAt, DateTimeOffset? ClosedAt, IReadOnlyList<CombatantSnapshot> Participants, InitiativeResponse? Initiative,
-        TurnResponse? Turn, ImmutableArray<string> ConditionKinds, IReadOnlyDictionary<Guid, EffectiveSavingThrows> EffectiveSavingThrows);
+        TurnResponse? Turn, ImmutableArray<string> ConditionKinds, IReadOnlyDictionary<Guid, EffectiveSavingThrows> EffectiveSavingThrows,
+        IReadOnlyDictionary<Guid, EffectiveArmorClass> EffectiveArmorClass);
 
     private sealed record InitiativeResponse(IReadOnlyList<InitiativeEntry> NpcRolls, DateTimeOffset? ConfirmedAt,
         IReadOnlyList<InitiativeEntry>? Order);

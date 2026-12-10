@@ -130,9 +130,21 @@ Der Server prüft unter der Kampfsperre, ob die übergebene Sequenz der jüngste
 
 `CombatantSnapshot.Conditions` speichert angewandte Zustände anhand ihrer stabilen `kind`-Kennung. Ein fehlendes, leeres oder auf `null` gesetztes Feld entspricht einer Figur ohne gespeicherte Zustände. Die Daten gehören zur Kampf-Instanz und nutzen ihr vorhandenes JSONB-Feld. Beim Entfernen speichert der Befehl den vorherigen und den neuen Zustandssatz. Undo kann den vollständigen vorherigen Zustandssatz wiederherstellen und protokolliert die Umkehrung. [HTTP-Vertrag](../backend/README.md#gespeicherten-kampfzustand-entfernen)
 
-Eine bestätigte SC-Aktion kann den Zustandssatz um `shaken` oder `sickened` und zugleich die TP derselben Figur ändern. Der Befehl speichert beide vorherigen und neuen Datenstände gemeinsam. Undo stellt bei diesem Befehl beide Änderungen gemeinsam wieder her. Die manuell verwalteten Einträge halten fest, welche Zustände aktiv sind. [D-040](DECISIONS.md#d-040--sc-aktion-mit-manuell-verwalteten-zuständen--08122026--f)
+Eine bestätigte SC-Aktion kann den Zustandssatz um einen Eintrag aus `conditionKinds` und zugleich die TP derselben Figur ändern. Der Befehl speichert beide vorherigen und neuen Datenstände gemeinsam. Undo stellt bei diesem Befehl beide Änderungen gemeinsam wieder her. Die manuell verwalteten Einträge halten fest, welche Zustände aktiv sind. [D-040](DECISIONS.md#d-040--sc-aktion-mit-manuell-verwalteten-zuständen--08122026--f)
 
 Ein befristeter Zustand speichert zusätzlich `expiry` mit der frühesten Runde, stabiler ID der Bezugsfigur und Zugbeginn oder Zugende. Die Anwendung berechnet die früheste Runde einmal aus der aktuellen Runde plus Rundenzahl. Die Zugsteuerung meldet die tatsächlich erreichten Grenzen. Ein Zugbefehl, der einen oder mehrere Zustände beendet, speichert je Ziel die vorherigen und neuen Zustandssätze atomar im Protokoll. Undo stellt die Zustandssätze zusammen mit dem vorherigen Zug wieder her. Aus Bestandsdaten ohne `expiry` werden weiterhin manuell verwaltete Zustände. [D-046](DECISIONS.md#d-046--erreichte-zuggrenzen-für-den-zustandsablauf--09122026--f)
+
+### Zustandskatalog des Grundregelwerks
+
+Der GM kann in den Details jedes Teilnehmers einen Zustand hinzufügen. 29 Kennungen betreffen Figuren. `broken` vermerkt beschädigte Ausrüstung bei ihrem Träger. Die vier Verletzungsstatus `disabled`, `dying`, `stable` und `dead` gehören zur bestätigten Einzelentscheidung unter `injury`. Quelle sind die [PF1E-Zustände](https://legacy.aonprd.com/coreRulebook/glossary.html#conditions).
+
+| Einfluss auf gespeicherte Kampfwerte | Umsetzung |
+| --- | --- |
+| Furcht und Kränkelnd | Erschüttert oder Verängstigt ergibt −2 auf Angriff und Rettungswürfe. In Panik ergibt −2 auf Rettungswürfe. Bei mehreren Furchtmarkierungen gilt die höchste Stufe einmal. Kränkelnd wirkt zusätzlich auf Angriff, Rettungswürfe und gekennzeichneten Waffenschaden. |
+| Weitere Angriffsmali | Geblendet −1, Verstrickt −2, Ringend −2 auf die modellierten regulären Angriffe. Im Haltegriff ersetzt Ringend. Liegend ergibt −4 auf Nahkampfangriffe. Der korrigierte Gesamtbonus gilt auch für die Kritbestätigung. |
+| Verteidigung | Auf dem falschen Fuß, Blind, Betäubt, Kauernd und Im Haltegriff verwenden als normale RK den gespeicherten Wert auf dem falschen Fuß. Blind, Betäubt und Kauernd ergeben jeweils weitere −2, Im Haltegriff −4 auf die RK-Varianten. Bei einem liegenden Ziel gilt pro Angriffsschritt −4 RK gegen Nahkampf und +4 gegen Fernkampf. |
+| Hilflose Ziele | Bei Hilflos, Bewusstlos, Gelähmt, Versteinert oder bestätigt Sterbend/Stabil verwendet die Vorschau die RK auf dem falschen Fuß als Ausgangswert. Der Nahkampfbonus von +4 wird bei einem zugleich liegenden Ziel bereits durch dessen RK-Malus berücksichtigt. Den genauen GE-Ersatzwert prüft der GM. |
+| Manuelle Auswirkungen | Aktionsverbote, Bewegung, modifizierte Attribute, negative Stufen, individuelle Blutungsmengen, Sicht und Verfehlchance, Schadensquellen, betroffene Ausrüstung sowie die Berührungs-RK bei entzogenem GE-Bonus erfordern Einzelangaben oder Entscheidungen. Der Tracker kennt drei RK-Gesamtwerte. Bereits gewürfelte Initiative bleibt auch bei späterer Taubheit erhalten. |
 
 ### Wirksame Angriffswerte und Rettungswürfe
 

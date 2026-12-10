@@ -58,6 +58,10 @@ export class NpcAttackPreviewDialog {
         const targetIds = this.targetIds();
         return targetIds.length && targetIds.every((targetId) => targetId === targetIds[0]) ? targetIds[0] : '';
     });
+    readonly affectedFigures = computed(() => this.participants().filter(figure =>
+        (figure.id === this.actor().id || this.targetIds().includes(figure.id)) &&
+        (figure.conditions?.length || (figure.injury && figure.injury.status !== 'none'))));
+
     readonly validTargets = computed(() => this.targetIds().length > 0 && this.targetIds().every((id) => this.targetNames().has(id)));
     readonly validDamage = computed(() => this.damageAmounts().size > 0 &&
         [...this.damageAmounts().values()].every((amount) => amount !== null && this.isDamageAmount(amount)));

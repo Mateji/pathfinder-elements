@@ -297,7 +297,7 @@ Der Protokolleintrag hat die Aktion `playerDamage`, den handelnden SC als `befor
 
 ### SC-Aktion mit Zustand
 
-`POST /api/combats/{id}/turn-commands` verarbeitet `playerAction` mit `requestId`, `combatantId` und `condition` (`shaken` oder `sickened`). Ein optionales `amount` ist der gemeldete Schaden als positive Int32-Zahl. Ein ausgelassenes oder auf `null` gesetztes `amount` erfasst nur den Zustand. Der Server verlangt einen aktiven SC und eine andere Figur aus demselben Kampf als Ziel. Eine unbekannte oder bereits aktive Zustandskennung ergibt 400. Kampfantworten stellen die auswählbaren Kennungen in `conditionKinds` bereit.
+`POST /api/combats/{id}/turn-commands` verarbeitet `playerAction` mit `requestId`, `combatantId` und `condition` (eine Kennung aus `conditionKinds`). Ein optionales `amount` ist der gemeldete Schaden als positive Int32-Zahl. Ein ausgelassenes oder auf `null` gesetztes `amount` erfasst nur den Zustand. Der Server verlangt einen aktiven SC und eine andere Figur aus demselben Kampf als Ziel. Eine unbekannte oder bereits aktive Zustandskennung ergibt 400. Kampfantworten stellen die auswählbaren Kennungen in `conditionKinds` bereit.
 
 `conditionDuration` ist optional und besteht aus `rounds` als positiver Ganzzahl, `combatantId` der Bezugsfigur im selben Kampf und `boundary` (`turnStart` oder `turnEnd`). Die Summe aus aktueller Runde und `rounds` muss in Int32 passen. Eine ungültige Dauer ergibt 400. Der Zustand wirkt sofort. Er endet ab der berechneten Runde an der ersten passenden Zuggrenze. Ein befristeter Zustand enthält in der Antwort `expiry` mit `earliestRound`, `combatantId` und `boundary`. Bei einem manuell geführten Zustand kann der GM ihn wie bisher entfernen.
 
@@ -324,6 +324,12 @@ Für eine Neuberechnung sendet der Client dieselbe Sequenz und geordnete Zielzuo
 `POST /api/combats/{id}/turn-commands` verarbeitet `action: undo`, `requestId` und `undoSequence`. Die Sequenz ist der positive Dezimalstring aus dem Kampfprotokoll. Bei aktivem Kampf steht `canUndo: true` am jüngsten Spielbefehl, sofern er rücknehmbar ist. Pause und Fortsetzen zählen für diese Auswahl nicht. Die aktuelle Version und die jüngste relevante Sequenz werden beim Speichern unter der Kampfsperre erneut geprüft. Bei fehlendem `If-Match` gilt 428, bei veralteter Kampfversion 412. Eine ältere Sequenz, ein nicht rücknehmbarer Eintrag oder eine abgeschlossene Rücknahme ergeben 409. Wiederholungen derselben Request-ID erhalten den aktuellen Stand. Sitzung, Besitzprüfung und CSRF gelten wie für andere Zugbefehle.
 
 Eine erfolgreiche Rücknahme schreibt den wiederhergestellten Stand und den Logeintrag `undo` gemeinsam. `undoneSequence` referenziert den ursprünglichen Eintrag als Dezimalstring. Bei TP-Änderungen enthält `hitPoints` die Werte vor und nach der Rücknahme. Bei einer NSC-Sequenz mit Zielliste stehen diese Werte je Ziel in `attackTargets`. Neue Zugbefehle speichern den vorherigen Zugstand im vorhandenen JSONB-Feld. Hat der Zugbefehl Zustände beendet, stellt Undo auch diese samt Ablaufdaten wieder her. Beim auslösenden Befehl und bei Undo nennt `expiredConditions` je Ziel-ID die betroffenen Zustände. Die TP-Werte vorhandener TP-Befehle sind mit Undo kompatibel. Zugbefehle ohne vollständigen Vorzustand bleiben unverändert im Log.
+
+### Zustand an einer beliebigen Kampffigur setzen
+
+`POST /api/combats/{id}/turn-commands` akzeptiert `action: applyCondition`, `requestId`, `combatantId`, `condition` und optional dieselbe `conditionDuration` wie im SC-Dialog. Jeder Teilnehmer im aktiven Kampf mit bestätigter Initiative ist als Ziel zulässig. Der Befehl nutzt den vorhandenen Versions-, Wiederholungs- und Undo-Schutz. Unbekannte oder bereits aktive Zustände werden abgelehnt. Die vier Verletzungsstatus laufen über `injury`.
+
+`effectiveArmorClass` enthält je Teilnehmer die drei angepassten RK-Werte `armorClass`, `touchArmorClass` und `flatFootedArmorClass`. Die Angriffsvorschau berücksichtigt zusätzlich Angriffsart und Ziel pro Schritt. Grenzen der Berechnung stehen im [Domänenmodell](../docs/DOMAIN_MODEL.md#zustandskatalog-des-grundregelwerks).
 
 ### Gespeicherten Kampfzustand entfernen
 

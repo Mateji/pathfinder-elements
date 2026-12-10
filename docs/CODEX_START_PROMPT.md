@@ -65,7 +65,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Die Statusvorschläge anhand der Konstitution aus D-045 sind umgesetzt. In M6 steht die Abgrenzung weiterer Zustände, Basiseinzelwerte und Bonustypen aus (OQ-04). In M7 ist die Produktionskonfiguration mit Backup, Restore und Migrationsstrategie offen. Die offenen NSC-Sonderfälle stehen in den Fragen zur fachlichen Umsetzung. Der Tracker unter `/` dient weiterhin als Demo. [Entscheidungen](DECISIONS.md#d-045--statusvorschläge-auf-basis-der-konstitution--09122026--f) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
+Die Statusvorschläge anhand der Konstitution aus D-045 sind umgesetzt. Der vollständige PF1E-Grundregelwerkskatalog ist in der Figurenansicht verfügbar. Als nächster UI-Punkt in M6 ist das Zustands-Popup je Figur mit deutschen und englischen Erklärungen eingeplant. In M7 ist die Produktionskonfiguration mit Backup, Restore und Migrationsstrategie offen. Die offenen NSC-Sonderfälle stehen in den Fragen zur fachlichen Umsetzung. Der Tracker unter `/` dient weiterhin als Demo. [Entscheidungen](DECISIONS.md#d-045--statusvorschläge-auf-basis-der-konstitution--09122026--f) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 
