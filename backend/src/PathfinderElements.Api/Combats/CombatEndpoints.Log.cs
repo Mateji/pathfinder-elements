@@ -78,6 +78,7 @@ internal static partial class CombatEndpoints
                         change.TargetId,
                         Conditions = change.Before.Where(condition => !change.After.Contains(condition))
                     }),
+                    command.Change.Injury,
                     command.Change.AttackSequenceName,
                     undoneSequence = command.Change.UndoneSequence?.ToString(CultureInfo.InvariantCulture),
                     canUndo = command.Sequence == undoableSequence,
@@ -101,6 +102,7 @@ internal static partial class CombatEndpoints
     {
         return action switch
         {
+            CombatTurnAction.Injury => "injury",
             CombatTurnAction.HitPoints => "hitPoints",
             CombatTurnAction.PlayerDamage => "playerDamage",
             CombatTurnAction.PlayerAction => "playerAction",

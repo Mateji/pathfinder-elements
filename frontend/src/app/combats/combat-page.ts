@@ -5,13 +5,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { checkSessionOnReturn } from '../api/session-on-return';
 import { I18nService } from '../i18n/i18n.service';
 import type { ClosedCombatStatus, CombatTurnChange, ConditionBoundary, HitPointOperation } from './combat-api';
+import { InjuryEditor } from './injury-editor';
 import { CombatLog } from './combat-log';
 import { CombatStore } from './combat-store';
 import { NpcAttackPreviewDialog } from './npc-attack-preview';
 
 @Component({
     selector: 'app-combat-page',
-    imports: [FormsModule, RouterLink, CombatLog, NpcAttackPreviewDialog],
+    imports: [FormsModule, RouterLink, CombatLog, NpcAttackPreviewDialog, InjuryEditor],
     providers: [CombatStore],
     templateUrl: './combat-page.html',
     styleUrl: './combat-page.css',

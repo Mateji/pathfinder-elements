@@ -60,7 +60,7 @@ describe('CombatPage roster', () => {
         expect(otherRow.querySelector('.combatant-summary')?.textContent).toContain('3 temporary HP');
         expect(otherRow.querySelector('.initiative-total')?.textContent).toContain('Current initiative 8');
 
-        const details = otherRow.querySelector('details');
+        const details = otherRow.querySelector<HTMLDetailsElement>('details.combat-defense');
         if (!details) {
             throw new Error('Expected the second combatant to have a details section');
         }
@@ -69,7 +69,7 @@ describe('CombatPage roster', () => {
         details.open = true;
         i18n.setLanguage('de');
         fixture.detectChanges();
-        expect(otherRow.querySelector('details')).toBe(details);
+        expect(otherRow.querySelector<HTMLDetailsElement>('details.combat-defense')).toBe(details);
         expect(details.open).toBe(true);
         expect(details.querySelector('summary')?.getAttribute('aria-label')).toBe('Details für #2 Goblin');
         expect(details.textContent).toContain('Berührungs-RK');

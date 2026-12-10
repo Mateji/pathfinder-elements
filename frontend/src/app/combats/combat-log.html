@@ -67,6 +67,12 @@
                         <p>{{ m.hp.current }} {{ hp.beforeCurrent }} → {{ hp.afterCurrent }} ·
                             {{ m.temporaryHitPoints }} {{ hp.beforeTemporary }} → {{ hp.afterTemporary }}</p>
                     }
+                    @if (entry.injury; as change) {
+                        <p>{{ names().get(entry.target ?? '') }} · {{ m.injury.constitution }}
+                            {{ change.before?.constitution ?? '—' }} → {{ change.after?.constitution ?? '—' }} ·
+                            {{ change.before ? m.injury.names[change.before.status] : '—' }} →
+                            {{ change.after ? m.injury.names[change.after.status] : '—' }}</p>
+                    }
                     @if (entry.condition; as condition) {
                         @let name = m.conditions.names[condition.kind] ?? condition.kind;
                         <p>

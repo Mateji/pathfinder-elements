@@ -227,9 +227,7 @@
                                 </label>
                             }
                         </div>
-                        @if (participant.currentHitPoints <= 0) {
-                            <strong class="surprise-label">{{ m.hp.checkStatus }}</strong>
-                        }
+                        <app-injury-editor [participant]="participant" [editable]="playing && !!turn" />
                         @if (participant.conditions?.length) {
                             <ul class="combat-conditions" [attr.aria-label]="m.conditions.title">
                                 @for (condition of participant.conditions ?? []; track condition.kind) {

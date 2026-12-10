@@ -74,6 +74,8 @@ Eine Encounter-Kopie erhält eine neue UUID und Version für denselben Besitzer.
 
 Beim Start entsteht je Teilnehmer ein `CombatantSnapshot` mit eigener UUID, Quellteilnehmer- und Vorlagen-ID, Kennzeichnung, Teilnehmerart, wirksamem Namen, wirksamen Maximal-TP und den übrigen Kampfwerten samt Angriffssequenzen. Die Quell-IDs dienen der Zuordnung. Der Kampf speichert diese Werte selbst und liest sie beim Wiederöffnen aus seinem JSONB-Snapshot. Die Start-TP und temporären TP werden pro Teilnehmer erfasst und bleiben im Snapshot getrennt. [HTTP-Vertrag](../backend/README.md#http-vertrag-des-kampfstarts)
 
+Der optionale Eintrag `CombatantSnapshot.Injury` hält die im Kampf erfasste Konstitution und den zuletzt vom GM bestätigten Verletzungsstatus fest. Ein fehlender Eintrag bedeutet, dass es noch keine Entscheidung gibt. Der aus aktuellen TP und Konstitution abgeleitete Vorschlag ist flüchtig. Jede Bestätigung protokolliert die vorherige und neue Entscheidung gemeinsam. Bestehende JSONB-Snapshots und Protokolle bleiben lesbar.
+
 ## Combatant-Kerndaten
 
 - `id`, `combatId`, `sourceTemplateId?`, `sourceEncounterEntryId?`, `displayName`, `side` (PC/NPC), `color`, `shortLabel`.

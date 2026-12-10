@@ -24,6 +24,11 @@ const english = {
         modifier: (value: number) => `${value >= 0 ? '+' : ''}${value}`,
         conditionPenalty: (value: number) => `Condition penalty on saving throws ${value}`
     },
+    injury: {
+        title: 'Injury status', constitution: 'Constitution', suggestion: 'HP-based suggestion',
+        missing: 'Enter Constitution or choose a status manually.', choice: 'GM decision', confirm: 'Confirm status',
+        names: { none: 'No injury status', disabled: 'Disabled', dying: 'Dying', stable: 'Stable', dead: 'Dead' }
+    },
     hp: {
         checkStatus: 'HP at or below zero · check condition', edit: 'Edit HP', operation: 'Operation', amount: 'Amount / value', apply: 'Apply', current: 'Current HP',
         operations: { damage: 'Damage', heal: 'Healing', addTemporary: 'Add temporary HP',
@@ -87,7 +92,7 @@ const english = {
         undo: 'Undo latest action', confirmUndo: 'Restore the state before this action?',
         undoneSequence: (sequence: string) => `Restored the state before action #${sequence}.`,
         actions: {
-            hitPoints: 'HP changed', playerDamage: 'PC attack', playerAction: 'PC action', npcAttack: 'NPC attack confirmed', undo: 'Action undone',
+            injury: 'Injury status confirmed', hitPoints: 'HP changed', playerDamage: 'PC attack', playerAction: 'PC action', npcAttack: 'NPC attack confirmed', undo: 'Action undone',
             removeCondition: 'Condition removed',
             pause: 'Combat paused', resume: 'Combat resumed',
             next: 'Next turn', previous: 'Previous turn', jump: 'Jumped to turn', reorder: 'Turn order changed',
@@ -160,6 +165,11 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             modifier: (value) => `${value >= 0 ? '+' : ''}${value}`,
             conditionPenalty: (value) => `Zustandsmalus auf Rettungswürfe ${value}`
         },
+        injury: {
+            title: 'Verletzungsstatus', constitution: 'Konstitution', suggestion: 'Vorschlag anhand der TP',
+            missing: 'Konstitution eingeben oder den Status manuell wählen.', choice: 'GM-Entscheidung', confirm: 'Status bestätigen',
+            names: { none: 'Kein Verletzungsstatus', disabled: 'Kampfunfähig', dying: 'Sterbend', stable: 'Stabil', dead: 'Tot' }
+        },
         hp: {
             checkStatus: 'TP bei null oder darunter · Zustand prüfen', edit: 'TP bearbeiten', operation: 'Änderung', amount: 'Betrag / Wert', apply: 'Anwenden', current: 'Aktuelle TP',
             operations: { damage: 'Schaden', heal: 'Heilung', addTemporary: 'Temporäre TP hinzufügen',
@@ -223,7 +233,7 @@ export const combatMessages: { en: typeof english; de: typeof english } = {
             undo: 'Letzte Aktion rückgängig machen', confirmUndo: 'Den Stand vor dieser Aktion wiederherstellen?',
             undoneSequence: (sequence) => `Stand vor Aktion #${sequence} wiederhergestellt.`,
             actions: {
-                hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', playerAction: 'SC-Aktion', npcAttack: 'NSC-Angriff bestätigt', undo: 'Aktion rückgängig gemacht',
+                injury: 'Verletzungsstatus bestätigt', hitPoints: 'TP geändert', playerDamage: 'SC-Angriff', playerAction: 'SC-Aktion', npcAttack: 'NSC-Angriff bestätigt', undo: 'Aktion rückgängig gemacht',
                 removeCondition: 'Zustand entfernt',
                 pause: 'Kampf pausiert', resume: 'Kampf fortgesetzt',
                 next: 'Nächster Zug', previous: 'Vorheriger Zug', jump: 'Figur angesprungen', reorder: 'Zugfolge geändert',

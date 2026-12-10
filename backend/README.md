@@ -267,6 +267,16 @@ Nach bestätigter Initiative enthält die Kampfdetailantwort das Feld `turn` mit
 
 Erfolg gibt den aktuellen Kampf mit 200 zurück. Die API schreibt den Zustandswechsel und seinen Protokolleintrag atomar. Eine bereits verarbeitete Request-ID liefert den aktuellen Kampf zurück. Eine neue Anfrage mit veraltetem `ETag` ergibt 412, bei fehlendem `If-Match` 428. Unzulässige Übergänge sowie Spielbefehle vor der bestätigten Initiative, während einer Pause oder nach Kampfende ergeben 409. [D-035](../docs/DECISIONS.md#d-035--manuelle-zugfolge--02122026--f) · [PF1E-Regelreferenz](https://legacy.aonprd.com/coreRulebook/combat.html#surprise)
 
+### Verletzungsstatus bestätigen
+
+`POST /api/combats/{id}/turn-commands` akzeptiert nach Initiativebestätigung im aktiven Kampf beispielsweise:
+
+```json
+{"action":"injury","requestId":"ed3011d1-ee13-4fff-8a7f-38fa20acb58c","combatantId":"7200575d-a9a8-459e-a03d-dd4b688521aa","injury":{"constitution":10,"status":"stable"}}
+```
+
+`constitution` ist ein nichtnegativer 32-Bit-Ganzzahlwert oder `null` für unbekannt. Für `status` sind `none`, `disabled`, `dying`, `stable` und `dead` zulässig. Der Befehl nutzt Sitzung, CSRF, ETag und Request-ID wie der TP-Editor. Die Antwort enthält die bestätigte Beurteilung unter `participants[].injury`. Der Protokolleintrag enthält das Ziel und `injury.before` und `injury.after`. Undo vertauscht diese Werte.
+
 ### Kampf pausieren und fortsetzen
 
 `POST /api/combats/{id}/turn-commands` akzeptiert auch vor der Initiativebestätigung `action: pause` oder `action: resume` mit `requestId`. `pause` wechselt von `active` zu `paused`, `resume` von `paused` zu `active`. Ein neuer Befehl mit unzulässigem Übergang ergibt 409 mit `code: invalidPauseChange`. Der Kampf behält seine ID und den gespeicherten Spielstand. Die Version wechselt mit jedem Übergang. Der gemeinsame Befehlspfad prüft Besitz, CSRF, `If-Match` und Wiederholung und speichert Status sowie Protokolleintrag atomar.

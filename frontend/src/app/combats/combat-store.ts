@@ -113,7 +113,7 @@ export class CombatStore {
         const requestId = this.turnRetry?.key === key ? this.turnRetry.requestId : crypto.randomUUID();
         this.turnRetry = { key, requestId };
         const changesCombatant = change.action === 'hitPoints' || change.action === 'playerDamage' || change.action === 'npcAttack' ||
-            change.action === 'removeCondition' || change.action === 'playerAction';
+            change.action === 'injury' || change.action === 'removeCondition' || change.action === 'playerAction';
         const fallback = change.action === 'undo' ? 'undoFailed' :
             changesCombatant || action === 'pause' || action === 'resume' ? 'saveFailed' : 'turnSaveFailed';
         const applied = await this.save(saved, this.api.changeTurn(saved, requestId, change), fallback);

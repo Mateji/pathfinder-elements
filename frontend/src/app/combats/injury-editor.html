@@ -1,0 +1,34 @@
+@let m = i18n.messages().combats;
+@let figure = participant();
+@if (figure.injury; as saved) {
+    <strong>{{ m.injury.choice }} · {{ m.injury.names[saved.status] }}</strong>
+    @if (saved.constitution !== null) {
+        <span> · {{ m.injury.constitution }} {{ saved.constitution }}</span>
+    }
+}
+@if (editable()) {
+    <details #panel (toggle)="!panel.open && reset()">
+        <summary>{{ m.injury.title }}@if (needsReview()) { · {{ m.hp.checkStatus }} }</summary>
+        @if (panel.open) {
+            <fieldset [disabled]="store.busy() || store.feedback() === 'stale'">
+                <legend>#{{ figure.number }} {{ figure.name }}</legend>
+                <label>{{ m.injury.constitution }}
+                    <input type="number" min="0" max="2147483647" step="1" [ngModel]="constitution()"
+                        (ngModelChange)="constitution.set($event)" [attr.aria-invalid]="!valid()" />
+                </label>
+                <span aria-live="polite">{{ suggestion() ? m.injury.suggestion + ' · ' + m.injury.names[suggestion()!] : m.injury.missing }}</span>
+                <label>{{ m.injury.choice }}
+                    <select [ngModel]="choice()" (ngModelChange)="choice.set($event)">
+                        <option [ngValue]="null" disabled>—</option>
+                        @for (status of statuses; track status) {
+                            <option [ngValue]="status">{{ m.injury.names[status] }}</option>
+                        }
+                    </select>
+                </label>
+                <button type="button" [disabled]="!valid() || !choice() || !changed()" (click)="confirm(panel)">{{ m.injury.confirm }}</button>
+            </fieldset>
+        }
+    </details>
+} @else if (needsReview()) {
+    <strong>{{ m.hp.checkStatus }}</strong>
+}

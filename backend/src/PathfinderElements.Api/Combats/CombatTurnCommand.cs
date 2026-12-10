@@ -12,7 +12,7 @@ internal sealed class CombatTurnCommand
         CombatTurnState? before, CombatTurnState? after, Guid? target, string? actionDescription, string? trigger,
         HitPointChange? hitPoints = null, string? attackSequenceName = null, long? undoneSequence = null,
         CombatConditionChange? condition = null, ImmutableArray<NpcAttackTargetResult>? attackTargets = null,
-        ImmutableArray<ExpiredConditions>? expiredConditions = null)
+        ImmutableArray<ExpiredConditions>? expiredConditions = null, InjuryChange? injury = null)
     {
         CombatId = combatId;
         RequestId = requestId;
@@ -23,7 +23,7 @@ internal sealed class CombatTurnCommand
             target, actionDescription, trigger, before?.Waiting == after?.Waiting ? null : before?.Waiting,
             before?.Waiting == after?.Waiting ? null : after?.Waiting,
             before?.ChangedInitiative == after?.ChangedInitiative ? null : after?.ChangedInitiative, hitPoints, attackSequenceName,
-            action == CombatTurnAction.Undo || before == after ? null : before, undoneSequence, condition, attackTargets, expiredConditions);
+            action == CombatTurnAction.Undo || before == after ? null : before, undoneSequence, condition, attackTargets, expiredConditions, injury);
     }
 
     public Guid CombatId { get; private set; }
@@ -35,7 +35,7 @@ internal sealed class CombatTurnCommand
 
     internal bool CanUndo => Action != CombatTurnAction.Undo &&
         (Change.BeforeTurn is not null || Change.AttackTargets is { IsDefaultOrEmpty: false } ||
-            (Change.Target is not null && (Change.HitPoints is not null || Change.Condition is not null)));
+            (Change.Target is not null && (Change.HitPoints is not null || Change.Condition is not null || Change.Injury is not null)));
 }
 
 internal sealed record CombatTurnChange(int? BeforeRound, Guid? BeforeCombatantId, int? AfterRound, Guid? AfterCombatantId,
@@ -44,4 +44,4 @@ internal sealed record CombatTurnChange(int? BeforeRound, Guid? BeforeCombatantI
     ImmutableDictionary<Guid, WaitingTurn>? AfterWaiting = null, ImmutableDictionary<Guid, long>? ChangedInitiative = null,
     HitPointChange? HitPoints = null, string? AttackSequenceName = null, CombatTurnState? BeforeTurn = null, long? UndoneSequence = null,
     CombatConditionChange? Condition = null, ImmutableArray<NpcAttackTargetResult>? AttackTargets = null,
-    ImmutableArray<ExpiredConditions>? ExpiredConditions = null);
+    ImmutableArray<ExpiredConditions>? ExpiredConditions = null, InjuryChange? Injury = null);

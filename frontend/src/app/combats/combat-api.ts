@@ -16,6 +16,13 @@ export interface CombatSummary {
     closedAt: string | null;
 }
 
+export type InjuryStatus = 'none' | 'disabled' | 'dying' | 'stable' | 'dead';
+
+export interface InjuryAssessment {
+    constitution: number | null;
+    status: InjuryStatus;
+}
+
 export interface CombatantSnapshot {
     id: string;
     sourceParticipantId: string;
@@ -28,6 +35,7 @@ export interface CombatantSnapshot {
     currentHitPoints: number;
     temporaryHitPoints: number;
     attackSequences: AttackSequence[];
+    injury?: InjuryAssessment | null;
     conditions?: AppliedCondition[] | null;
 }
 
@@ -101,6 +109,7 @@ export interface ConfirmInitiativeRequest {
 export type HitPointOperation = 'damage' | 'heal' | 'addTemporary' | 'removeTemporary' | 'setCurrent';
 
 export type CombatTurnChange =
+    | { action: 'injury'; combatantId: string; injury: InjuryAssessment }
     | { action: 'hitPoints'; combatantId: string; operation: HitPointOperation; amount: number }
     | { action: 'playerDamage'; combatantId: string; amount: number }
     | { action: 'playerAction'; combatantId: string; condition: string; amount?: number; conditionDuration?: ConditionDuration }
@@ -203,6 +212,7 @@ export interface CombatLogEntry {
     condition?: { kind: string; isApplied: boolean; expiry?: ConditionExpiry | null } | null;
     expiredConditions?: { targetId: string; conditions: AppliedCondition[] }[] | null;
     attackSequenceName?: string | null;
+    injury?: { before: InjuryAssessment | null; after: InjuryAssessment | null } | null;
     undoneSequence?: string | null;
     canUndo?: boolean;
     initiative: number | null;

@@ -1,6 +1,6 @@
 # Mit Codex auf einem anderen Rechner weiterarbeiten
 
-**Stand 09.12.2026.** M0 bis M4 sind abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf sowie Zustandsmali, automatische Abläufe und Waffenschaden bei Kränkelnd aus M6 sind umgesetzt. [Roadmap](ROADMAP.md)
+**Stand 10.12.2026.** M0 bis M4 sind abgeschlossen, einschließlich ausdrücklichem Pausieren und Fortsetzen. Der M5-Kernablauf sowie Zustandsmali, automatische Abläufe, Waffenschaden bei Kränkelnd und Verletzungsstatus aus M6 sind umgesetzt. [Roadmap](ROADMAP.md)
 
 Aus M7 sind die mobile Figurenliste, die erneute Anmeldung mit Rückkehr zur privaten Ansicht und das Fehlerfeedback geprüft. [Verifikation](ROADMAP.md#m7--spieltisch-härtung-und-release-1-abnahme)
 
@@ -65,7 +65,7 @@ Die Code-Commits umfassen `e69a72e` für die Zusammenstellung und die Fremdschl�
 
 ## Nächste Arbeit
 
-Als nächster bereits entschiedener Regelpunkt in M6 folgen Statusvorschläge anhand der Konstitution. Die offenen NSC-Sonderfälle stehen in den Fragen zur fachlichen Umsetzung. Der Tracker unter `/` dient weiterhin als Demo. [Entscheidungen](DECISIONS.md#d-045--statusvorschläge-auf-basis-der-konstitution--09122026--f) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
+Die Statusvorschläge anhand der Konstitution aus D-045 sind umgesetzt. In M6 steht die Abgrenzung weiterer Zustände, Basiseinzelwerte und Bonustypen aus (OQ-04). In M7 ist die Produktionskonfiguration mit Backup, Restore und Migrationsstrategie offen. Die offenen NSC-Sonderfälle stehen in den Fragen zur fachlichen Umsetzung. Der Tracker unter `/` dient weiterhin als Demo. [Entscheidungen](DECISIONS.md#d-045--statusvorschläge-auf-basis-der-konstitution--09122026--f) · [Roadmap](ROADMAP.md#m6--conditions-und-zeitautomatik) · [Offene Fragen](OPEN_QUESTIONS.md)
 
 ## Anwendung am neuen Rechner starten
 

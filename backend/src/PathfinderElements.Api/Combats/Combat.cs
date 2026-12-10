@@ -231,6 +231,23 @@ internal sealed class Combat
         return new CombatTurnCommand(Id, requestId, action, executedAt, turn, turn, target, null, null, hitPoints, condition: condition);
     }
 
+    internal CombatTurnCommand? ConfirmInjury(Guid requestId, DateTimeOffset executedAt, Guid target, InjuryAssessment assessment)
+    {
+        var participant = Participants.FirstOrDefault(entry => entry.Id == target);
+        if (Status != CombatStatus.Active || TurnState is not { } turn || participant is null ||
+            assessment.Constitution is < 0 || assessment.Status is not ("none" or "disabled" or "dying" or "stable" or "dead"))
+        {
+            return null;
+        }
+        if (participant.Injury == assessment)
+        {
+            return null;
+        }
+        ReplaceParticipant(participant, participant with { Injury = assessment });
+        return new CombatTurnCommand(Id, requestId, CombatTurnAction.Injury, executedAt, turn, turn, target,
+            null, null, injury: new InjuryChange(participant.Injury, assessment));
+    }
+
     internal CombatTurnCommand? RemoveCondition(Guid requestId, DateTimeOffset executedAt, Guid target, string kind)
     {
         if (Status != CombatStatus.Active || TurnState is not { } turn)
@@ -432,7 +449,18 @@ internal sealed class Combat
         HitPointChange? reversed = null;
         CombatConditionChange? reversedCondition = null;
         ImmutableArray<NpcAttackTargetResult>? reversedTargets = null;
-        if (original.AttackTargets is { IsDefaultOrEmpty: false } attackTargets)
+        InjuryChange? reversedInjury = null;
+        if (original.Injury is { } injury)
+        {
+            var participant = Participants.FirstOrDefault(entry => entry.Id == original.Target);
+            if (participant is null || participant.Injury != injury.After)
+            {
+                return null;
+            }
+            reversedInjury = new InjuryChange(injury.After, injury.Before);
+            ReplaceParticipant(participant, participant with { Injury = injury.Before });
+        }
+        else if (original.AttackTargets is { IsDefaultOrEmpty: false } attackTargets)
         {
             reversedTargets = attackTargets.Select(target => target with { HitPoints = ReverseHitPoints(target.HitPoints) }).ToImmutableArray();
             if (!ApplyNpcAttackResults(reversedTargets.Value))
@@ -484,7 +512,7 @@ internal sealed class Combat
         TurnState = restoredTurn;
         return new CombatTurnCommand(Id, requestId, CombatTurnAction.Undo, executedAt, turn, restoredTurn,
             original.Target, null, null, reversed, undoneSequence: command.Sequence, condition: reversedCondition,
-            attackTargets: reversedTargets, expiredConditions: original.ExpiredConditions);
+            attackTargets: reversedTargets, expiredConditions: original.ExpiredConditions, injury: reversedInjury);
     }
 
     private static HitPointChange ReverseHitPoints(HitPointChange hitPoints)
@@ -553,4 +581,8 @@ internal readonly record struct StartingHitPoints(int? Current, int? Temporary);
 
 internal sealed record CombatantSnapshot(Guid Id, Guid SourceParticipantId, Guid SourceTemplateId, string Kind,
     int Number, string Color, string Name, CombatStatistics Statistics, int CurrentHitPoints, int TemporaryHitPoints,
-    ImmutableArray<AttackSequence> AttackSequences, ImmutableArray<AppliedCondition>? Conditions = null);
+    ImmutableArray<AttackSequence> AttackSequences, ImmutableArray<AppliedCondition>? Conditions = null,
+    InjuryAssessment? Injury = null);
+
+internal sealed record InjuryAssessment(int? Constitution, string Status);
+internal sealed record InjuryChange(InjuryAssessment? Before, InjuryAssessment? After);
